@@ -121,23 +121,37 @@ Future<Ka7App> _desktop(Ka7Store store, Directory support) async {
     fetch: httpFetch,
     windows: windows,
   );
+  // Only the app's own yt-dlp: one from the PATH belongs to the system.
+  final daily = _daily(
+    store,
+    binaries,
+    (b) => b.updateYtDlp(),
+    manages: (ytDlp) => ytDlp.startsWith(binaries.folder),
+  );
   return Ka7App(
     thumbnail: _thumbnail,
     mediaBackend: _player ? MediaKitBackend.new : null,
     picture: NetworkImage.new,
-    engineSetup: _daily(store, binaries, (b) => b.updateYtDlp()),
+    engineSetup: daily,
     // « Modifier les infos »: with the ffmpeg found when saving.
     tagWriter: EngineTagWriter(binaries, run: Process.run),
+    // A failing title updates yt-dlp when today's update failed (KA-35).
     enginesFor: (status, settings) => (
-      extractor: YtDlpExtractor(
-        run: Process.run,
-        executable: status!.ytDlp!,
-        mixLimit: () => settings.mixLimit,
+      extractor: RefreshingExtractor(
+        YtDlpExtractor(
+          run: Process.run,
+          executable: status!.ytDlp!,
+          mixLimit: () => settings.mixLimit,
+        ),
+        refresh: daily.refreshAfterFailure,
       ),
-      downloader: YtDlpDownloader(
-        start: Process.start,
-        executable: status.ytDlp!,
-        ffmpegPath: status.ffmpeg,
+      downloader: RefreshingDownloader(
+        YtDlpDownloader(
+          start: Process.start,
+          executable: status.ytDlp!,
+          ffmpegPath: status.ffmpeg,
+        ),
+        refresh: daily.refreshAfterFailure,
       ),
     ),
     store: store,
@@ -195,26 +209,35 @@ Future<Ka7App> _mobile(Ka7Store store) async {
     final mediaStore = AndroidMediaStore();
     String folderOf(MediaFormat format) =>
         folders[format == MediaFormat.mp4 ? format : MediaFormat.mp3]!;
+    final daily = _daily(
+      store,
+      AndroidEngineSetup(ytDlp),
+      (s) => s.updateYtDlp(),
+    );
     return Ka7App(
       thumbnail: _thumbnail,
       mediaBackend: MediaKitBackend.new,
       picture: NetworkImage.new,
-      engineSetup: _daily(
-        store,
-        AndroidEngineSetup(ytDlp),
-        (s) => s.updateYtDlp(),
-      ),
+      engineSetup: daily,
       enginesFor: (_, settings) {
         destinations = settings;
         return (
           extractor: FallbackExtractor([
-            YtDlpExtractor(run: ytDlp.run, mixLimit: () => settings.mixLimit),
+            // A failing link updates yt-dlp when the launch update failed
+            // (first launch offline: KA-35), before youtube_explode.
+            RefreshingExtractor(
+              YtDlpExtractor(run: ytDlp.run, mixLimit: () => settings.mixLimit),
+              refresh: daily.refreshAfterFailure,
+            ),
             explode,
           ]),
           // Then moved to Music/Ka7 or Movies/Ka7, seen by every player.
           downloader: PublishingDownloader(
             FallbackDownloader({
-              'yt-dlp': YtDlpDownloader(start: ytDlp.start),
+              'yt-dlp': RefreshingDownloader(
+                YtDlpDownloader(start: ytDlp.start),
+                refresh: daily.refreshAfterFailure,
+              ),
               explode.name: explode,
             }),
             folders: folderOf,
@@ -351,9 +374,11 @@ Future<String?> _pickLinksFile() async {
 DailyUpdate _daily<S extends EngineSetup>(
   Ka7Store store,
   S setup,
-  Future<bool> Function(S setup) update,
-) => DailyUpdate(
+  Future<bool> Function(S setup) update, {
+  bool Function(String ytDlp)? manages,
+}) => DailyUpdate(
   setup,
+  manages: manages,
   update: () => update(setup),
   lastUpdate: () async =>
       DateTime.tryParse(await store.setting(_ytDlpUpdatedKey) ?? ''),

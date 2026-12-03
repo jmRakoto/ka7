@@ -17,11 +17,13 @@ void main() {
   late PlayerController player;
   var gone = <String>{};
   var online = true;
+  var offlineReason = FailureReason.network;
 
   setUp(() {
     backend = FakeMediaBackend();
     gone = {};
     online = true;
+    offlineReason = FailureReason.network;
     player = PlayerController(
       backend: backend,
       // Gone, or moved since (Android files them in Music/Ka7 afterwards).
@@ -32,7 +34,7 @@ void main() {
       },
       streamUrl: (videoId, {required video}) async {
         if (!online) {
-          throw const ProbeFailure(FailureReason.network, 'offline');
+          throw ProbeFailure(offlineReason, 'offline');
         }
         return 'https://stream/$videoId${video ? '/video' : ''}';
       },
@@ -87,6 +89,15 @@ void main() {
       expect(player.error, PlayerError.offline);
       expect(player.playing, isFalse);
       expect(backend.opened, isEmpty);
+    });
+
+    test('an out of date engine that could not update is a connection '
+        'problem too', () async {
+      online = false;
+      offlineReason = FailureReason.engineOutdated;
+      await player.playAll([_zoo]);
+
+      expect(player.error, PlayerError.offline);
     });
 
     test('toggle pauses, then plays again', () async {

@@ -112,6 +112,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get probeUnknown => 'Lecture impossible';
 
   @override
+  String get probeEngineOutdated =>
+      'Le moteur doit être mis à jour : vérifie ta connexion, puis réessaie';
+
+  @override
   String get downloadButton => 'Télécharger';
 
   @override

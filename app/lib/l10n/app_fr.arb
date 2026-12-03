@@ -46,6 +46,7 @@
   "probeUnavailable": "Vidéo indisponible",
   "probeNetwork": "Pas de connexion à YouTube",
   "probeUnknown": "Lecture impossible",
+  "probeEngineOutdated": "Le moteur doit être mis à jour : vérifie ta connexion, puis réessaie",
   "downloadButton": "Télécharger",
   "probeEngineMissing": "yt-dlp n'est pas installé",
   "runTitle": "File d'attente",

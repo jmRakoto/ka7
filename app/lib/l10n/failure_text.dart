@@ -10,5 +10,6 @@ String failureText(AppLocalizations l10n, FailureReason reason) =>
       FailureReason.network => l10n.probeNetwork,
       FailureReason.engineMissing => l10n.probeEngineMissing,
       FailureReason.formatUnsupported => l10n.formatUnsupported,
+      FailureReason.engineOutdated => l10n.probeEngineOutdated,
       FailureReason.unknown => l10n.probeUnknown,
     };

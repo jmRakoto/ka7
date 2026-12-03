@@ -265,9 +265,12 @@ class PlayerController extends ChangeNotifier {
     try {
       return await ask(track.videoId, video: track.video);
     } on ProbeFailure catch (failure) {
-      _error = failure.reason == FailureReason.network
-          ? PlayerError.offline
-          : PlayerError.unavailable;
+      // An out of date yt-dlp that could not update: offline as well.
+      _error = switch (failure.reason) {
+        FailureReason.network ||
+        FailureReason.engineOutdated => PlayerError.offline,
+        _ => PlayerError.unavailable,
+      };
       return null;
     }
   }

@@ -248,6 +248,12 @@ abstract class AppLocalizations {
   /// **'Lecture impossible'**
   String get probeUnknown;
 
+  /// No description provided for @probeEngineOutdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le moteur doit être mis à jour : vérifie ta connexion, puis réessaie'**
+  String get probeEngineOutdated;
+
   /// No description provided for @downloadButton.
   ///
   /// In fr, this message translates to:

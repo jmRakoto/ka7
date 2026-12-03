@@ -46,6 +46,7 @@
   "probeUnavailable": "Video unavailable",
   "probeNetwork": "Can't reach YouTube",
   "probeUnknown": "Couldn't read this link",
+  "probeEngineOutdated": "The engine needs an update: check your connection, then try again",
   "downloadButton": "Download",
   "probeEngineMissing": "yt-dlp is not installed",
   "runTitle": "Queue",

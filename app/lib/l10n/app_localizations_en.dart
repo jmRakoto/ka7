@@ -100,6 +100,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get probeUnknown => 'Couldn\'t read this link';
 
   @override
+  String get probeEngineOutdated =>
+      'The engine needs an update: check your connection, then try again';
+
+  @override
   String get downloadButton => 'Download';
 
   @override

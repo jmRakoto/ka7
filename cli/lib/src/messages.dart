@@ -116,6 +116,7 @@ final class _English implements Messages {
     FailureReason.network => 'network problem',
     FailureReason.engineMissing => 'yt-dlp is not installed',
     FailureReason.formatUnsupported => 'format not available here',
+    FailureReason.engineOutdated => 'yt-dlp is out of date: run `yt-dlp -U`',
     FailureReason.unknown => 'unknown error',
   };
 }
@@ -210,6 +211,8 @@ final class _French implements Messages {
     FailureReason.network => 'problème de réseau',
     FailureReason.engineMissing => "yt-dlp n'est pas installé",
     FailureReason.formatUnsupported => 'format impossible ici',
+    FailureReason.engineOutdated =>
+      'yt-dlp est trop ancien : lancez `yt-dlp -U`',
     FailureReason.unknown => 'erreur inconnue',
   };
 }

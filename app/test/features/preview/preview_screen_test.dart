@@ -334,6 +334,29 @@ void main() {
     expect(find.text("M4A · d'origine"), findsOneWidget);
   });
 
+  testWidgets('says the engine needs updating when yt-dlp is too old', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      PreviewScreen(
+        entries: [video],
+        extractor: FakeExtractor({
+          video.url: const ProbeFailure(FailureReason.engineOutdated),
+        }),
+        onDownload: (_, _, _) {},
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Le moteur doit être mis à jour : vérifie ta connexion, puis réessaie',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('never drops a link silently, even on an unexpected error', (
     tester,
   ) async {
