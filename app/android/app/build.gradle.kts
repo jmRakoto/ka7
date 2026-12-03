@@ -18,8 +18,11 @@ android {
 
     defaultConfig {
         applicationId = "mg.rakoto.ka7"
-        // youtubedl-android needs Android 7.
-        minSdk = maxOf(24, flutter.minSdkVersion)
+        // Android 7.1: youtubedl-android needs 7, and on 7.0 the yt-dlp
+        // update cannot be downloaded (GitHub's release files use a Let's
+        // Encrypt certificate, root known from 7.1.1): the embedded yt-dlp
+        // soon fails on YouTube, so nothing downloads (KA-34).
+        minSdk = maxOf(25, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
