@@ -388,6 +388,10 @@
   "historyTitle": "History",
   "musicArtists": "Artists",
   "musicAlbums": "Albums",
-  "musicArtistsSoon": "The artists of your music will show here.",
-  "musicAlbumsSoon": "The albums of your music will show here."
+  "unknownArtist": "Unknown artist",
+  "albumNoName": "Untitled album",
+  "musicTracks": "Tracks",
+  "musicArtistsCount": "Artists · {count}",
+  "musicAlbumsCount": "Albums · {count}",
+  "artistCounts": "{albums, plural, =1{1 album} other{{albums} albums}} · {tracks, plural, =1{1 track} other{{tracks} tracks}}"
 }

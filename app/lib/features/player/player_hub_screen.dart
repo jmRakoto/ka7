@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:ka7_core/ka7_core.dart';
 import 'package:ka7_store/ka7_store.dart';
@@ -7,6 +9,11 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/ka7_logo.dart';
 import '../../widgets/ka7_page.dart';
 import '../../widgets/video_thumbnail.dart';
+import '../music/album_cover.dart';
+import '../music/album_screen.dart';
+import '../music/artist_screen.dart';
+import '../music/song.dart';
+import '../music/song_tile.dart';
 import '../playlists/add_to_playlist.dart';
 import '../playlists/playlist_screen.dart';
 import '../preview/durations.dart';
@@ -25,7 +32,16 @@ class PlayerHubScreen extends StatefulWidget {
     this.thumbnail,
     this.pickFolder,
     this.listFolder,
+    this.library,
+    this.artwork,
   });
+
+  /// The device's music (index at once, then each new read); null where
+  /// there is none to read: the files downloaded with Ka7 then.
+  final LibraryRepository? library;
+
+  /// A cover of the device's music, by its path or address; none when null.
+  final ImageProvider Function(String artwork)? artwork;
 
   /// Picks a folder to play as a list; null where none can be picked.
   final Future<({String folder, String label})?> Function()? pickFolder;
@@ -51,19 +67,35 @@ enum MusicView { titles, artists, albums, lists }
 class _PlayerHubScreenState extends State<PlayerHubScreen> {
   var _view = MusicView.titles;
   var _search = '';
-  late Future<(List<HistoryItem>, List<UserPlaylist>)> _loaded = _load();
+  late Future<(List<Song>, List<UserPlaylist>)> _loaded = _load();
+
+  /// Each new read of the device's music shows at once.
+  StreamSubscription<List<LibraryTrack>>? _read;
+
+  /// The device's music by title; without it (none here, or access
+  /// refused), the files downloaded with Ka7.
+  Future<(List<Song>, List<UserPlaylist>)> _load() async {
+    final library = widget.library;
+    final songs =
+        library != null && await library.source.access() != LibraryAccess.denied
+        ? [
+            for (final track in tracksSorted(library.tracks ?? const []))
+              Song.ofLibrary(track),
+          ]
+        : await _downloaded();
+    return (songs, await widget.store.playlists());
+  }
 
   /// Downloaded files, newest first, each title and format once: the latest.
-  Future<(List<HistoryItem>, List<UserPlaylist>)> _load() async {
+  Future<List<Song>> _downloaded() async {
     final seen = <(String, MediaFormat)>{};
-    final files = [
+    return [
       for (final item in await widget.store.history())
         if (item.status == HistoryStatus.succeeded &&
             item.path != null &&
             seen.add((item.videoId, item.format)))
-          item,
+          Song.ofHistory(item),
     ];
-    return (files, await widget.store.playlists());
   }
 
   void _reload() {
@@ -77,24 +109,42 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
   void initState() {
     super.initState();
     widget.changes.addListener(_reload);
+    _read = widget.library?.changes.listen((_) => _reload());
   }
 
   @override
   void dispose() {
     widget.changes.removeListener(_reload);
+    unawaited(_read?.cancel());
     super.dispose();
   }
 
-  void _play(List<HistoryItem> files, {int start = 0, bool shuffle = false}) {
-    final player = widget.player..setShuffle(false);
-    player
-        .playAll([
-          for (final item in files) Track.ofHistory(item),
-        ], start: start)
-        .then((_) {
-          if (shuffle) player.setShuffle(true);
-        });
-  }
+  void _play(List<Song> songs, {int start = 0, bool shuffle = false}) =>
+      unawaited(
+        playSongs(widget.player, songs, start: start, shuffle: shuffle),
+      );
+
+  void _push(Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
+  void _openArtist(ArtistGroup artist, Map<LibraryTrack, Song> songOf) => _push(
+    ArtistScreen(
+      artist: artist,
+      songs: songsOf(artist.tracks, songOf),
+      songOf: songOf,
+      player: widget.player,
+      artwork: widget.artwork,
+    ),
+  );
+
+  void _openAlbum(AlbumGroup album, Map<LibraryTrack, Song> songOf) => _push(
+    AlbumScreen(
+      album: album,
+      songs: songsOf(album.tracks, songOf),
+      player: widget.player,
+      artwork: widget.artwork,
+    ),
+  );
 
   /// Every list, in their order, each with its tracks in theirs; a folder
   /// list as its folder holds it now.
@@ -183,11 +233,17 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
       future: _loaded,
       builder: (context, snapshot) {
         final (files, playlists) =
-            snapshot.data ?? (const <HistoryItem>[], const <UserPlaylist>[]);
+            snapshot.data ?? (const <Song>[], const <UserPlaylist>[]);
+        final infos = [for (final song in files) song.info];
+        final songOf = {for (final song in files) song.info: song};
+        final found = searchTracks(infos, _search).toSet();
         final shown = [
-          for (final item in files)
-            if (holdsWords('${item.title} ${item.album ?? ''}', _search)) item,
+          for (final song in files)
+            if (found.contains(song.info)) song,
         ];
+        final artists = artistsOf(infos);
+        final albums = albumsOf(infos);
+        final phone = MediaQuery.sizeOf(context).width < compactWidth;
         return Scaffold(
           body: Ka7Page(
             title: l10n.navMusic,
@@ -200,6 +256,8 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
               _ViewPicker(
                 view: _view,
                 titles: files.length,
+                artists: artists.length,
+                albums: albums.length,
                 lists: playlists.length,
                 onChanged: (view) => setState(() => _view = view),
               ),
@@ -207,9 +265,25 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
               if (!snapshot.hasData)
                 const SizedBox.shrink()
               else if (_view == MusicView.artists)
-                EmptyState(l10n.musicArtistsSoon)
+                if (artists.isEmpty)
+                  EmptyState(l10n.playerEmpty)
+                else
+                  for (final artist in artists)
+                    _ArtistTile(
+                      key: ValueKey(('artist', artist.name)),
+                      artist: artist,
+                      onOpen: () => _openArtist(artist, songOf),
+                    )
               else if (_view == MusicView.albums)
-                EmptyState(l10n.musicAlbumsSoon)
+                if (albums.isEmpty)
+                  EmptyState(l10n.playerEmpty)
+                else
+                  ...albumRows(
+                    albums,
+                    columns: phone ? 2 : 4,
+                    artwork: widget.artwork,
+                    onOpen: (album) => _openAlbum(album, songOf),
+                  )
               else if (_view == MusicView.lists) ...[
                 Wrap(
                   spacing: 8,
@@ -326,17 +400,19 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Text(l10n.playerNoMatch),
                   ),
-                for (final (i, item) in shown.indexed)
-                  _FileTile(
-                    key: ValueKey(('file', item.videoId, item.format)),
-                    item: item,
+                for (final (i, song) in shown.indexed)
+                  SongTile(
+                    key: ValueKey(('song', song.info.id, song.info.format)),
+                    song: song,
                     thumbnail: widget.thumbnail,
+                    artwork: widget.artwork,
                     onPlay: () => _play(shown, start: i),
-                    onPlayNext: () =>
-                        widget.player.playNext(Track.ofHistory(item)),
-                    onEnqueue: () =>
-                        widget.player.enqueue(Track.ofHistory(item)),
-                    onAddToPlaylist: () => _addToPlaylist(item),
+                    onPlayNext: () => widget.player.playNext(song.track),
+                    onEnqueue: () => widget.player.enqueue(song.track),
+                    onAddToPlaylist: switch (song.history) {
+                      final item? => () => _addToPlaylist(item),
+                      null => null,
+                    },
                   ),
               ],
             ],
@@ -353,12 +429,16 @@ class _ViewPicker extends StatelessWidget {
   const _ViewPicker({
     required this.view,
     required this.titles,
+    required this.artists,
+    required this.albums,
     required this.lists,
     required this.onChanged,
   });
 
   final MusicView view;
   final int titles;
+  final int artists;
+  final int albums;
   final int lists;
   final ValueChanged<MusicView> onChanged;
 
@@ -392,8 +472,16 @@ class _ViewPicker extends StatelessWidget {
           Icons.music_note_outlined,
           l10n.playerTitles(titles),
         ),
-        segment(MusicView.artists, Icons.person_outline, l10n.musicArtists),
-        segment(MusicView.albums, Icons.album_outlined, l10n.musicAlbums),
+        segment(
+          MusicView.artists,
+          Icons.person_outline,
+          l10n.musicArtistsCount(artists),
+        ),
+        segment(
+          MusicView.albums,
+          Icons.album_outlined,
+          l10n.musicAlbumsCount(albums),
+        ),
         segment(MusicView.lists, Icons.queue_music, l10n.playerLists(lists)),
       ],
       selected: {view},
@@ -587,70 +675,30 @@ class _Picture extends StatelessWidget {
   }
 }
 
-enum _Action { playNext, enqueue, addToPlaylist }
-
 /// One downloaded file: tap to play, the rest in a menu.
-class _FileTile extends StatelessWidget {
-  const _FileTile({
-    super.key,
-    required this.item,
-    required this.thumbnail,
-    required this.onPlay,
-    required this.onPlayNext,
-    required this.onEnqueue,
-    required this.onAddToPlaylist,
-  });
 
-  final HistoryItem item;
-  final ImageProvider Function(String videoId)? thumbnail;
-  final VoidCallback onPlay;
-  final VoidCallback onPlayNext;
-  final VoidCallback onEnqueue;
-  final VoidCallback onAddToPlaylist;
+/// An artist: initial, name, its albums and tracks; a tap opens it.
+class _ArtistTile extends StatelessWidget {
+  const _ArtistTile({super.key, required this.artist, required this.onOpen});
+
+  final ArtistGroup artist;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final video = item.format == MediaFormat.mp4;
+    final name = artist.name ?? l10n.unknownArtist;
     return ListTile(
       contentPadding: const EdgeInsets.fromLTRB(4, 2, 0, 2),
-      onTap: onPlay,
-      leading: switch (thumbnail) {
-        final thumbnail? => VideoThumbnail(
-          image: thumbnail(item.videoId),
-          width: 64,
-        ),
-        null => SizedBox(
-          width: 64,
-          child: Icon(video ? Icons.movie_outlined : Icons.music_note_outlined),
-        ),
-      },
-      title: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        [?item.album, item.format.name.toUpperCase()].join(' · '),
-        style: theme.textTheme.bodySmall,
+      leading: CircleAvatar(
+        child: artist.isUnknown
+            ? const Icon(Icons.person_outline)
+            : Text(name.characters.first.toUpperCase()),
       ),
-      trailing: PopupMenuButton<_Action>(
-        tooltip: l10n.actions,
-        icon: const Icon(Icons.more_vert),
-        onSelected: (action) => switch (action) {
-          _Action.playNext => onPlayNext(),
-          _Action.enqueue => onEnqueue(),
-          _Action.addToPlaylist => onAddToPlaylist(),
-        },
-        itemBuilder: (context) => [
-          for (final (action, icon, text) in [
-            (_Action.playNext, Icons.playlist_play, l10n.playNext),
-            (_Action.enqueue, Icons.queue_music, l10n.enqueue),
-            (_Action.addToPlaylist, Icons.playlist_add, l10n.addToPlaylist),
-          ])
-            PopupMenuItem(
-              value: action,
-              child: ListTile(leading: Icon(icon), title: Text(text)),
-            ),
-        ],
-      ),
+      title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(l10n.artistCounts(artist.albumCount, artist.trackCount)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onOpen,
     );
   }
 }

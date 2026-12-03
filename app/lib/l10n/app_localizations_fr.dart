@@ -1153,9 +1153,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String get musicAlbums => 'Albums';
 
   @override
-  String get musicArtistsSoon =>
-      'Les artistes de ta musique s\'afficheront ici.';
+  String get unknownArtist => 'Artiste inconnu';
 
   @override
-  String get musicAlbumsSoon => 'Les albums de ta musique s\'afficheront ici.';
+  String get albumNoName => 'Album sans nom';
+
+  @override
+  String get musicTracks => 'Titres';
+
+  @override
+  String musicArtistsCount(int count) {
+    return 'Artistes · $count';
+  }
+
+  @override
+  String musicAlbumsCount(int count) {
+    return 'Albums · $count';
+  }
+
+  @override
+  String artistCounts(int albums, int tracks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      albums,
+      locale: localeName,
+      other: '$albums albums',
+      one: '$albums album',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      tracks,
+      locale: localeName,
+      other: '$tracks titres',
+      one: '$tracks titre',
+    );
+    return '$_temp0 · $_temp1';
+  }
 }

@@ -1916,17 +1916,41 @@ abstract class AppLocalizations {
   /// **'Albums'**
   String get musicAlbums;
 
-  /// No description provided for @musicArtistsSoon.
+  /// No description provided for @unknownArtist.
   ///
   /// In fr, this message translates to:
-  /// **'Les artistes de ta musique s\'afficheront ici.'**
-  String get musicArtistsSoon;
+  /// **'Artiste inconnu'**
+  String get unknownArtist;
 
-  /// No description provided for @musicAlbumsSoon.
+  /// No description provided for @albumNoName.
   ///
   /// In fr, this message translates to:
-  /// **'Les albums de ta musique s\'afficheront ici.'**
-  String get musicAlbumsSoon;
+  /// **'Album sans nom'**
+  String get albumNoName;
+
+  /// No description provided for @musicTracks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titres'**
+  String get musicTracks;
+
+  /// No description provided for @musicArtistsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Artistes · {count}'**
+  String musicArtistsCount(int count);
+
+  /// No description provided for @musicAlbumsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Albums · {count}'**
+  String musicAlbumsCount(int count);
+
+  /// No description provided for @artistCounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'{albums, plural, one{{albums} album} other{{albums} albums}} · {tracks, plural, one{{tracks} titre} other{{tracks} titres}}'**
+  String artistCounts(int albums, int tracks);
 }
 
 class _AppLocalizationsDelegate

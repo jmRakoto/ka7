@@ -51,6 +51,7 @@ class Ka7App extends StatefulWidget {
     this.mediaBackend,
     this.pickMediaFolder,
     this.listMediaFolder,
+    this.artwork,
     this.onPlayer,
     this.now = DateTime.now,
   });
@@ -68,6 +69,9 @@ class Ka7App extends StatefulWidget {
 
   /// The playable files of a folder, read each time its list opens.
   final Future<List<MediaFile>> Function(String folder)? listMediaFolder;
+
+  /// A cover of the device's music, by path or address; null: none shown.
+  final ImageProvider Function(String artwork)? artwork;
 
   /// Makes the player's backend; null where nothing can be played.
   final MediaBackend Function()? mediaBackend;
@@ -212,6 +216,7 @@ class _Ka7AppState extends State<Ka7App> {
       mediaBackend: widget.mediaBackend,
       pickMediaFolder: widget.pickMediaFolder,
       listMediaFolder: widget.listMediaFolder,
+      artwork: widget.artwork,
       onPlayer: widget.onPlayer,
       library: _library,
       pickFolder: widget.pickFolder,

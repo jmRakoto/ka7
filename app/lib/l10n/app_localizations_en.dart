@@ -1132,8 +1132,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicAlbums => 'Albums';
 
   @override
-  String get musicArtistsSoon => 'The artists of your music will show here.';
+  String get unknownArtist => 'Unknown artist';
 
   @override
-  String get musicAlbumsSoon => 'The albums of your music will show here.';
+  String get albumNoName => 'Untitled album';
+
+  @override
+  String get musicTracks => 'Tracks';
+
+  @override
+  String musicArtistsCount(int count) {
+    return 'Artists · $count';
+  }
+
+  @override
+  String musicAlbumsCount(int count) {
+    return 'Albums · $count';
+  }
+
+  @override
+  String artistCounts(int albums, int tracks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      albums,
+      locale: localeName,
+      other: '$albums albums',
+      one: '1 album',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      tracks,
+      locale: localeName,
+      other: '$tracks tracks',
+      one: '1 track',
+    );
+    return '$_temp0 · $_temp1';
+  }
 }

@@ -597,6 +597,13 @@
   "historyTitle": "Historique",
   "musicArtists": "Artistes",
   "musicAlbums": "Albums",
-  "musicArtistsSoon": "Les artistes de ta musique s'afficheront ici.",
-  "musicAlbumsSoon": "Les albums de ta musique s'afficheront ici."
+  "unknownArtist": "Artiste inconnu",
+  "albumNoName": "Album sans nom",
+  "musicTracks": "Titres",
+  "musicArtistsCount": "Artistes · {count}",
+  "@musicArtistsCount": {"placeholders": {"count": {"type": "int"}}},
+  "musicAlbumsCount": "Albums · {count}",
+  "@musicAlbumsCount": {"placeholders": {"count": {"type": "int"}}},
+  "artistCounts": "{albums, plural, one{{albums} album} other{{albums} albums}} · {tracks, plural, one{{tracks} titre} other{{tracks} titres}}",
+  "@artistCounts": {"placeholders": {"albums": {"type": "int"}, "tracks": {"type": "int"}}}
 }

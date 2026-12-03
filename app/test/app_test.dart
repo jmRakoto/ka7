@@ -2724,6 +2724,32 @@ void main() {
       expect(handed, isEmpty);
     });
 
+    testWidgets("Musique shows the device's music (KA-23)", (tester) async {
+      await pumpKa7(
+        tester,
+        mediaBackend: () => backend,
+        librarySource: FakeLibrarySource(
+          library: [
+            LibraryTrack(
+              id: '42',
+              title: 'Iarivo',
+              artist: 'Dama',
+              format: 'flac',
+              location: 'content://media/42',
+              added: DateTime(2026, 12, 1),
+            ),
+          ],
+        ),
+      );
+      await tester.tap(_nav('Musique'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Iarivo'));
+      await tester.pumpAndSettle();
+
+      expect(backend.opened, ['content://media/42']);
+    });
+
     testWidgets('no player, no Musique section', (tester) async {
       await pumpKa7(tester);
 

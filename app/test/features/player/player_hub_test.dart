@@ -313,10 +313,11 @@ void main() {
       await store.createPlaylist('Soirée');
       await pumpHub(tester);
 
+      // Downloaded files: no artist known, no album outside a playlist.
       expect(labels(tester), [
         'Titres · 2',
-        'Artistes',
-        'Albums',
+        'Artistes · 1',
+        'Albums · 1',
         'Listes · 1',
       ]);
     });
@@ -337,18 +338,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final (view, empty) in [
-      ('Artistes', 'Les artistes de ta musique'),
-      ('Albums', 'Les albums de ta musique'),
-    ]) {
-      testWidgets('$view: an empty state for now', (tester) async {
+    for (final view in ['Artistes', 'Albums']) {
+      testWidgets('$view: says how to start when there is no music', (
+        tester,
+      ) async {
+        store = Ka7Store.inMemory();
         await pumpHub(tester);
 
-        await tester.tap(segment(view));
+        await tester.tap(segment('$view · 0'));
         await tester.pumpAndSettle();
 
-        expect(find.textContaining(empty), findsOneWidget);
-        expect(find.text('Somambisamby'), findsNothing);
+        expect(find.textContaining('Rien à écouter'), findsOneWidget);
       });
     }
 

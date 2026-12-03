@@ -56,6 +56,7 @@ class Ka7Shell extends StatefulWidget {
     this.mediaBackend,
     this.pickMediaFolder,
     this.listMediaFolder,
+    this.artwork,
     this.onPlayer,
     this.appVersion,
     this.library,
@@ -110,6 +111,9 @@ class Ka7Shell extends StatefulWidget {
 
   /// The playable files of a folder list.
   final Future<List<MediaFile>> Function(String folder)? listMediaFolder;
+
+  /// A cover of the device's music, by path or address; null: none shown.
+  final ImageProvider Function(String artwork)? artwork;
 
   /// Android: picks where files are filed in the end.
   final Future<Destination?> Function()? pickDestination;
@@ -776,6 +780,8 @@ class _Ka7ShellState extends State<Ka7Shell> {
                     null => null,
                   },
                   listFolder: widget.listMediaFolder,
+                  library: widget.library,
+                  artwork: widget.artwork,
                 ),
               ),
             ),
