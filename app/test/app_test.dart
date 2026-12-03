@@ -595,6 +595,130 @@ void main() {
         expect(find.byType(AddLinksScreen), findsOneWidget);
       });
 
+      // KA-32: songs of the device, none downloaded with Ka7.
+      final song = LibraryTrack(
+        id: '7',
+        title: 'Carefree',
+        artist: 'Kevin MacLeod',
+        format: 'mp3',
+        location: 'content://media/external/audio/media/7',
+        added: DateTime.utc(2026, 12, 1),
+      );
+
+      testWidgets('opens on Musique when the device has music', (tester) async {
+        await pumpKa7(
+          tester,
+          mediaBackend: () => FakeMediaBackend(),
+          librarySource: FakeLibrarySource(library: [song]),
+        );
+
+        expect(find.byType(PlayerHubScreen), findsOneWidget);
+        expect(find.byType(AddLinksScreen), findsNothing);
+      });
+
+      testWidgets('opens on Ajouter when the device has none', (tester) async {
+        await pumpKa7(
+          tester,
+          mediaBackend: () => FakeMediaBackend(),
+          librarySource: FakeLibrarySource(),
+        );
+
+        expect(find.byType(AddLinksScreen), findsOneWidget);
+      });
+
+      group('songs read late', () {
+        late _LateSource source;
+        setUp(() => source = _LateSource());
+
+        /// The source answers, then the store writes the index.
+        Future<void> songsCome(WidgetTester tester) async {
+          source.read.complete([song]);
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> pumpLate(WidgetTester tester) => pumpKa7(
+          tester,
+          mediaBackend: () => FakeMediaBackend(),
+          librarySource: source,
+        );
+
+        testWidgets('Musique once they come', (tester) async {
+          await pumpLate(tester);
+          expect(find.byType(AddLinksScreen), findsOneWidget);
+
+          await songsCome(tester);
+
+          expect(find.byType(PlayerHubScreen), findsOneWidget);
+        });
+
+        testWidgets('not when the user chose a section meanwhile', (
+          tester,
+        ) async {
+          await pumpLate(tester);
+          await tester.tap(_nav('Historique'));
+          await tester.pumpAndSettle();
+
+          await songsCome(tester);
+
+          expect(find.byType(LibraryScreen), findsOneWidget);
+          expect(find.byType(PlayerHubScreen), findsNothing);
+        });
+
+        testWidgets('not after 5 s', (tester) async {
+          await pumpLate(tester);
+          await tester.pump(const Duration(seconds: 6));
+
+          await songsCome(tester);
+
+          expect(find.byType(AddLinksScreen), findsOneWidget);
+        });
+      });
+
+      testWidgets('music access asked when Musique first opens', (
+        tester,
+      ) async {
+        final source = FakeLibrarySource(
+          library: [song],
+          state: LibraryAccess.denied,
+          answer: LibraryAccess.granted,
+        );
+        await pumpKa7(
+          tester,
+          mediaBackend: () => FakeMediaBackend(),
+          librarySource: source,
+        );
+        expect(source.requests, 0);
+
+        await tester.tap(_nav('Musique'));
+        for (var i = 0; i < 3; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        expect(source.requests, 1);
+        expect(find.text('Carefree'), findsOneWidget);
+      });
+
+      testWidgets('opens on Ajouter when music access is refused', (
+        tester,
+      ) async {
+        await pumpKa7(
+          tester,
+          mediaBackend: () => FakeMediaBackend(),
+          librarySource: FakeLibrarySource(
+            library: [song],
+            state: LibraryAccess.denied,
+          ),
+        );
+
+        expect(find.byType(AddLinksScreen), findsOneWidget);
+      });
+
       testWidgets('an interrupted queue comes before the music', (
         tester,
       ) async {
@@ -2881,3 +3005,17 @@ Finder _nav(String label) => find.descendant(
   of: find.byWidgetPredicate((w) => w is NavigationRail || w is NavigationBar),
   matching: find.text(label),
 );
+
+/// Songs of the device that come when [read] completes.
+class _LateSource implements LibrarySource {
+  final read = Completer<List<LibraryTrack>>();
+
+  @override
+  Future<LibraryAccess> access() async => LibraryAccess.granted;
+
+  @override
+  Future<LibraryAccess> requestAccess() async => LibraryAccess.granted;
+
+  @override
+  Future<List<LibraryTrack>> tracks() => read.future;
+}

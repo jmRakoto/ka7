@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:ka7_core/ka7_core.dart';
 import 'package:ka7_store/ka7_store.dart';
@@ -40,9 +41,15 @@ class PlayerHubScreen extends StatefulWidget {
     this.now = DateTime.now,
     this.tagWriter,
     this.pickImage,
+    this.shown,
   });
 
   /// Writes the tags of a song (« Modifier les infos »); null: not offered.
+  /// Whether Musique is on screen. The first time it is, with no access
+  /// to the music yet, the system question shows, once ever; null: never
+  /// asked by itself.
+  final ValueListenable<bool>? shown;
+
   final TagWriter? tagWriter;
 
   /// Picks a picture for a cover (gallery or file); null: not offered.
@@ -180,11 +187,30 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
     widget.changes.addListener(_reload);
     WidgetsBinding.instance.addObserver(this);
     _read = widget.library?.changes.listen((_) => _reload());
+    widget.shown?.addListener(_firstShown);
+    if (widget.shown?.value ?? false) unawaited(_firstShown());
+  }
+
+  static const _askedKey = 'music.accessAsked';
+
+  /// Musique on screen for the first time, no access yet: the system
+  /// question, once ever (a refusal is not asked again, the card stays).
+  Future<void> _firstShown() async {
+    final shown = widget.shown!;
+    if (!shown.value) return;
+    shown.removeListener(_firstShown);
+    final library = widget.library;
+    if (library == null) return;
+    if (await widget.store.setting(_askedKey) != null) return;
+    if (await library.source.access() != LibraryAccess.denied) return;
+    await widget.store.setSetting(_askedKey, '1');
+    if (mounted) await _askAccess();
   }
 
   @override
   void dispose() {
     widget.changes.removeListener(_reload);
+    widget.shown?.removeListener(_firstShown);
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_read?.cancel());
     super.dispose();

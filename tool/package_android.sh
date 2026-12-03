@@ -6,9 +6,12 @@
 #   Ka7-<version>-x86_64.apk       emulators, Chromebooks
 # and one for the stores (APKPure, Uptodown), which update the app
 # themselves (KA7_DISTRIBUTION=store: never asks GitHub):
-#   Ka7-<version>-store.apk        arm64-v8a + armeabi-v7a in one file,
-#                                  versionCode 9000 + build, above the
-#                                  GitHub APKs (1000 × ABI + build)
+#   Ka7-<version>-store.apk        arm64-v8a + armeabi-v7a + x86_64 in one
+#                                  file, versionCode 9000 + build, above
+#                                  the GitHub APKs (1000 × ABI + build).
+#                                  x86_64 for emulators (KA-32): there the
+#                                  ARM code runs translated, and the player
+#                                  crashed and yt-dlp did not start.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
@@ -30,8 +33,8 @@ for abi in arm64-v8a armeabi-v7a x86_64; do
   echo "   dist/Ka7-$version-$abi.apk $(du -h "dist/Ka7-$version-$abi.apk" | cut -f1)"
 done
 
-(cd app && KA7_ANDROID_ABIS=arm64-v8a,armeabi-v7a fvm flutter build apk --release \
-  --target-platform android-arm,android-arm64 \
+(cd app && KA7_ANDROID_ABIS=arm64-v8a,armeabi-v7a,x86_64 fvm flutter build apk --release \
+  --target-platform android-arm,android-arm64,android-x64 \
   --build-number $((9000 + build)) \
   --dart-define=KA7_VERSION="$version" \
   --dart-define=KA7_DISTRIBUTION=store)

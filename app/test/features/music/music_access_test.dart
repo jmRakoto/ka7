@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ka7/features/player/player_controller.dart';
@@ -46,7 +47,10 @@ void main() {
   });
   tearDown(() => store.close());
 
-  Future<void> pumpHub(WidgetTester tester) async {
+  Future<void> pumpHub(
+    WidgetTester tester, {
+    ValueListenable<bool>? shown,
+  }) async {
     repository = LibraryRepository(source: source, index: FakeLibraryIndex());
     addTearDown(repository.dispose);
     await tester.runAsync(repository.open);
@@ -61,6 +65,7 @@ void main() {
         changes: ValueNotifier(0),
         onOpenPlayer: () {},
         library: repository,
+        shown: shown,
       ),
     );
     await tester.pumpAndSettle();
@@ -74,6 +79,79 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
   }
+
+  group('asked on the first opening of Musique (KA-32)', () {
+    late ValueNotifier<bool> shown;
+    setUp(() {
+      shown = ValueNotifier(false);
+      source
+        ..state = LibraryAccess.denied
+        ..answer = LibraryAccess.granted;
+    });
+
+    /// The source answers outside the test's fake time.
+    Future<void> show(WidgetTester tester, bool value) async {
+      shown.value = value;
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pumpAndSettle();
+      }
+    }
+
+    testWidgets('not while out of sight', (tester) async {
+      await pumpHub(tester, shown: shown);
+
+      expect(source.requests, 0);
+    });
+
+    testWidgets('shown: the system question, then the music', (tester) async {
+      await pumpHub(tester, shown: shown);
+
+      await show(tester, true);
+
+      expect(source.requests, 1);
+      expect(find.text('Iarivo'), findsOneWidget);
+      expect(find.text("Ka7 n'a pas accès à ta musique"), findsNothing);
+    });
+
+    testWidgets('on screen from the start: asked too', (tester) async {
+      shown.value = true;
+      await pumpHub(tester, shown: shown);
+      await show(tester, true);
+
+      expect(source.requests, 1);
+    });
+
+    testWidgets('refused: the message, and not asked again', (tester) async {
+      source.answer = LibraryAccess.denied;
+      await pumpHub(tester, shown: shown);
+
+      await show(tester, true);
+      await show(tester, false);
+      await show(tester, true);
+
+      expect(source.requests, 1);
+      expect(find.text("Ka7 n'a pas accès à ta musique"), findsOneWidget);
+    });
+
+    testWidgets('asked at an earlier launch: not again', (tester) async {
+      await store.setSetting('music.accessAsked', '1');
+      await pumpHub(tester, shown: shown);
+
+      await show(tester, true);
+
+      expect(source.requests, 0);
+    });
+
+    testWidgets('already given: nothing asked', (tester) async {
+      source.state = LibraryAccess.granted;
+      await pumpHub(tester, shown: shown);
+
+      await show(tester, true);
+
+      expect(source.requests, 0);
+    });
+  });
 
   group('no access to the music', () {
     testWidgets("says so, offers access, shows Ka7's own files", (

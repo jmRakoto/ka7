@@ -158,7 +158,15 @@ class Ka7Shell extends StatefulWidget {
 }
 
 class _Ka7ShellState extends State<Ka7Shell> {
-  var _section = _Section.add;
+  var _shownSection = _Section.add;
+  _Section get _section => _shownSection;
+  set _section(_Section section) {
+    _shownSection = section;
+    _musicShown.value = section == _Section.music;
+  }
+
+  /// Whether Musique is on screen: its first opening asks for the music.
+  final _musicShown = ValueNotifier(false);
   final _addNavigator = GlobalKey<NavigatorState>();
   final _settingsNavigator = GlobalKey<NavigatorState>();
   final _playerNavigator = GlobalKey<NavigatorState>();
@@ -260,7 +268,25 @@ class _Ka7ShellState extends State<Ka7Shell> {
       });
       return;
     }
-    if (_player == null || !await _hasMusic()) return;
+    if (_player == null) return;
+    if (await _hasMusic()) return _showMusic();
+    // The songs of the device come a little later: the index, then the
+    // source read again.
+    final library = widget.library;
+    if (library == null) return;
+    if (library.tracks?.isNotEmpty ?? false) return _showMusic();
+    _musicFound = library.changes
+        .where((tracks) => tracks.isNotEmpty)
+        .take(1)
+        .listen((_) => _showMusic());
+    // Not once the user may be busy elsewhere.
+    _musicWait = Timer(const Duration(seconds: 5), () => _musicFound?.cancel());
+  }
+
+  StreamSubscription<List<LibraryTrack>>? _musicFound;
+  Timer? _musicWait;
+
+  void _showMusic() {
     if (!mounted || _chosen || _section != _Section.add) return;
     setState(() => _section = _Section.music);
   }
@@ -317,6 +343,9 @@ class _Ka7ShellState extends State<Ka7Shell> {
     for (final subscription in _subscriptions) {
       subscription.cancel();
     }
+    _musicWait?.cancel();
+    _musicShown.dispose();
+    _musicFound?.cancel();
     widget.background?.release();
     if (_player case final player?) {
       player.dispose();
@@ -792,6 +821,7 @@ class _Ka7ShellState extends State<Ka7Shell> {
                   now: widget.now,
                   tagWriter: widget.tagWriter,
                   pickImage: widget.pickImage,
+                  shown: _musicShown,
                 ),
               ),
             ),

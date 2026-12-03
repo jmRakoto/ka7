@@ -3,7 +3,8 @@
 # APKPure or Uptodown:
 # - versionCode = 9000 + build number of app/pubspec.yaml, above every
 #   GitHub APK (1000 × ABI + build), so it installs over them;
-# - native code for arm64-v8a and armeabi-v7a only (no x86_64);
+# - native code for arm64-v8a, armeabi-v7a and x86_64 (emulators: the ARM
+#   code translated there crashed the player, KA-32);
 # - signed with the release key, the same certificate as the GitHub APKs
 #   (otherwise Android refuses to install it over them).
 # Usage: tool/android/check_store_apk.sh <store.apk> [<github.apk>]
@@ -27,8 +28,8 @@ code=$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<<"$badging")
 [[ $code == $((9000 + build)) ]] ||
   fail "versionCode $code, attendu $((9000 + build))"
 abis=$(sed -n "s/^native-code: //p" <<<"$badging")
-[[ $abis == "'arm64-v8a' 'armeabi-v7a'" ]] ||
-  fail "processeurs $abis, attendu 'arm64-v8a' 'armeabi-v7a'"
+[[ $abis == "'arm64-v8a' 'armeabi-v7a' 'x86_64'" ]] ||
+  fail "processeurs $abis, attendu 'arm64-v8a' 'armeabi-v7a' 'x86_64'"
 
 certificate() {
   "$tools/apksigner" verify --print-certs "$1" |
