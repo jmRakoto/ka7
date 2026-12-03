@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.1",
+  "answers": [
+    { "questionId": "methodology", "choice": "tdd", "text": null },
+    { "questionId": "dev-marking", "choice": "title-prefix", "text": null },
+    { "questionId": "early-store-release", "choice": "yes", "text": null }
+  ],
+  "validatedByHuman": true
+}

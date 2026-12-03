@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "1.1",
+  "organization": "rakoto-s-org",
+  "team": "KA",
+  "issues": {
+    "a1-contrats": {
+      "key": "KA-13",
+      "hash": "f5205f3fa0d3564ad2bde3022663f3c8744e07cff971e3e86d4b375de2dd4caf",
+      "blockedBy": [],
+      "parent": null,
+      "attachments": {}
+    },
+    "a2-distribution": {
+      "key": "KA-14",
+      "hash": "9251349bca9a9220969a4fbc0903cd7dada1c98e0d116dec76867a4f85aa2d81",
+      "blockedBy": [],
+      "parent": null,
+      "attachments": {}
+    },
+    "a3-apk-boutique": {
+      "key": "KA-15",
+      "hash": "c2d599d7c0babb82ba8e4067bca723f2c595aa89ec7eb2f482c13c99e0f6def3",
+      "blockedBy": [
+        "KA-14"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "a4-store-v10": {
+      "key": "KA-16",
+      "hash": "af8d36c9cda96b11f04023149140898fbd25eab8b6bcf401f244b77eec588d11",
+      "blockedBy": [
+        "KA-13"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "a5-source-android": {
+      "key": "KA-17",
+      "hash": "805ca14984e64bbb71e93e7ba391043fdd90e5bc24ab8ec3cecb31ccf86f877d",
+      "blockedBy": [
+        "KA-13"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "a6-index": {
+      "key": "KA-18",
+      "hash": "284309cb96484affb23f6ce96fc0a800c62def5a307de1a726d4fe83cdb5c963",
+      "blockedBy": [
+        "KA-16",
+        "KA-17"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "a7-ecoutes": {
+      "key": "KA-19",
+      "hash": "4417df85db349bbf43dcfdfce567e0924b09526d6722dc282901459d5410f15c",
+      "blockedBy": [
+        "KA-16"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "b1-navigation": {
+      "key": "KA-20",
+      "hash": "f74cd6ba9895735c8c63f2912f46fa4e4b758e45652764a9b7a91668a87d3bac",
+      "blockedBy": [],
+      "parent": null,
+      "attachments": {}
+    },
+    "b2-selecteur-listes": {
+      "key": "KA-21",
+      "hash": "ed1e166fcef197c1949f4f631c624d48906725a01058dacb408e85acda2140c8",
+      "blockedBy": [],
+      "parent": null,
+      "attachments": {}
+    },
+    "b3-regroupements": {
+      "key": "KA-22",
+      "hash": "577314fabcc1ee9a66db6b74119da9845c2c1f15c8738d71128c678df17bfbae",
+      "blockedBy": [
+        "KA-13"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "b4-ecrans-bibliotheque": {
+      "key": "KA-23",
+      "hash": "708cb91e5da1efa6b923ee4191c4345b65c9601bca1e1b6961df730c7f725e24",
+      "blockedBy": [
+        "KA-21",
+        "KA-22"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "b5-acces-reglages": {
+      "key": "KA-24",
+      "hash": "e1e7329910deabcc14bdb73cecb4435aac92539a33980d1cd3d1100e4623bb1d",
+      "blockedBy": [
+        "KA-23"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "b6-source-bureau": {
+      "key": "KA-25",
+      "hash": "4167a02859e334b136366a901c1fd0d7bfdb1fcf46f464317a93f68bbe049533",
+      "blockedBy": [
+        "KA-13"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "b7-listes-auto": {
+      "key": "KA-26",
+      "hash": "a3c42f1ecf32cadf4ee23e12eedcb8ade9837bd7f9eaad1eab5c37c30b809dec",
+      "blockedBy": [
+        "KA-21"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "a8-flac": {
+      "key": "KA-27",
+      "hash": "9c61ff16470e88e449f95c515ed52446c45141b60e1ccb4e3f8c4af87d457d79",
+      "blockedBy": [],
+      "parent": null,
+      "attachments": {}
+    },
+    "a9-tagwriter-bureau": {
+      "key": "KA-28",
+      "hash": "ef95e9338fc6eded6d34d85c57fbe72faee4f658339821a1859e857a7f9923ff",
+      "blockedBy": [
+        "KA-13"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "a10-tagwriter-android": {
+      "key": "KA-29",
+      "hash": "eb0f8483fad069a49721ffd41347a5d385b5a2454ee16bca455352b591d4145b",
+      "blockedBy": [
+        "KA-27",
+        "KA-28"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "b8-ecran-tags": {
+      "key": "KA-30",
+      "hash": "8f0439a5b1256eb684f623ea220a76afed264966d49a09c9091590d70f9eaa31",
+      "blockedBy": [
+        "KA-23"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "b10-fiche-boutique": {
+      "key": "KA-31",
+      "hash": "ba184753be7426a1905d5ef6ee01ea39ec8587b235b425db4ff1c2c1b92e03fb",
+      "blockedBy": [
+        "KA-26",
+        "KA-30"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "b9-premier-lancement": {
+      "key": "KA-32",
+      "hash": "e680acc461542e808974381911a61a5cfca13ab6de986ddb3809bee01ff12819",
+      "blockedBy": [
+        "KA-29",
+        "KA-15",
+        "KA-18",
+        "KA-30"
+      ],
+      "parent": null,
+      "attachments": {}
+    },
+    "a11-sortie-1-0": {
+      "key": "KA-33",
+      "hash": "421a33982e24d41f7d255b63c0d83fd8d9200f25150414372fdf731ffc73f7fb",
+      "blockedBy": [
+        "KA-32"
+      ],
+      "parent": null,
+      "attachments": {}
+    }
+  },
+  "documents": {
+    "travail-a-deux": {
+      "id": "doc_01m8xr68p9f6b90qcqtphtqrnj",
+      "hash": "d53a0e3e02db02cb53fe8cbe5611969676b16d3a44b5edad2210e660955f46ee"
+    }
+  }
+}
