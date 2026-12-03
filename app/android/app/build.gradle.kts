@@ -30,13 +30,25 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            // Store APK (tool/package_android.sh): only the processors of
+            // KA7_ANDROID_ABIS. --target-platform limits Flutter's own
+            // libraries, not our ffmpeg (jniLibs/) nor youtubedl-android's,
+            // and the Flutter plugin resets ndk.abiFilters: the others are
+            // excluded here (pickFirsts would win over excludes, so they only
+            // name the kept processors).
+            val abis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            val kept = System.getenv("KA7_ANDROID_ABIS")
+                ?.split(",")?.map { it.trim() }
+            val prefixes = kept?.map { "lib/$it/" } ?: listOf("**/")
             // Our small ffmpeg (tool/android/build_ffmpeg.sh) replaces the
             // 37 MB one of youtubedl-android.
-            pickFirsts += listOf(
-                "**/libffmpeg.so",
-                "**/libffprobe.so",
-                "**/libffmpeg.zip.so",
-            )
+            pickFirsts += prefixes.flatMap { prefix ->
+                listOf("libffmpeg.so", "libffprobe.so", "libffmpeg.zip.so")
+                    .map { prefix + it }
+            }
+            if (kept != null) {
+                excludes += abis.filter { it !in kept }.map { "lib/$it/**" }
+            }
         }
     }
 

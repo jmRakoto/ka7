@@ -93,6 +93,8 @@ files=(
   # Source of the player libraries shipped on Linux (LGPL).
   "dist/Ka7-$version-linux-player-sources.tar.xz"
   "dist/ka7-$version-1.x86_64.rpm"
+  # For the stores (APKPure, Uptodown): no update check, versionCode 9000+.
+  "dist/Ka7-$version-store.apk"
 )
 for file in "${files[@]}"; do
   [[ -f $file ]] || fail "$file n'a pas été produit"
@@ -121,6 +123,8 @@ for apk in "${files[@]:0:2}"; do
     fail "$apk n'est pas signé avec la clé de publication ($signer)"
   echo "   $(basename "$apk") : $signer"
 done
+tool/android/check_store_apk.sh "${files[6]}" "${files[0]}" ||
+  fail "${files[6]} n'est pas l'APK boutique attendu"
 
 # --- Notes, checksums taken from the files about to be sent -----------------
 # « 33 Mo »: what a phone on mobile data is about to download (ticket 001).
@@ -144,6 +148,8 @@ trap 'rm -f "$notes"' EXIT
 Si Android affiche « app non compatible », prends **\`Ka7-$version-armeabi-v7a.apk\`** ($(size_of "${files[1]}"), vieux téléphones 32 bits).
 
 Tu avais une version précédente ? Installe simplement par-dessus : ton historique est gardé.
+
+\`Ka7-$version-store.apk\` ($(size_of "${files[6]}")) est la version des boutiques d'applications (APKPure, Uptodown) : la boutique la met à jour, Ka7 ne cherche pas de nouvelle version.
 
 Les fichiers arrivent dans les dossiers **Music/Ka7** et **Movies/Ka7**, visibles par toutes les apps de musique.
 
