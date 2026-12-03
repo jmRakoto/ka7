@@ -4,6 +4,7 @@ library;
 export 'src/age.dart';
 export 'src/app_release.dart';
 export 'src/download.dart';
+export 'src/distribution.dart';
 export 'src/download_queue.dart';
 export 'src/quality.dart';
 export 'src/search_channels.dart';

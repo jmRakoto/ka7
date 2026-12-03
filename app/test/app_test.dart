@@ -95,6 +95,7 @@ void main() {
     VoidCallback? askNotifications,
     String? appVersion,
     Future<AppRelease?> Function()? latestRelease,
+    Distribution distribution = Distribution.github,
     void Function(String url)? openUrl,
     FileExists? fileExists,
     Future<String?> Function(String path, MediaFormat format)? locateFile,
@@ -123,6 +124,7 @@ void main() {
         askNotifications: askNotifications,
         appVersion: appVersion,
         latestRelease: latestRelease,
+        distribution: distribution,
         openUrl: openUrl,
         fileExists: fileExists,
         locateFile: locateFile,
@@ -1760,6 +1762,40 @@ void main() {
         tester,
         appVersion: '0.2.0',
         latestRelease: () async => throw const SocketException('offline'),
+      );
+
+      expect(find.textContaining('est disponible'), findsNothing);
+    });
+
+    testWidgets('a store build never asks GitHub', (tester) async {
+      var asked = 0;
+      await pumpKa7(
+        tester,
+        appVersion: '0.2.0',
+        distribution: Distribution.store,
+        latestRelease: () async {
+          asked++;
+          return next;
+        },
+      );
+
+      expect(asked, 0);
+      expect(find.textContaining('est disponible'), findsNothing);
+      expect(await store.setting('update.checked'), isNull);
+    });
+
+    testWidgets('a store build ignores an update found before', (tester) async {
+      await store.setSetting(
+        'update.checked',
+        DateTime(2026, 10, 30, 9).toUtc().toIso8601String(),
+      );
+      await store.setSetting('update.latest', '0.3.0');
+      await store.setSetting('update.url', next.url);
+      await pumpKa7(
+        tester,
+        appVersion: '0.2.0',
+        distribution: Distribution.store,
+        latestRelease: () async => next,
       );
 
       expect(find.textContaining('est disponible'), findsNothing);

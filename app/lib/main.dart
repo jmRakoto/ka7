@@ -44,6 +44,12 @@ String? get _appVersion =>
       final version => version,
     };
 
+/// Where this build is published (`--dart-define=KA7_DISTRIBUTION=…`,
+/// `github` when not given): a store build never looks for updates.
+final _distribution = Distribution.parse(
+  const String.fromEnvironment('KA7_DISTRIBUTION'),
+);
+
 /// The latest Ka7, pointing at the file of the running package (APK of this
 /// processor, AppImage, .deb, .rpm, installer or zip) so that « Download
 /// the update » starts the download instead of opening the release page.
@@ -147,6 +153,7 @@ Future<Ka7App> _desktop(Ka7Store store, Directory support) async {
     acceptDrops: true,
     appVersion: _appVersion,
     latestRelease: _latestRelease,
+    distribution: _distribution,
     openUrl: open,
     pickLinksFile: _pickLinksFile,
     // Linux only (notify-send); Windows: nothing yet.
@@ -225,6 +232,7 @@ Future<Ka7App> _mobile(Ka7Store store) async {
       askNotifications: notifier.askPermission,
       appVersion: _appVersion,
       latestRelease: _latestRelease,
+      distribution: _distribution,
       openUrl: openUrlOnAndroid,
       // Downloaded to the app's own folder, then moved by MediaStore.
       shownFolder: (format) =>

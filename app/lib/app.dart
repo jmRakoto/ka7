@@ -40,6 +40,7 @@ class Ka7App extends StatefulWidget {
     this.picture,
     this.appVersion,
     this.latestRelease,
+    this.distribution = Distribution.github,
     this.openUrl,
     this.fileExists,
     this.locateFile,
@@ -86,6 +87,10 @@ class Ka7App extends StatefulWidget {
 
   /// The latest published Ka7 (GitHub); null to never ask.
   final Future<AppRelease?> Function()? latestRelease;
+
+  /// Where this build is published: a store build never asks GitHub for
+  /// updates and never shows the update card (`KA7_DISTRIBUTION`).
+  final Distribution distribution;
 
   /// Opens a web page in the browser.
   final void Function(String url)? openUrl;
@@ -181,7 +186,9 @@ class _Ka7AppState extends State<Ka7App> {
       thumbnail: widget.thumbnail,
       picture: widget.picture,
       appVersion: widget.appVersion,
-      latestRelease: widget.latestRelease,
+      latestRelease: widget.distribution.checksUpdates
+          ? widget.latestRelease
+          : null,
       openUrl: widget.openUrl,
       fileExists: widget.fileExists,
       locateFile: widget.locateFile,
