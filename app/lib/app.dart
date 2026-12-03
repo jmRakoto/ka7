@@ -44,6 +44,7 @@ class Ka7App extends StatefulWidget {
     this.latestRelease,
     this.distribution = Distribution.github,
     this.librarySource,
+    this.folderLibrary,
     this.openUrl,
     this.fileExists,
     this.locateFile,
@@ -113,6 +114,10 @@ class Ka7App extends StatefulWidget {
   /// where none is read yet.
   final LibrarySource? librarySource;
 
+  /// Desktop: the music of the folders chosen in Settings, made from them
+  /// (read at each look); used when [librarySource] is null.
+  final LibrarySource Function(MusicFolders folders)? folderLibrary;
+
   /// Opens a web page in the browser.
   final void Function(String url)? openUrl;
 
@@ -173,22 +178,58 @@ class Ka7App extends StatefulWidget {
   State<Ka7App> createState() => _Ka7AppState();
 }
 
+/// The folders a desktop music library reads, asked at each read: those
+/// chosen in Settings, and Ka7's own (what is there came with Ka7).
+typedef MusicFolders = ({
+  List<String> Function() read,
+  List<String> Function() ka7,
+});
+
 class _Ka7AppState extends State<Ka7App> {
   AppSettings? _settings;
 
   /// The music library: index at once, source read again in the
   /// background; null without a source.
-  late final LibraryRepository? _library = switch (widget.librarySource) {
+  late final LibraryRepository? _library = switch (widget.librarySource ??
+      widget.folderLibrary?.call((read: _musicFolders, ka7: _ka7Folders))) {
     final source? => LibraryRepository(source: source, index: widget.store),
     null => null,
   };
+
+  /// Read until the settings are loaded: the default music folder.
+  List<String> _musicFolders() =>
+      _settings?.musicFolders ??
+      [musicRootOf(widget.defaultFolders[MediaFormat.mp3]!)];
+
+  List<String> _ka7Folders() => {
+    for (final format in [MediaFormat.mp3, MediaFormat.m4a])
+      _settings?.folderFor(format) ?? widget.defaultFolders[MediaFormat.mp3]!,
+  }.toList();
+
+  /// The folders last read, to read again only when they change.
+  List<String>? _readFolders;
+
+  void _foldersChanged() {
+    if (widget.folderLibrary == null || widget.librarySource != null) return;
+    final folders = _musicFolders();
+    if (_readFolders case final before?
+        when before.join('\n') == folders.join('\n')) {
+      return;
+    }
+    _readFolders = folders;
+    unawaited(_library?.refresh());
+  }
 
   @override
   void initState() {
     super.initState();
     unawaited(_library?.open());
+    _readFolders = widget.folderLibrary == null ? null : _musicFolders();
     AppSettings.load(widget.store, widget.defaultFolders).then((settings) {
-      if (mounted) setState(() => _settings = settings);
+      if (!mounted) return;
+      setState(() => _settings = settings);
+      settings.addListener(_foldersChanged);
+      _foldersChanged();
     });
   }
 

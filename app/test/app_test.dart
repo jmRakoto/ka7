@@ -102,6 +102,7 @@ void main() {
     Future<AppRelease?> Function()? latestRelease,
     Distribution distribution = Distribution.github,
     LibrarySource? librarySource,
+    LibrarySource Function(MusicFolders folders)? folderLibrary,
     TagWriter? tagWriter,
     void Function(String url)? openUrl,
     FileExists? fileExists,
@@ -133,6 +134,7 @@ void main() {
         latestRelease: latestRelease,
         distribution: distribution,
         librarySource: librarySource,
+        folderLibrary: folderLibrary,
         tagWriter: tagWriter,
         openUrl: openUrl,
         fileExists: fileExists,
@@ -916,6 +918,56 @@ void main() {
       location: 'content://media/external/audio/media/$id',
       added: DateTime.utc(2026, 12, 3),
     );
+
+    group('from folders (desktop)', () {
+      late MusicFolders folders;
+      late FakeLibrarySource source;
+      LibrarySource made(MusicFolders given) {
+        folders = given;
+        return source = FakeLibrarySource();
+      }
+
+      Future<void> settle(WidgetTester tester) async {
+        for (var i = 0; i < 3; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pumpAndSettle();
+        }
+      }
+
+      testWidgets('reads the folders chosen in Settings, Ka7\'s own as '
+          'downloads', (tester) async {
+        await store.setSetting(
+          'music.folders',
+          '/home/me/Disques\n/mnt/Musique',
+        );
+        await pumpKa7(tester, folderLibrary: made);
+        await settle(tester);
+
+        expect(folders.read(), ['/home/me/Disques', '/mnt/Musique']);
+        expect(folders.ka7(), ['/home/me/Musique']);
+      });
+
+      testWidgets('reads them again once settings are loaded and when a '
+          'folder is added', (tester) async {
+        late AppSettings settings;
+        await pumpKa7(
+          tester,
+          folderLibrary: made,
+          onEngines: (given) => settings = given,
+        );
+        await settle(tester);
+        final before = source.reads;
+        expect(before, greaterThanOrEqualTo(1));
+
+        await settings.addMusicFolder('/mnt/Disques');
+        await settle(tester);
+
+        expect(source.reads, before + 1);
+        expect(folders.read(), contains('/mnt/Disques'));
+      });
+    });
 
     testWidgets('is read at launch and kept in the index', (tester) async {
       final source = FakeLibrarySource(library: [song('1'), song('2')]);

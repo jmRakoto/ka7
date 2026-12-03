@@ -135,6 +135,16 @@ Future<Ka7App> _desktop(Ka7Store store, Directory support) async {
     engineSetup: daily,
     // « Modifier les infos »: with the ffmpeg found when saving.
     tagWriter: EngineTagWriter(binaries, run: Process.run),
+    pickImage: _pickImage,
+    // Music tab: the folders chosen in Settings, tags read by the ffprobe
+    // next to the ffmpeg found (none yet: files by their names).
+    folderLibrary: (folders) => FolderLibrarySource(
+      folders: folders.read,
+      ka7Folders: folders.ka7,
+      ffprobe: () async =>
+          FfmpegTagWriter.of(await binaries.check(), run: Process.run)?.ffprobe,
+      run: Process.run,
+    ),
     // A failing title updates yt-dlp when today's update failed (KA-35).
     enginesFor: (status, settings) => (
       extractor: RefreshingExtractor(
@@ -279,6 +289,7 @@ Future<Ka7App> _mobile(Ka7Store store) async {
         run: Process.run,
         nativeDir: androidNativeDir,
       ),
+      pickImage: _pickImage,
       // Moved to Music/Ka7 (or the folder chosen) after downloading: played
       // from there, not from where it was made.
       locateFile: mediaStore.locateFor(
@@ -367,6 +378,12 @@ Future<String?> _pickLinksFile() async {
   );
   if (files.isEmpty) return null;
   return utf8.decode(await files.first.readAsBytes(), allowMalformed: true);
+}
+
+/// A picture for a cover (« Changer la pochette »): its path, or null.
+Future<String?> _pickImage() async {
+  final files = await FilePicker.pickFiles(type: FileType.image);
+  return files.isEmpty ? null : files.first.path;
 }
 
 /// [setup], with yt-dlp updated at most once a day when the tools are
