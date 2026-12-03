@@ -74,6 +74,8 @@ List<String> tagWriteArgs({
     'album=${edit.album ?? ''}',
     'track=${edit.trackNumber ?? ''}',
     'date=${edit.year ?? ''}',
+    // Android reads the year of a Vorbis comment from YEAR only.
+    if (_vorbisFormats.contains(format)) 'year=${edit.year ?? ''}',
   ];
   return [
     '-y', '-loglevel', 'error', '-i', input, //
@@ -108,6 +110,9 @@ List<String> tagWriteArgs({
 }
 
 const _oggFormats = {'ogg', 'opus'};
+
+/// Tags in Vorbis comments.
+const _vorbisFormats = {'flac', 'ogg', 'opus'};
 
 /// Why the [written] file does not read as [edit] asked, or null when it
 /// does (tags, cover, same duration as [original]).

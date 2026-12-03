@@ -33,6 +33,7 @@ import 'platform/open_url.dart';
 import 'platform/shared_links.dart';
 import 'platform/android_folders.dart';
 import 'platform/android_library.dart';
+import 'platform/android_tags.dart';
 import 'platform/user_folders.dart';
 import 'settings/app_settings.dart';
 
@@ -125,6 +126,8 @@ Future<Ka7App> _desktop(Ka7Store store, Directory support) async {
     mediaBackend: _player ? MediaKitBackend.new : null,
     picture: NetworkImage.new,
     engineSetup: _daily(store, binaries, (b) => b.updateYtDlp()),
+    // « Modifier les infos »: with the ffmpeg found when saving.
+    tagWriter: EngineTagWriter(binaries, run: Process.run),
     enginesFor: (status, settings) => (
       extractor: YtDlpExtractor(
         run: Process.run,
@@ -248,6 +251,11 @@ Future<Ka7App> _mobile(Ka7Store store) async {
       pickDestination: pickAndroidFolder,
       // Every song of the phone (Music tab), from MediaStore.
       librarySource: AndroidLibrarySource(),
+      // « Modifier les infos »: any song, with the user's OK for others'.
+      tagWriter: AndroidTagWriter(
+        run: Process.run,
+        nativeDir: androidNativeDir,
+      ),
       // Moved to Music/Ka7 (or the folder chosen) after downloading: played
       // from there, not from where it was made.
       locateFile: mediaStore.locateFor(

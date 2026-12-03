@@ -14,6 +14,7 @@ class MainActivity : AudioServiceActivity() {
     private var share: MethodChannel? = null
     private var folders: FolderPicker? = null
     private var library: LibraryChannel? = null
+    private var tags: TagChannel? = null
 
     /** Text shared before Dart was listening (cold start from YouTube). */
     private var pending: String? = null
@@ -25,6 +26,7 @@ class MainActivity : AudioServiceActivity() {
         BackgroundChannel(this, messenger)
         MediaStoreChannel(applicationContext, messenger)
         library = LibraryChannel(this, messenger)
+        tags = TagChannel(this, messenger)
         folders = FolderPicker(this, messenger)
         share = MethodChannel(messenger, "mg.rakoto.ka7/share").apply {
             // Dart asks once it listens: hands over what arrived meanwhile.
@@ -54,7 +56,9 @@ class MainActivity : AudioServiceActivity() {
 
     @Deprecated("The picker answers here; Flutter's activity has no result API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (folders?.onResult(requestCode, resultCode, data) != true) {
+        if (folders?.onResult(requestCode, resultCode, data) != true &&
+            tags?.onResult(requestCode, resultCode) != true
+        ) {
             @Suppress("DEPRECATION")
             super.onActivityResult(requestCode, resultCode, data)
         }
@@ -65,7 +69,9 @@ class MainActivity : AudioServiceActivity() {
         permissions: Array<out String>,
         grantResults: IntArray,
     ) {
-        if (library?.onPermissionResult(requestCode) != true) {
+        if (library?.onPermissionResult(requestCode) != true &&
+            tags?.onPermissionResult(requestCode) != true
+        ) {
             super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         }
     }

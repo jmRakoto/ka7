@@ -8,7 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 export PATH=${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools:$PATH
 work=$(mktemp -d)
-trap 'rm -rf "$work"; adb shell rm -rf /sdcard/Music/Ka7Check >/dev/null 2>&1 || true' EXIT
+answer=
+# Never leave the answering loop tapping, even after a failed test.
+trap '[[ -n $answer ]] && kill "$answer" 2>/dev/null; rm -rf "$work"; adb shell rm -rf /sdcard/Music/Ka7Check >/dev/null 2>&1 || true' EXIT
 
 ffmpeg -loglevel error -f lavfi -i sine=frequency=440:duration=5 \
   -metadata title='Ka7 Library Check' -metadata artist='Ka7 Test Band' \
@@ -42,4 +44,3 @@ answer=$!
 
 (cd app && fvm flutter test integration_test/android_library_test.dart \
   -d "$(adb get-serialno)")
-kill "$answer" 2>/dev/null || true

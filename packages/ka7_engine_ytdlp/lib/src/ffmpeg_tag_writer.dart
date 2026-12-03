@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:ka7_core/ka7_core.dart';
 
-import 'engine_binaries.dart' show EngineStatus;
+import 'engine_binaries.dart' show EngineSetup, EngineStatus;
 import 'ytdlp_extractor.dart' show RunProcess;
 
 /// Writes tags with ffmpeg without re-encoding (desktop): into a copy next
@@ -105,5 +105,23 @@ final class FfmpegTagWriter implements TagWriter {
     } on ProcessException catch (error) {
       throw TagWriteFailure(TagWriteError.toolMissing, error.message);
     }
+  }
+}
+
+/// [FfmpegTagWriter] with the ffmpeg of the engine as it is when tags are
+/// written (desktop: it may be installed after launch).
+final class EngineTagWriter implements TagWriter {
+  EngineTagWriter(this.setup, {required this.run});
+
+  final EngineSetup setup;
+  final RunProcess run;
+
+  @override
+  Future<LibraryTrack> write(LibraryTrack track, TagEdit edit) async {
+    final writer = FfmpegTagWriter.of(await setup.check(), run: run);
+    if (writer == null) {
+      throw const TagWriteFailure(TagWriteError.toolMissing, 'ffmpeg');
+    }
+    return writer.write(track, edit);
   }
 }

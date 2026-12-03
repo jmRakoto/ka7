@@ -131,6 +131,21 @@ void main() {
       expect(written, containsAllInOrder(['-metadata', 'date=']));
     });
 
+    test('FLAC, Ogg, Opus: the year as YEAR too (Android reads it)', () {
+      for (final format in ['flac', 'ogg', 'opus']) {
+        final written = args(format, _edit, ProbedFile.fromJson(_opusJson));
+        expect(
+          written,
+          containsAllInOrder(['-metadata', 'year=1977']),
+          reason: format,
+        );
+      }
+      expect(
+        args('mp3', _edit, ProbedFile.fromJson(_mp3Json)),
+        isNot(contains('year=1977')),
+      );
+    });
+
     test('Ogg and Opus: the tags of the sound stream too', () {
       for (final format in ['ogg', 'opus']) {
         final written = args(format, _edit, ProbedFile.fromJson(_opusJson));

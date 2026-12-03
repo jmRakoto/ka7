@@ -14,6 +14,7 @@ import 'package:ka7/features/player/media_backend.dart';
 import 'package:ka7/features/player/player_hub_screen.dart';
 import 'package:ka7/features/player/player_controller.dart';
 import 'package:ka7/features/player/track.dart';
+import 'package:ka7/features/shell/ka7_shell.dart';
 import 'package:ka7/l10n/app_localizations.dart';
 import 'package:ka7/features/queue/finished_run.dart';
 import 'package:ka7/features/queue/run_view.dart';
@@ -811,6 +812,18 @@ void main() {
 
       expect(source.reads, 2);
       expect(await store.libraryIndex(), [song('1'), song('hafatra')]);
+    });
+
+    testWidgets('the tag writer reaches the shell (for the editor)', (
+      tester,
+    ) async {
+      final writer = FakeTagWriter();
+      await pumpKa7(tester, tagWriter: writer);
+
+      expect(
+        tester.widget<Ka7Shell>(find.byType(Ka7Shell)).tagWriter,
+        same(writer),
+      );
     });
 
     testWidgets('a failed download does not read it again', (tester) async {
