@@ -21,6 +21,7 @@ import 'package:ka7/platform/run_notifier.dart';
 import 'package:ka7/settings/app_settings.dart';
 import 'package:ka7/features/preview/preview_screen.dart';
 import 'package:ka7_core/ka7_core.dart';
+import 'package:ka7_core/testing.dart';
 import 'package:ka7_engine_ytdlp/ka7_engine_ytdlp.dart';
 import 'package:ka7_store/ka7_store.dart';
 
@@ -98,6 +99,7 @@ void main() {
     String? appVersion,
     Future<AppRelease?> Function()? latestRelease,
     Distribution distribution = Distribution.github,
+    LibrarySource? librarySource,
     void Function(String url)? openUrl,
     FileExists? fileExists,
     Future<String?> Function(String path, MediaFormat format)? locateFile,
@@ -127,6 +129,7 @@ void main() {
         appVersion: appVersion,
         latestRelease: latestRelease,
         distribution: distribution,
+        librarySource: librarySource,
         openUrl: openUrl,
         fileExists: fileExists,
         locateFile: locateFile,
@@ -774,6 +777,48 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(downloader.requests, hasLength(2));
+    });
+  });
+
+  group('music library', () {
+    LibraryTrack song(String id) => LibraryTrack(
+      id: id,
+      title: 'Song $id',
+      format: 'mp3',
+      location: 'content://media/external/audio/media/$id',
+      added: DateTime.utc(2026, 12, 3),
+    );
+
+    testWidgets('is read at launch and kept in the index', (tester) async {
+      final source = FakeLibrarySource(library: [song('1'), song('2')]);
+      await pumpKa7(tester, librarySource: source);
+
+      expect(source.reads, 1);
+      expect(await store.libraryIndex(), [song('1'), song('2')]);
+    });
+
+    testWidgets('is read again once a download succeeds', (tester) async {
+      final source = FakeLibrarySource(library: [song('1')]);
+      await pumpKa7(tester, librarySource: source);
+      source.library = [song('1'), song('hafatra')];
+
+      await download(tester, 'Qm7tR2vLx9A');
+      downloader.finish('Qm7tR2vLx9A');
+      await tester.pumpAndSettle();
+
+      expect(source.reads, 2);
+      expect(await store.libraryIndex(), [song('1'), song('hafatra')]);
+    });
+
+    testWidgets('a failed download does not read it again', (tester) async {
+      final source = FakeLibrarySource(library: [song('1')]);
+      await pumpKa7(tester, librarySource: source);
+
+      await download(tester, 'Qm7tR2vLx9A');
+      downloader.fail('Qm7tR2vLx9A', FailureReason.network);
+      await tester.pumpAndSettle();
+
+      expect(source.reads, 1);
     });
   });
 

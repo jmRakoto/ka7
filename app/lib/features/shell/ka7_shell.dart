@@ -58,12 +58,17 @@ class Ka7Shell extends StatefulWidget {
     this.listMediaFolder,
     this.onPlayer,
     this.appVersion,
+    this.library,
     this.latestRelease,
     this.openUrl,
   });
 
   /// This build's version; null where unknown.
   final String? appVersion;
+
+  /// The music library (Music tab); read again after each download that
+  /// succeeds, so the new file shows. Null without a source.
+  final LibraryRepository? library;
 
   /// The latest published Ka7; null to never ask.
   final Future<AppRelease?> Function()? latestRelease;
@@ -382,6 +387,7 @@ class _Ka7ShellState extends State<Ka7Shell> {
         }
         if (event is JobStarted || event is JobProgressed) return;
         await widget.store.record(event, format, widget.now());
+        if (event is JobSucceeded) unawaited(widget.library?.refresh());
         if (_pendingIds[event.download] case final id?) {
           await widget.store.dropPending(id);
         }

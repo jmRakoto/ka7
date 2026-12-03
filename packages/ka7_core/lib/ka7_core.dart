@@ -15,6 +15,7 @@ export 'src/fallback.dart';
 export 'src/file_naming.dart';
 export 'src/job_event.dart';
 export 'src/library.dart';
+export 'src/library_repository.dart';
 export 'src/library_groups.dart';
 export 'src/link_entry.dart';
 export 'src/media_files.dart';

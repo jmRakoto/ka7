@@ -1,4 +1,5 @@
 import '../library.dart';
+import '../library_repository.dart';
 import '../play_stats.dart';
 import '../tag_writer.dart';
 
@@ -104,5 +105,26 @@ class FakeTagWriter implements TagWriter {
     writes.add((track, edit));
     if (failure case final failure?) throw failure;
     return edit.applyTo(track);
+  }
+}
+
+/// [LibraryIndex] in memory.
+class FakeLibraryIndex implements LibraryIndex {
+  FakeLibraryIndex([List<LibraryTrack> tracks = const []])
+    : stored = List.of(tracks);
+
+  /// What is kept now.
+  List<LibraryTrack> stored;
+
+  /// Times the index was written.
+  int writes = 0;
+
+  @override
+  Future<List<LibraryTrack>> libraryIndex() async => List.of(stored);
+
+  @override
+  Future<void> replaceLibraryIndex(List<LibraryTrack> tracks) async {
+    writes++;
+    stored = List.of(tracks);
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:ka7_core/ka7_core.dart';
 import 'package:ka7_engine_ytdlp/ka7_engine_ytdlp.dart';
@@ -160,9 +162,17 @@ class Ka7App extends StatefulWidget {
 class _Ka7AppState extends State<Ka7App> {
   AppSettings? _settings;
 
+  /// The music library: index at once, source read again in the
+  /// background; null without a source.
+  late final LibraryRepository? _library = switch (widget.librarySource) {
+    final source? => LibraryRepository(source: source, index: widget.store),
+    null => null,
+  };
+
   @override
   void initState() {
     super.initState();
+    unawaited(_library?.open());
     AppSettings.load(widget.store, widget.defaultFolders).then((settings) {
       if (mounted) setState(() => _settings = settings);
     });
@@ -171,6 +181,7 @@ class _Ka7AppState extends State<Ka7App> {
   @override
   void dispose() {
     _settings?.dispose();
+    unawaited(_library?.dispose());
     super.dispose();
   }
 
@@ -202,6 +213,7 @@ class _Ka7AppState extends State<Ka7App> {
       pickMediaFolder: widget.pickMediaFolder,
       listMediaFolder: widget.listMediaFolder,
       onPlayer: widget.onPlayer,
+      library: _library,
       pickFolder: widget.pickFolder,
       openFolder: widget.openFolder,
       now: widget.now,

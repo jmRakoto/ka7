@@ -132,7 +132,7 @@ final class PlaylistTrack {
 }
 
 /// Ka7's memory between two launches: archive and history, in one SQLite file.
-final class Ka7Store implements Archive, PlayStats {
+final class Ka7Store implements Archive, PlayStats, LibraryIndex {
   Ka7Store._(this._db);
 
   /// Opens, or creates, the store kept in [file].
@@ -454,6 +454,7 @@ final class Ka7Store implements Archive, PlayStats {
 
   /// The music library as last read, ordered by id; empty before the
   /// first read.
+  @override
   Future<List<LibraryTrack>> libraryIndex() async {
     final rows = await (_db.select(
       _db.libraryTracks,
@@ -463,6 +464,7 @@ final class Ka7Store implements Archive, PlayStats {
 
   /// Makes [tracks] the whole index, in one transaction: tracks gone from
   /// the device leave it, their play counts stay.
+  @override
   Future<void> replaceLibraryIndex(List<LibraryTrack> tracks) =>
       _db.transaction(() async {
         await _db.delete(_db.libraryTracks).go();
