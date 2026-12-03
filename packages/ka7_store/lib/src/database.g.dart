@@ -2914,6 +2914,953 @@ class PlaylistTracksCompanion extends UpdateCompanion<PlaylistTrackRow> {
   }
 }
 
+class $LibraryTracksTable extends LibraryTracks
+    with TableInfo<$LibraryTracksTable, LibraryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LibraryTracksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _artistMeta = const VerificationMeta('artist');
+  @override
+  late final GeneratedColumn<String> artist = GeneratedColumn<String>(
+    'artist',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _albumMeta = const VerificationMeta('album');
+  @override
+  late final GeneratedColumn<String> album = GeneratedColumn<String>(
+    'album',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackNumberMeta = const VerificationMeta(
+    'trackNumber',
+  );
+  @override
+  late final GeneratedColumn<int> trackNumber = GeneratedColumn<int>(
+    'track_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _yearMeta = const VerificationMeta('year');
+  @override
+  late final GeneratedColumn<int> year = GeneratedColumn<int>(
+    'year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationMsMeta = const VerificationMeta(
+    'durationMs',
+  );
+  @override
+  late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
+    'duration_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _formatMeta = const VerificationMeta('format');
+  @override
+  late final GeneratedColumn<String> format = GeneratedColumn<String>(
+    'format',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _locationMeta = const VerificationMeta(
+    'location',
+  );
+  @override
+  late final GeneratedColumn<String> location = GeneratedColumn<String>(
+    'location',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _artworkMeta = const VerificationMeta(
+    'artwork',
+  );
+  @override
+  late final GeneratedColumn<String> artwork = GeneratedColumn<String>(
+    'artwork',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addedMeta = const VerificationMeta('added');
+  @override
+  late final GeneratedColumn<DateTime> added = GeneratedColumn<DateTime>(
+    'added',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fromKa7Meta = const VerificationMeta(
+    'fromKa7',
+  );
+  @override
+  late final GeneratedColumn<bool> fromKa7 = GeneratedColumn<bool>(
+    'from_ka7',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("from_ka7" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    artist,
+    album,
+    trackNumber,
+    year,
+    durationMs,
+    format,
+    location,
+    artwork,
+    added,
+    fromKa7,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'library_tracks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LibraryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('artist')) {
+      context.handle(
+        _artistMeta,
+        artist.isAcceptableOrUnknown(data['artist']!, _artistMeta),
+      );
+    }
+    if (data.containsKey('album')) {
+      context.handle(
+        _albumMeta,
+        album.isAcceptableOrUnknown(data['album']!, _albumMeta),
+      );
+    }
+    if (data.containsKey('track_number')) {
+      context.handle(
+        _trackNumberMeta,
+        trackNumber.isAcceptableOrUnknown(
+          data['track_number']!,
+          _trackNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('year')) {
+      context.handle(
+        _yearMeta,
+        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
+      );
+    }
+    if (data.containsKey('duration_ms')) {
+      context.handle(
+        _durationMsMeta,
+        durationMs.isAcceptableOrUnknown(data['duration_ms']!, _durationMsMeta),
+      );
+    }
+    if (data.containsKey('format')) {
+      context.handle(
+        _formatMeta,
+        format.isAcceptableOrUnknown(data['format']!, _formatMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_formatMeta);
+    }
+    if (data.containsKey('location')) {
+      context.handle(
+        _locationMeta,
+        location.isAcceptableOrUnknown(data['location']!, _locationMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_locationMeta);
+    }
+    if (data.containsKey('artwork')) {
+      context.handle(
+        _artworkMeta,
+        artwork.isAcceptableOrUnknown(data['artwork']!, _artworkMeta),
+      );
+    }
+    if (data.containsKey('added')) {
+      context.handle(
+        _addedMeta,
+        added.isAcceptableOrUnknown(data['added']!, _addedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedMeta);
+    }
+    if (data.containsKey('from_ka7')) {
+      context.handle(
+        _fromKa7Meta,
+        fromKa7.isAcceptableOrUnknown(data['from_ka7']!, _fromKa7Meta),
+      );
+    } else if (isInserting) {
+      context.missing(_fromKa7Meta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LibraryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LibraryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      artist: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}artist'],
+      ),
+      album: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}album'],
+      ),
+      trackNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}track_number'],
+      ),
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      ),
+      durationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_ms'],
+      ),
+      format: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}format'],
+      )!,
+      location: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}location'],
+      )!,
+      artwork: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}artwork'],
+      ),
+      added: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added'],
+      )!,
+      fromKa7: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}from_ka7'],
+      )!,
+    );
+  }
+
+  @override
+  $LibraryTracksTable createAlias(String alias) {
+    return $LibraryTracksTable(attachedDatabase, alias);
+  }
+}
+
+class LibraryRow extends DataClass implements Insertable<LibraryRow> {
+  /// `LibraryTrack.id`: MediaStore id on Android, path on desktop.
+  final String id;
+  final String title;
+  final String? artist;
+  final String? album;
+  final int? trackNumber;
+  final int? year;
+  final int? durationMs;
+  final String format;
+  final String location;
+  final String? artwork;
+  final DateTime added;
+  final bool fromKa7;
+  const LibraryRow({
+    required this.id,
+    required this.title,
+    this.artist,
+    this.album,
+    this.trackNumber,
+    this.year,
+    this.durationMs,
+    required this.format,
+    required this.location,
+    this.artwork,
+    required this.added,
+    required this.fromKa7,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || artist != null) {
+      map['artist'] = Variable<String>(artist);
+    }
+    if (!nullToAbsent || album != null) {
+      map['album'] = Variable<String>(album);
+    }
+    if (!nullToAbsent || trackNumber != null) {
+      map['track_number'] = Variable<int>(trackNumber);
+    }
+    if (!nullToAbsent || year != null) {
+      map['year'] = Variable<int>(year);
+    }
+    if (!nullToAbsent || durationMs != null) {
+      map['duration_ms'] = Variable<int>(durationMs);
+    }
+    map['format'] = Variable<String>(format);
+    map['location'] = Variable<String>(location);
+    if (!nullToAbsent || artwork != null) {
+      map['artwork'] = Variable<String>(artwork);
+    }
+    map['added'] = Variable<DateTime>(added);
+    map['from_ka7'] = Variable<bool>(fromKa7);
+    return map;
+  }
+
+  LibraryTracksCompanion toCompanion(bool nullToAbsent) {
+    return LibraryTracksCompanion(
+      id: Value(id),
+      title: Value(title),
+      artist: artist == null && nullToAbsent
+          ? const Value.absent()
+          : Value(artist),
+      album: album == null && nullToAbsent
+          ? const Value.absent()
+          : Value(album),
+      trackNumber: trackNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trackNumber),
+      year: year == null && nullToAbsent ? const Value.absent() : Value(year),
+      durationMs: durationMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(durationMs),
+      format: Value(format),
+      location: Value(location),
+      artwork: artwork == null && nullToAbsent
+          ? const Value.absent()
+          : Value(artwork),
+      added: Value(added),
+      fromKa7: Value(fromKa7),
+    );
+  }
+
+  factory LibraryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LibraryRow(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      artist: serializer.fromJson<String?>(json['artist']),
+      album: serializer.fromJson<String?>(json['album']),
+      trackNumber: serializer.fromJson<int?>(json['trackNumber']),
+      year: serializer.fromJson<int?>(json['year']),
+      durationMs: serializer.fromJson<int?>(json['durationMs']),
+      format: serializer.fromJson<String>(json['format']),
+      location: serializer.fromJson<String>(json['location']),
+      artwork: serializer.fromJson<String?>(json['artwork']),
+      added: serializer.fromJson<DateTime>(json['added']),
+      fromKa7: serializer.fromJson<bool>(json['fromKa7']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'artist': serializer.toJson<String?>(artist),
+      'album': serializer.toJson<String?>(album),
+      'trackNumber': serializer.toJson<int?>(trackNumber),
+      'year': serializer.toJson<int?>(year),
+      'durationMs': serializer.toJson<int?>(durationMs),
+      'format': serializer.toJson<String>(format),
+      'location': serializer.toJson<String>(location),
+      'artwork': serializer.toJson<String?>(artwork),
+      'added': serializer.toJson<DateTime>(added),
+      'fromKa7': serializer.toJson<bool>(fromKa7),
+    };
+  }
+
+  LibraryRow copyWith({
+    String? id,
+    String? title,
+    Value<String?> artist = const Value.absent(),
+    Value<String?> album = const Value.absent(),
+    Value<int?> trackNumber = const Value.absent(),
+    Value<int?> year = const Value.absent(),
+    Value<int?> durationMs = const Value.absent(),
+    String? format,
+    String? location,
+    Value<String?> artwork = const Value.absent(),
+    DateTime? added,
+    bool? fromKa7,
+  }) => LibraryRow(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    artist: artist.present ? artist.value : this.artist,
+    album: album.present ? album.value : this.album,
+    trackNumber: trackNumber.present ? trackNumber.value : this.trackNumber,
+    year: year.present ? year.value : this.year,
+    durationMs: durationMs.present ? durationMs.value : this.durationMs,
+    format: format ?? this.format,
+    location: location ?? this.location,
+    artwork: artwork.present ? artwork.value : this.artwork,
+    added: added ?? this.added,
+    fromKa7: fromKa7 ?? this.fromKa7,
+  );
+  LibraryRow copyWithCompanion(LibraryTracksCompanion data) {
+    return LibraryRow(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      artist: data.artist.present ? data.artist.value : this.artist,
+      album: data.album.present ? data.album.value : this.album,
+      trackNumber: data.trackNumber.present
+          ? data.trackNumber.value
+          : this.trackNumber,
+      year: data.year.present ? data.year.value : this.year,
+      durationMs: data.durationMs.present
+          ? data.durationMs.value
+          : this.durationMs,
+      format: data.format.present ? data.format.value : this.format,
+      location: data.location.present ? data.location.value : this.location,
+      artwork: data.artwork.present ? data.artwork.value : this.artwork,
+      added: data.added.present ? data.added.value : this.added,
+      fromKa7: data.fromKa7.present ? data.fromKa7.value : this.fromKa7,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LibraryRow(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('artist: $artist, ')
+          ..write('album: $album, ')
+          ..write('trackNumber: $trackNumber, ')
+          ..write('year: $year, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('format: $format, ')
+          ..write('location: $location, ')
+          ..write('artwork: $artwork, ')
+          ..write('added: $added, ')
+          ..write('fromKa7: $fromKa7')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    artist,
+    album,
+    trackNumber,
+    year,
+    durationMs,
+    format,
+    location,
+    artwork,
+    added,
+    fromKa7,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LibraryRow &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.artist == this.artist &&
+          other.album == this.album &&
+          other.trackNumber == this.trackNumber &&
+          other.year == this.year &&
+          other.durationMs == this.durationMs &&
+          other.format == this.format &&
+          other.location == this.location &&
+          other.artwork == this.artwork &&
+          other.added == this.added &&
+          other.fromKa7 == this.fromKa7);
+}
+
+class LibraryTracksCompanion extends UpdateCompanion<LibraryRow> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String?> artist;
+  final Value<String?> album;
+  final Value<int?> trackNumber;
+  final Value<int?> year;
+  final Value<int?> durationMs;
+  final Value<String> format;
+  final Value<String> location;
+  final Value<String?> artwork;
+  final Value<DateTime> added;
+  final Value<bool> fromKa7;
+  final Value<int> rowid;
+  const LibraryTracksCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.artist = const Value.absent(),
+    this.album = const Value.absent(),
+    this.trackNumber = const Value.absent(),
+    this.year = const Value.absent(),
+    this.durationMs = const Value.absent(),
+    this.format = const Value.absent(),
+    this.location = const Value.absent(),
+    this.artwork = const Value.absent(),
+    this.added = const Value.absent(),
+    this.fromKa7 = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LibraryTracksCompanion.insert({
+    required String id,
+    required String title,
+    this.artist = const Value.absent(),
+    this.album = const Value.absent(),
+    this.trackNumber = const Value.absent(),
+    this.year = const Value.absent(),
+    this.durationMs = const Value.absent(),
+    required String format,
+    required String location,
+    this.artwork = const Value.absent(),
+    required DateTime added,
+    required bool fromKa7,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       format = Value(format),
+       location = Value(location),
+       added = Value(added),
+       fromKa7 = Value(fromKa7);
+  static Insertable<LibraryRow> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? artist,
+    Expression<String>? album,
+    Expression<int>? trackNumber,
+    Expression<int>? year,
+    Expression<int>? durationMs,
+    Expression<String>? format,
+    Expression<String>? location,
+    Expression<String>? artwork,
+    Expression<DateTime>? added,
+    Expression<bool>? fromKa7,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (artist != null) 'artist': artist,
+      if (album != null) 'album': album,
+      if (trackNumber != null) 'track_number': trackNumber,
+      if (year != null) 'year': year,
+      if (durationMs != null) 'duration_ms': durationMs,
+      if (format != null) 'format': format,
+      if (location != null) 'location': location,
+      if (artwork != null) 'artwork': artwork,
+      if (added != null) 'added': added,
+      if (fromKa7 != null) 'from_ka7': fromKa7,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LibraryTracksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String?>? artist,
+    Value<String?>? album,
+    Value<int?>? trackNumber,
+    Value<int?>? year,
+    Value<int?>? durationMs,
+    Value<String>? format,
+    Value<String>? location,
+    Value<String?>? artwork,
+    Value<DateTime>? added,
+    Value<bool>? fromKa7,
+    Value<int>? rowid,
+  }) {
+    return LibraryTracksCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      artist: artist ?? this.artist,
+      album: album ?? this.album,
+      trackNumber: trackNumber ?? this.trackNumber,
+      year: year ?? this.year,
+      durationMs: durationMs ?? this.durationMs,
+      format: format ?? this.format,
+      location: location ?? this.location,
+      artwork: artwork ?? this.artwork,
+      added: added ?? this.added,
+      fromKa7: fromKa7 ?? this.fromKa7,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (artist.present) {
+      map['artist'] = Variable<String>(artist.value);
+    }
+    if (album.present) {
+      map['album'] = Variable<String>(album.value);
+    }
+    if (trackNumber.present) {
+      map['track_number'] = Variable<int>(trackNumber.value);
+    }
+    if (year.present) {
+      map['year'] = Variable<int>(year.value);
+    }
+    if (durationMs.present) {
+      map['duration_ms'] = Variable<int>(durationMs.value);
+    }
+    if (format.present) {
+      map['format'] = Variable<String>(format.value);
+    }
+    if (location.present) {
+      map['location'] = Variable<String>(location.value);
+    }
+    if (artwork.present) {
+      map['artwork'] = Variable<String>(artwork.value);
+    }
+    if (added.present) {
+      map['added'] = Variable<DateTime>(added.value);
+    }
+    if (fromKa7.present) {
+      map['from_ka7'] = Variable<bool>(fromKa7.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LibraryTracksCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('artist: $artist, ')
+          ..write('album: $album, ')
+          ..write('trackNumber: $trackNumber, ')
+          ..write('year: $year, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('format: $format, ')
+          ..write('location: $location, ')
+          ..write('artwork: $artwork, ')
+          ..write('added: $added, ')
+          ..write('fromKa7: $fromKa7, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PlaysTable extends Plays with TableInfo<$PlaysTable, PlayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
+  );
+  @override
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, trackId, at];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'plays';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlayRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('track_id')) {
+      context.handle(
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackIdMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PlayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlayRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      trackId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}track_id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+    );
+  }
+
+  @override
+  $PlaysTable createAlias(String alias) {
+    return $PlaysTable(attachedDatabase, alias);
+  }
+}
+
+class PlayRow extends DataClass implements Insertable<PlayRow> {
+  final int id;
+  final String trackId;
+  final DateTime at;
+  const PlayRow({required this.id, required this.trackId, required this.at});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['track_id'] = Variable<String>(trackId);
+    map['at'] = Variable<DateTime>(at);
+    return map;
+  }
+
+  PlaysCompanion toCompanion(bool nullToAbsent) {
+    return PlaysCompanion(
+      id: Value(id),
+      trackId: Value(trackId),
+      at: Value(at),
+    );
+  }
+
+  factory PlayRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlayRow(
+      id: serializer.fromJson<int>(json['id']),
+      trackId: serializer.fromJson<String>(json['trackId']),
+      at: serializer.fromJson<DateTime>(json['at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'trackId': serializer.toJson<String>(trackId),
+      'at': serializer.toJson<DateTime>(at),
+    };
+  }
+
+  PlayRow copyWith({int? id, String? trackId, DateTime? at}) => PlayRow(
+    id: id ?? this.id,
+    trackId: trackId ?? this.trackId,
+    at: at ?? this.at,
+  );
+  PlayRow copyWithCompanion(PlaysCompanion data) {
+    return PlayRow(
+      id: data.id.present ? data.id.value : this.id,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
+      at: data.at.present ? data.at.value : this.at,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlayRow(')
+          ..write('id: $id, ')
+          ..write('trackId: $trackId, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, trackId, at);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlayRow &&
+          other.id == this.id &&
+          other.trackId == this.trackId &&
+          other.at == this.at);
+}
+
+class PlaysCompanion extends UpdateCompanion<PlayRow> {
+  final Value<int> id;
+  final Value<String> trackId;
+  final Value<DateTime> at;
+  const PlaysCompanion({
+    this.id = const Value.absent(),
+    this.trackId = const Value.absent(),
+    this.at = const Value.absent(),
+  });
+  PlaysCompanion.insert({
+    this.id = const Value.absent(),
+    required String trackId,
+    required DateTime at,
+  }) : trackId = Value(trackId),
+       at = Value(at);
+  static Insertable<PlayRow> custom({
+    Expression<int>? id,
+    Expression<String>? trackId,
+    Expression<DateTime>? at,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (trackId != null) 'track_id': trackId,
+      if (at != null) 'at': at,
+    });
+  }
+
+  PlaysCompanion copyWith({
+    Value<int>? id,
+    Value<String>? trackId,
+    Value<DateTime>? at,
+  }) {
+    return PlaysCompanion(
+      id: id ?? this.id,
+      trackId: trackId ?? this.trackId,
+      at: at ?? this.at,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaysCompanion(')
+          ..write('id: $id, ')
+          ..write('trackId: $trackId, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Ka7Database extends GeneratedDatabase {
   _$Ka7Database(QueryExecutor e) : super(e);
   $Ka7DatabaseManager get managers => $Ka7DatabaseManager(this);
@@ -2926,6 +3873,12 @@ abstract class _$Ka7Database extends GeneratedDatabase {
   late final $SubscriptionsTable subscriptions = $SubscriptionsTable(this);
   late final $UserPlaylistsTable userPlaylists = $UserPlaylistsTable(this);
   late final $PlaylistTracksTable playlistTracks = $PlaylistTracksTable(this);
+  late final $LibraryTracksTable libraryTracks = $LibraryTracksTable(this);
+  late final $PlaysTable plays = $PlaysTable(this);
+  late final Index playsTrack = Index(
+    'plays_track',
+    'CREATE INDEX plays_track ON plays (track_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2938,6 +3891,9 @@ abstract class _$Ka7Database extends GeneratedDatabase {
     subscriptions,
     userPlaylists,
     playlistTracks,
+    libraryTracks,
+    plays,
+    playsTrack,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4715,6 +5671,484 @@ typedef $$PlaylistTracksTableProcessedTableManager =
       PlaylistTrackRow,
       PrefetchHooks Function({bool playlist})
     >;
+typedef $$LibraryTracksTableCreateCompanionBuilder =
+    LibraryTracksCompanion Function({
+      required String id,
+      required String title,
+      Value<String?> artist,
+      Value<String?> album,
+      Value<int?> trackNumber,
+      Value<int?> year,
+      Value<int?> durationMs,
+      required String format,
+      required String location,
+      Value<String?> artwork,
+      required DateTime added,
+      required bool fromKa7,
+      Value<int> rowid,
+    });
+typedef $$LibraryTracksTableUpdateCompanionBuilder =
+    LibraryTracksCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String?> artist,
+      Value<String?> album,
+      Value<int?> trackNumber,
+      Value<int?> year,
+      Value<int?> durationMs,
+      Value<String> format,
+      Value<String> location,
+      Value<String?> artwork,
+      Value<DateTime> added,
+      Value<bool> fromKa7,
+      Value<int> rowid,
+    });
+
+class $$LibraryTracksTableFilterComposer
+    extends Composer<_$Ka7Database, $LibraryTracksTable> {
+  $$LibraryTracksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get artist => $composableBuilder(
+    column: $table.artist,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get album => $composableBuilder(
+    column: $table.album,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get trackNumber => $composableBuilder(
+    column: $table.trackNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get format => $composableBuilder(
+    column: $table.format,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get artwork => $composableBuilder(
+    column: $table.artwork,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get added => $composableBuilder(
+    column: $table.added,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get fromKa7 => $composableBuilder(
+    column: $table.fromKa7,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LibraryTracksTableOrderingComposer
+    extends Composer<_$Ka7Database, $LibraryTracksTable> {
+  $$LibraryTracksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get artist => $composableBuilder(
+    column: $table.artist,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get album => $composableBuilder(
+    column: $table.album,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get trackNumber => $composableBuilder(
+    column: $table.trackNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get format => $composableBuilder(
+    column: $table.format,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get artwork => $composableBuilder(
+    column: $table.artwork,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get added => $composableBuilder(
+    column: $table.added,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get fromKa7 => $composableBuilder(
+    column: $table.fromKa7,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LibraryTracksTableAnnotationComposer
+    extends Composer<_$Ka7Database, $LibraryTracksTable> {
+  $$LibraryTracksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get artist =>
+      $composableBuilder(column: $table.artist, builder: (column) => column);
+
+  GeneratedColumn<String> get album =>
+      $composableBuilder(column: $table.album, builder: (column) => column);
+
+  GeneratedColumn<int> get trackNumber => $composableBuilder(
+    column: $table.trackNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get year =>
+      $composableBuilder(column: $table.year, builder: (column) => column);
+
+  GeneratedColumn<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get format =>
+      $composableBuilder(column: $table.format, builder: (column) => column);
+
+  GeneratedColumn<String> get location =>
+      $composableBuilder(column: $table.location, builder: (column) => column);
+
+  GeneratedColumn<String> get artwork =>
+      $composableBuilder(column: $table.artwork, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get added =>
+      $composableBuilder(column: $table.added, builder: (column) => column);
+
+  GeneratedColumn<bool> get fromKa7 =>
+      $composableBuilder(column: $table.fromKa7, builder: (column) => column);
+}
+
+class $$LibraryTracksTableTableManager
+    extends
+        RootTableManager<
+          _$Ka7Database,
+          $LibraryTracksTable,
+          LibraryRow,
+          $$LibraryTracksTableFilterComposer,
+          $$LibraryTracksTableOrderingComposer,
+          $$LibraryTracksTableAnnotationComposer,
+          $$LibraryTracksTableCreateCompanionBuilder,
+          $$LibraryTracksTableUpdateCompanionBuilder,
+          (
+            LibraryRow,
+            BaseReferences<_$Ka7Database, $LibraryTracksTable, LibraryRow>,
+          ),
+          LibraryRow,
+          PrefetchHooks Function()
+        > {
+  $$LibraryTracksTableTableManager(_$Ka7Database db, $LibraryTracksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LibraryTracksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LibraryTracksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LibraryTracksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> artist = const Value.absent(),
+                Value<String?> album = const Value.absent(),
+                Value<int?> trackNumber = const Value.absent(),
+                Value<int?> year = const Value.absent(),
+                Value<int?> durationMs = const Value.absent(),
+                Value<String> format = const Value.absent(),
+                Value<String> location = const Value.absent(),
+                Value<String?> artwork = const Value.absent(),
+                Value<DateTime> added = const Value.absent(),
+                Value<bool> fromKa7 = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LibraryTracksCompanion(
+                id: id,
+                title: title,
+                artist: artist,
+                album: album,
+                trackNumber: trackNumber,
+                year: year,
+                durationMs: durationMs,
+                format: format,
+                location: location,
+                artwork: artwork,
+                added: added,
+                fromKa7: fromKa7,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String title,
+                Value<String?> artist = const Value.absent(),
+                Value<String?> album = const Value.absent(),
+                Value<int?> trackNumber = const Value.absent(),
+                Value<int?> year = const Value.absent(),
+                Value<int?> durationMs = const Value.absent(),
+                required String format,
+                required String location,
+                Value<String?> artwork = const Value.absent(),
+                required DateTime added,
+                required bool fromKa7,
+                Value<int> rowid = const Value.absent(),
+              }) => LibraryTracksCompanion.insert(
+                id: id,
+                title: title,
+                artist: artist,
+                album: album,
+                trackNumber: trackNumber,
+                year: year,
+                durationMs: durationMs,
+                format: format,
+                location: location,
+                artwork: artwork,
+                added: added,
+                fromKa7: fromKa7,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LibraryTracksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Ka7Database,
+      $LibraryTracksTable,
+      LibraryRow,
+      $$LibraryTracksTableFilterComposer,
+      $$LibraryTracksTableOrderingComposer,
+      $$LibraryTracksTableAnnotationComposer,
+      $$LibraryTracksTableCreateCompanionBuilder,
+      $$LibraryTracksTableUpdateCompanionBuilder,
+      (
+        LibraryRow,
+        BaseReferences<_$Ka7Database, $LibraryTracksTable, LibraryRow>,
+      ),
+      LibraryRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PlaysTableCreateCompanionBuilder =
+    PlaysCompanion Function({
+      Value<int> id,
+      required String trackId,
+      required DateTime at,
+    });
+typedef $$PlaysTableUpdateCompanionBuilder =
+    PlaysCompanion Function({
+      Value<int> id,
+      Value<String> trackId,
+      Value<DateTime> at,
+    });
+
+class $$PlaysTableFilterComposer extends Composer<_$Ka7Database, $PlaysTable> {
+  $$PlaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trackId => $composableBuilder(
+    column: $table.trackId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlaysTableOrderingComposer
+    extends Composer<_$Ka7Database, $PlaysTable> {
+  $$PlaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trackId => $composableBuilder(
+    column: $table.trackId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlaysTableAnnotationComposer
+    extends Composer<_$Ka7Database, $PlaysTable> {
+  $$PlaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get trackId =>
+      $composableBuilder(column: $table.trackId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+}
+
+class $$PlaysTableTableManager
+    extends
+        RootTableManager<
+          _$Ka7Database,
+          $PlaysTable,
+          PlayRow,
+          $$PlaysTableFilterComposer,
+          $$PlaysTableOrderingComposer,
+          $$PlaysTableAnnotationComposer,
+          $$PlaysTableCreateCompanionBuilder,
+          $$PlaysTableUpdateCompanionBuilder,
+          (PlayRow, BaseReferences<_$Ka7Database, $PlaysTable, PlayRow>),
+          PlayRow,
+          PrefetchHooks Function()
+        > {
+  $$PlaysTableTableManager(_$Ka7Database db, $PlaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+              }) => PlaysCompanion(id: id, trackId: trackId, at: at),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String trackId,
+                required DateTime at,
+              }) => PlaysCompanion.insert(id: id, trackId: trackId, at: at),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Ka7Database,
+      $PlaysTable,
+      PlayRow,
+      $$PlaysTableFilterComposer,
+      $$PlaysTableOrderingComposer,
+      $$PlaysTableAnnotationComposer,
+      $$PlaysTableCreateCompanionBuilder,
+      $$PlaysTableUpdateCompanionBuilder,
+      (PlayRow, BaseReferences<_$Ka7Database, $PlaysTable, PlayRow>),
+      PlayRow,
+      PrefetchHooks Function()
+    >;
 
 class $Ka7DatabaseManager {
   final _$Ka7Database _db;
@@ -4733,4 +6167,8 @@ class $Ka7DatabaseManager {
       $$UserPlaylistsTableTableManager(_db, _db.userPlaylists);
   $$PlaylistTracksTableTableManager get playlistTracks =>
       $$PlaylistTracksTableTableManager(_db, _db.playlistTracks);
+  $$LibraryTracksTableTableManager get libraryTracks =>
+      $$LibraryTracksTableTableManager(_db, _db.libraryTracks);
+  $$PlaysTableTableManager get plays =>
+      $$PlaysTableTableManager(_db, _db.plays);
 }
