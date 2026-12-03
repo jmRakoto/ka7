@@ -41,17 +41,14 @@ class DownloadService : Service() {
     }
 
     private fun notification(title: String, text: String, done: Int, total: Int): Notification {
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Téléchargements / Downloads", NotificationManager.IMPORTANCE_LOW),
-        )
+        createChannel(this, CHANNEL_ID, "Téléchargements / Downloads", NotificationManager.IMPORTANCE_LOW)
         val open = PendingIntent.getActivity(
             this,
             0,
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        return Notification.Builder(this, CHANNEL_ID)
+        return builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(text)
@@ -79,7 +76,13 @@ class DownloadService : Service() {
                 .putExtra(EXTRA_TEXT, text)
                 .putExtra(EXTRA_DONE, done)
                 .putExtra(EXTRA_TOTAL, total)
-            context.startForegroundService(intent)
+            // Android 7: no startForegroundService (8+); a started service
+            // may call startForeground all the same (KA-32, it crashed).
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
         }
 
         fun release(context: Context) {
@@ -88,10 +91,8 @@ class DownloadService : Service() {
 
         /** Stays after the progress notification is gone; a tap opens Ka7. */
         fun finished(context: Context, title: String, body: String) {
-            val manager = context.getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(
-                NotificationChannel(DONE_CHANNEL_ID, "Fin des téléchargements / Downloads finished", NotificationManager.IMPORTANCE_DEFAULT),
-            )
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            createChannel(context, DONE_CHANNEL_ID, "Fin des téléchargements / Downloads finished", NotificationManager.IMPORTANCE_DEFAULT)
             val open = PendingIntent.getActivity(
                 context,
                 1,
@@ -100,7 +101,7 @@ class DownloadService : Service() {
             )
             manager.notify(
                 DONE_NOTIFICATION_ID,
-                Notification.Builder(context, DONE_CHANNEL_ID)
+                builder(context, DONE_CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(title)
                     .setContentText(body)
@@ -109,5 +110,20 @@ class DownloadService : Service() {
                     .build(),
             )
         }
+
+        /** Channels exist from Android 8; before, nothing to create. */
+        private fun createChannel(context: Context, id: String, name: String, importance: Int) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+            (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+                .createNotificationChannel(NotificationChannel(id, name, importance))
+        }
+
+        private fun builder(context: Context, channel: String): Notification.Builder =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, channel)
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(context)
+            }
     }
 }
