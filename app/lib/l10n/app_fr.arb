@@ -605,5 +605,15 @@
   "musicAlbumsCount": "Albums · {count}",
   "@musicAlbumsCount": {"placeholders": {"count": {"type": "int"}}},
   "artistCounts": "{albums, plural, one{{albums} album} other{{albums} albums}} · {tracks, plural, one{{tracks} titre} other{{tracks} titres}}",
-  "@artistCounts": {"placeholders": {"albums": {"type": "int"}, "tracks": {"type": "int"}}}
+  "@artistCounts": {"placeholders": {"albums": {"type": "int"}, "tracks": {"type": "int"}}},
+  "musicAccess": "Accès à la musique",
+  "musicAccessDenied": "Accès refusé",
+  "musicAccessGranted": "Accès autorisé",
+  "musicAccessHelp": "Sans accès, Musique ne montre que les titres téléchargés avec Ka7.",
+  "allowButton": "Autoriser",
+  "removeMusicFolder": "Retirer ce dossier",
+  "noMusicAccessTitle": "Ka7 n'a pas accès à ta musique",
+  "noMusicAccessBody": "Autorise l'accès pour retrouver ici toute la musique de l'appareil. En attendant, voici les titres téléchargés avec Ka7.",
+  "allowMusicAccess": "Autoriser l'accès",
+  "musicNoneFound": "Aucune musique trouvée sur l'appareil. Télécharge des titres depuis Ajouter : ils arriveront ici."
 }

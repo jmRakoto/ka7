@@ -645,4 +645,73 @@ void main() {
       });
     }
   }
+
+  // No access to the music, and the Musique card of Settings (KA-24).
+  for (final brightness in Brightness.values) {
+    testWidgets('music no access phone ${brightness.name}', (tester) async {
+      tester.view
+        ..physicalSize = const Size(400, 860)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final prefix = '$_out/phone-${brightness.name}';
+      Directory(_out).createSync(recursive: true);
+      Future<void> shot(String screen) async {
+        await tester.pumpAndSettle();
+        final boundary = tester.renderObject<RenderRepaintBoundary>(
+          find.byType(RepaintBoundary).first,
+        );
+        await tester.runAsync(() async {
+          final image = await boundary.toImage();
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          File(
+            '$prefix-$screen.png',
+          ).writeAsBytesSync(png!.buffer.asUint8List());
+        });
+      }
+
+      final store = Ka7Store.inMemory();
+      addTearDown(store.close);
+      await store.setSetting('language', 'fr');
+      await store.setSetting('onboarding.done', '1');
+      for (final (i, item) in ericMananaPlaylist.items.take(2).indexed) {
+        await store.record(
+          JobSucceeded(
+            PlannedDownload(
+              source: ericMananaPlaylist,
+              item: item,
+              index: i + 1,
+            ),
+            '/home/rakoto/Musique/Ka7/${item.title}.mp3',
+          ),
+          MediaFormat.mp3,
+          DateTime.now().subtract(Duration(minutes: 10 - i)),
+        );
+      }
+      await tester.pumpWidget(
+        RepaintBoundary(
+          child: Ka7App(
+            engineSetup: FakeEngineSetup.ready(),
+            enginesFor: (_, _) =>
+                (extractor: _Streams(), downloader: ControlledDownloader()),
+            store: store,
+            defaultFolders: const {
+              MediaFormat.mp3: '/home/rakoto/Musique',
+              MediaFormat.mp4: '/home/rakoto/Vidéos',
+            },
+            pickFolder: () async => null,
+            openFolder: (_) {},
+            mediaBackend: FakeMediaBackend.new,
+            librarySource: FakeLibrarySource(state: LibraryAccess.denied),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Musique').last);
+      await shot('9f-music-no-access');
+      await tester.tap(find.text('Réglages').last);
+      await shot('9g-settings-music');
+    });
+  }
 }

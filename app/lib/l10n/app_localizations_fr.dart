@@ -1187,4 +1187,37 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get musicAccess => 'Accès à la musique';
+
+  @override
+  String get musicAccessDenied => 'Accès refusé';
+
+  @override
+  String get musicAccessGranted => 'Accès autorisé';
+
+  @override
+  String get musicAccessHelp =>
+      'Sans accès, Musique ne montre que les titres téléchargés avec Ka7.';
+
+  @override
+  String get allowButton => 'Autoriser';
+
+  @override
+  String get removeMusicFolder => 'Retirer ce dossier';
+
+  @override
+  String get noMusicAccessTitle => 'Ka7 n\'a pas accès à ta musique';
+
+  @override
+  String get noMusicAccessBody =>
+      'Autorise l\'accès pour retrouver ici toute la musique de l\'appareil. En attendant, voici les titres téléchargés avec Ka7.';
+
+  @override
+  String get allowMusicAccess => 'Autoriser l\'accès';
+
+  @override
+  String get musicNoneFound =>
+      'Aucune musique trouvée sur l\'appareil. Télécharge des titres depuis Ajouter : ils arriveront ici.';
 }

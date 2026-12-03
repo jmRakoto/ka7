@@ -20,7 +20,25 @@ class SettingsScreen extends StatelessWidget {
     this.appVersion,
     this.pickDestination,
     this.defaultDestination,
+    this.library,
+    this.scanFolders = false,
+    this.onAccessGranted,
   });
+
+  /// The device's music (Android): its access shows here; null where
+  /// there is none to read.
+  final LibrarySource? library;
+
+  /// Desktop: the folders read for the Musique tab can be chosen.
+  final bool scanFolders;
+
+  /// The user just gave access to the music from here.
+  final VoidCallback? onAccessGranted;
+
+  Future<void> _addMusicFolder() async {
+    final folder = await pickFolder?.call();
+    if (folder != null) await settings.addMusicFolder(folder);
+  }
 
   /// Android: the system's folder picker, for where files end up.
   final Future<Destination?> Function()? pickDestination;
@@ -105,6 +123,38 @@ class SettingsScreen extends StatelessWidget {
               ),
             ],
           ),
+          if (library != null || scanFolders)
+            _Group(
+              icon: Icons.headphones_outlined,
+              title: l10n.navMusic,
+              children: [
+                if (library case final library?)
+                  _MusicAccess(library: library, onGranted: onAccessGranted),
+                if (scanFolders) ...[
+                  for (final folder in settings.musicFolders)
+                    _Setting(
+                      icon: Icons.folder_outlined,
+                      title: folder,
+                      trailing: settings.musicFolders.length < 2
+                          ? null
+                          : IconButton(
+                              tooltip: l10n.removeMusicFolder,
+                              onPressed: () =>
+                                  settings.removeMusicFolder(folder),
+                              icon: const Icon(Icons.close),
+                            ),
+                    ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: pickFolder == null ? null : _addMusicFolder,
+                      icon: const Icon(Icons.create_new_folder_outlined),
+                      label: Text(l10n.addFolder),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           _Group(
             icon: Icons.download_outlined,
             title: l10n.settingsDownloads,
@@ -322,6 +372,72 @@ class SettingsScreen extends StatelessWidget {
 }
 
 /// A titled card of settings, rows apart by a thin line.
+/// Whether Ka7 may read the device's music, and a button to allow it.
+class _MusicAccess extends StatefulWidget {
+  const _MusicAccess({required this.library, this.onGranted});
+
+  final LibrarySource library;
+  final VoidCallback? onGranted;
+
+  @override
+  State<_MusicAccess> createState() => _MusicAccessState();
+}
+
+class _MusicAccessState extends State<_MusicAccess>
+    with WidgetsBindingObserver {
+  LibraryAccess? _access;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back from the system settings, where access may have been given.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _check();
+  }
+
+  Future<void> _check() async {
+    final access = await widget.library.access();
+    if (mounted) setState(() => _access = access);
+  }
+
+  Future<void> _ask() async {
+    final access = await widget.library.requestAccess();
+    if (!mounted) return;
+    setState(() => _access = access);
+    if (access != LibraryAccess.denied) widget.onGranted?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final access = _access;
+    if (access == null || access == LibraryAccess.notNeeded) {
+      return const SizedBox.shrink();
+    }
+    final denied = access == LibraryAccess.denied;
+    return _Setting(
+      icon: denied ? Icons.lock_outline : Icons.check_circle_outline,
+      title: l10n.musicAccess,
+      detail: denied ? l10n.musicAccessDenied : l10n.musicAccessGranted,
+      help: denied ? l10n.musicAccessHelp : null,
+      trailing: denied
+          ? FilledButton.tonal(onPressed: _ask, child: Text(l10n.allowButton))
+          : null,
+    );
+  }
+}
+
 class _Group extends StatelessWidget {
   const _Group({
     required this.icon,

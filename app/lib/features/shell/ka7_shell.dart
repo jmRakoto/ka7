@@ -862,6 +862,13 @@ class _Ka7ShellState extends State<Ka7Shell> {
                   appVersion: widget.appVersion,
                   pickDestination: widget.pickDestination,
                   defaultDestination: widget.shownFolder,
+                  library: widget.library?.source,
+                  // Desktop reads folders; a phone, its media library.
+                  scanFolders: _desktop.contains(Theme.of(context).platform),
+                  onAccessGranted: () {
+                    unawaited(widget.library?.refresh());
+                    _historyChanges.value++;
+                  },
                 ),
               ),
             ),
@@ -1043,6 +1050,12 @@ class _SectionFadeState extends State<_SectionFade>
     ),
   );
 }
+
+const _desktop = {
+  TargetPlatform.linux,
+  TargetPlatform.macOS,
+  TargetPlatform.windows,
+};
 
 /// When the followed playlists and channels were last read (UTC).
 const _newsCheckedKey = 'news.checked';

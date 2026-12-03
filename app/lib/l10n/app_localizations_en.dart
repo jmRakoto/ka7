@@ -1166,4 +1166,37 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get musicAccess => 'Music access';
+
+  @override
+  String get musicAccessDenied => 'Access denied';
+
+  @override
+  String get musicAccessGranted => 'Access allowed';
+
+  @override
+  String get musicAccessHelp =>
+      'Without access, Music only shows the tracks downloaded with Ka7.';
+
+  @override
+  String get allowButton => 'Allow';
+
+  @override
+  String get removeMusicFolder => 'Remove this folder';
+
+  @override
+  String get noMusicAccessTitle => 'Ka7 cannot see your music';
+
+  @override
+  String get noMusicAccessBody =>
+      'Allow access to find all the music of this device here. Meanwhile, here are the tracks downloaded with Ka7.';
+
+  @override
+  String get allowMusicAccess => 'Allow access';
+
+  @override
+  String get musicNoneFound =>
+      'No music found on this device. Download tracks from Add: they will land here.';
 }

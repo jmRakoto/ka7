@@ -64,7 +64,11 @@ class PlayerHubScreen extends StatefulWidget {
 /// The four views of the Musique tab.
 enum MusicView { titles, artists, albums, lists }
 
-class _PlayerHubScreenState extends State<PlayerHubScreen> {
+class _PlayerHubScreenState extends State<PlayerHubScreen>
+    with WidgetsBindingObserver {
+  /// The device's music: whether Ka7 may read it; null without a library.
+  LibraryAccess? _access;
+
   var _view = MusicView.titles;
   var _search = '';
   late Future<(List<Song>, List<UserPlaylist>)> _loaded = _load();
@@ -76,8 +80,9 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
   /// refused), the files downloaded with Ka7.
   Future<(List<Song>, List<UserPlaylist>)> _load() async {
     final library = widget.library;
-    final songs =
-        library != null && await library.source.access() != LibraryAccess.denied
+    final access = await library?.source.access();
+    _access = access;
+    final songs = library != null && access != LibraryAccess.denied
         ? [
             for (final track in tracksSorted(library.tracks ?? const []))
               Song.ofLibrary(track),
@@ -109,14 +114,35 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
   void initState() {
     super.initState();
     widget.changes.addListener(_reload);
+    WidgetsBinding.instance.addObserver(this);
     _read = widget.library?.changes.listen((_) => _reload());
   }
 
   @override
   void dispose() {
     widget.changes.removeListener(_reload);
+    WidgetsBinding.instance.removeObserver(this);
     unawaited(_read?.cancel());
     super.dispose();
+  }
+
+  /// Back from the system settings: access may have been given there.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || _access != LibraryAccess.denied) {
+      return;
+    }
+    unawaited(_afterAccess(widget.library!.source.access()));
+  }
+
+  Future<void> _askAccess() =>
+      _afterAccess(widget.library!.source.requestAccess());
+
+  /// Given: the music read again and shown; refused: as it was.
+  Future<void> _afterAccess(Future<LibraryAccess> asked) async {
+    if (await asked == LibraryAccess.denied || !mounted) return;
+    await widget.library!.refresh();
+    if (mounted) _reload();
   }
 
   void _play(List<Song> songs, {int start = 0, bool shuffle = false}) =>
@@ -244,6 +270,10 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
         final artists = artistsOf(infos);
         final albums = albumsOf(infos);
         final phone = MediaQuery.sizeOf(context).width < compactWidth;
+        // The device's music read, and none there.
+        final empty = _access == null || _access == LibraryAccess.denied
+            ? l10n.playerEmpty
+            : l10n.musicNoneFound;
         return Scaffold(
           body: Ka7Page(
             title: l10n.navMusic,
@@ -262,11 +292,16 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
                 onChanged: (view) => setState(() => _view = view),
               ),
               const SizedBox(height: 16),
+              if (_access == LibraryAccess.denied &&
+                  _view != MusicView.lists) ...[
+                _NoAccess(onAllow: _askAccess),
+                const SizedBox(height: 16),
+              ],
               if (!snapshot.hasData)
                 const SizedBox.shrink()
               else if (_view == MusicView.artists)
                 if (artists.isEmpty)
-                  EmptyState(l10n.playerEmpty)
+                  EmptyState(empty)
                 else
                   for (final artist in artists)
                     _ArtistTile(
@@ -276,7 +311,7 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
                     )
               else if (_view == MusicView.albums)
                 if (albums.isEmpty)
-                  EmptyState(l10n.playerEmpty)
+                  EmptyState(empty)
                 else
                   ...albumRows(
                     albums,
@@ -365,7 +400,7 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
                   ),
                 ],
               ] else if (files.isEmpty)
-                EmptyState(l10n.playerEmpty)
+                EmptyState(empty)
               else ...[
                 TextField(
                   key: const ValueKey('player-search'),
@@ -699,6 +734,59 @@ class _ArtistTile extends StatelessWidget {
       subtitle: Text(l10n.artistCounts(artist.albumCount, artist.trackCount)),
       trailing: const Icon(Icons.chevron_right),
       onTap: onOpen,
+    );
+  }
+}
+
+/// Ka7 may not read the device's music: says so, and asks.
+class _NoAccess extends StatelessWidget {
+  const _NoAccess({required this.onAllow});
+
+  final VoidCallback onAllow;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: scheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.lock_outline, color: scheme.onSecondaryContainer),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l10n.noMusicAccessTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: scheme.onSecondaryContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.noMusicAccessBody,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSecondaryContainer,
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: onAllow,
+              icon: const Icon(Icons.library_music_outlined),
+              label: Text(l10n.allowMusicAccess),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

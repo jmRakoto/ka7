@@ -1951,6 +1951,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{albums, plural, one{{albums} album} other{{albums} albums}} · {tracks, plural, one{{tracks} titre} other{{tracks} titres}}'**
   String artistCounts(int albums, int tracks);
+
+  /// No description provided for @musicAccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès à la musique'**
+  String get musicAccess;
+
+  /// No description provided for @musicAccessDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès refusé'**
+  String get musicAccessDenied;
+
+  /// No description provided for @musicAccessGranted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès autorisé'**
+  String get musicAccessGranted;
+
+  /// No description provided for @musicAccessHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans accès, Musique ne montre que les titres téléchargés avec Ka7.'**
+  String get musicAccessHelp;
+
+  /// No description provided for @allowButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser'**
+  String get allowButton;
+
+  /// No description provided for @removeMusicFolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ce dossier'**
+  String get removeMusicFolder;
+
+  /// No description provided for @noMusicAccessTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ka7 n\'a pas accès à ta musique'**
+  String get noMusicAccessTitle;
+
+  /// No description provided for @noMusicAccessBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorise l\'accès pour retrouver ici toute la musique de l\'appareil. En attendant, voici les titres téléchargés avec Ka7.'**
+  String get noMusicAccessBody;
+
+  /// No description provided for @allowMusicAccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser l\'accès'**
+  String get allowMusicAccess;
+
+  /// No description provided for @musicNoneFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune musique trouvée sur l\'appareil. Télécharge des titres depuis Ajouter : ils arriveront ici.'**
+  String get musicNoneFound;
 }
 
 class _AppLocalizationsDelegate

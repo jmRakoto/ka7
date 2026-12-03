@@ -2750,6 +2750,28 @@ void main() {
       expect(backend.opened, ['content://media/42']);
     });
 
+    testWidgets('desktop Settings: the music folders read (KA-24)', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await pumpKa7(tester, mediaBackend: () => backend);
+
+      await tester.tap(_nav('Réglages'));
+      await tester.pumpAndSettle();
+
+      // The Musique card, near the top (Dossiers is built further down).
+      expect(find.text('/home/me/Musique'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SettingsScreen),
+          matching: find.text('Ajouter un dossier'),
+        ),
+        findsOneWidget,
+      );
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('no player, no Musique section', (tester) async {
       await pumpKa7(tester);
 

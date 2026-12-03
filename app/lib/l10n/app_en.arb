@@ -393,5 +393,15 @@
   "musicTracks": "Tracks",
   "musicArtistsCount": "Artists · {count}",
   "musicAlbumsCount": "Albums · {count}",
-  "artistCounts": "{albums, plural, =1{1 album} other{{albums} albums}} · {tracks, plural, =1{1 track} other{{tracks} tracks}}"
+  "artistCounts": "{albums, plural, =1{1 album} other{{albums} albums}} · {tracks, plural, =1{1 track} other{{tracks} tracks}}",
+  "musicAccess": "Music access",
+  "musicAccessDenied": "Access denied",
+  "musicAccessGranted": "Access allowed",
+  "musicAccessHelp": "Without access, Music only shows the tracks downloaded with Ka7.",
+  "allowButton": "Allow",
+  "removeMusicFolder": "Remove this folder",
+  "noMusicAccessTitle": "Ka7 cannot see your music",
+  "noMusicAccessBody": "Allow access to find all the music of this device here. Meanwhile, here are the tracks downloaded with Ka7.",
+  "allowMusicAccess": "Allow access",
+  "musicNoneFound": "No music found on this device. Download tracks from Add: they will land here."
 }
