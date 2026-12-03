@@ -40,9 +40,9 @@ void main() {
     await _waitFor(tester, find.byTooltip('Écouter avant de télécharger'));
     await tester.tap(find.byTooltip('Écouter avant de télécharger'));
     await _waitFor(tester, find.byTooltip('Fermer le lecteur'));
-    // Everything in the bar: its own slider moves, no page to open.
+    // In the bar: its own slider moves; its title opens the whole player.
     await _waitPlaying(tester);
-    expect(find.bySemanticsLabel('Ouvrir le lecteur'), findsNothing);
+    expect(find.bySemanticsLabel('Ouvrir le lecteur'), findsOneWidget);
     await tester.tap(find.byTooltip('Fermer le lecteur'));
     await tester.pump(const Duration(milliseconds: 300));
 
