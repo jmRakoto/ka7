@@ -633,6 +633,8 @@ void main() {
               openFolder: (_) {},
               mediaBackend: FakeMediaBackend.new,
               librarySource: FakeLibrarySource(library: library),
+              tagWriter: FakeTagWriter(),
+              pickImage: () async => null,
             ),
           ),
         );
@@ -655,6 +657,15 @@ void main() {
         await shot('9h-music-lists');
         await tester.tap(find.text('Les plus écoutés'));
         await shot('9i-music-most-played');
+        // « Modifier les infos » (KA-30).
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('Titres ·'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Actions').first);
+        await shot('9j-music-song-menu');
+        await tester.tap(find.text('Modifier les infos'));
+        await shot('9k-edit-tags');
       });
     }
   }

@@ -380,4 +380,43 @@ void _listens() {
       expect(stats.plays.single.$1, '/d/x.ogg');
     });
   });
+
+  group('updateTrack', () {
+    final iarivo = LibraryTrack(
+      id: '42',
+      title: 'Iarivo',
+      format: 'mp3',
+      location: 'content://media/42',
+      added: DateTime(2026, 12, 1),
+    );
+
+    test('new tags show at once, the sound goes on', () async {
+      await player.playAll([Track.ofLibrary(iarivo), _a]);
+      var told = 0;
+      player.addListener(() => told++);
+
+      player.updateTrack(
+        Track.ofLibrary(iarivo.copyWith(title: 'Iarivo (live)')),
+      );
+
+      expect(player.current?.title, 'Iarivo (live)');
+      expect(
+        [for (final t in player.tracks) t.title],
+        ['Iarivo (live)', 'Tanalahy ny foko'],
+      );
+      expect(backend.opened, ['content://media/42']);
+      expect(told, 1);
+    });
+
+    test('a track not in the queue: nothing told', () async {
+      await player.playAll([_a]);
+      var told = 0;
+      player.addListener(() => told++);
+
+      player.updateTrack(Track.ofLibrary(iarivo));
+
+      expect(player.tracks, [_a]);
+      expect(told, 0);
+    });
+  });
 }

@@ -129,4 +129,40 @@ void main() {
     expect(source.reads, hasLength(2));
     expect(repository.tracks, [_track('a'), _track('b')]);
   });
+
+  group('put', () {
+    test('one track changed: shown and kept at once', () async {
+      final index = FakeLibraryIndex();
+      final repository = LibraryRepository(
+        source: FakeLibrarySource(library: [_track('a'), _track('b')]),
+        index: index,
+      );
+      await repository.open();
+      final shown = <List<LibraryTrack>>[];
+      repository.changes.listen(shown.add);
+      final renamed = _track('b').copyWith(title: 'Iarivo');
+
+      await repository.put(renamed);
+      await pumpEventQueue();
+
+      expect(repository.tracks, [_track('a'), renamed]);
+      expect(index.stored, [_track('a'), renamed]);
+      expect(shown.last, [_track('a'), renamed]);
+    });
+
+    test('a track not known: nothing changes', () async {
+      final index = FakeLibraryIndex();
+      final repository = LibraryRepository(
+        source: FakeLibrarySource(library: [_track('a')]),
+        index: index,
+      );
+      await repository.open();
+      final writes = index.writes;
+
+      await repository.put(_track('gone'));
+
+      expect(repository.tracks, [_track('a')]);
+      expect(index.writes, writes);
+    });
+  });
 }

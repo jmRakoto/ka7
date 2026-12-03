@@ -52,6 +52,8 @@ class Ka7App extends StatefulWidget {
     this.pickMediaFolder,
     this.listMediaFolder,
     this.artwork,
+    this.tagWriter,
+    this.pickImage,
     this.onPlayer,
     this.now = DateTime.now,
   });
@@ -72,6 +74,14 @@ class Ka7App extends StatefulWidget {
 
   /// A cover of the device's music, by path or address; null: none shown.
   final ImageProvider Function(String artwork)? artwork;
+
+  /// Writes a song's tags (« Modifier les infos »): ffmpeg on desktop,
+  /// MediaStore on Android; null: the action is not offered.
+  final TagWriter? tagWriter;
+
+  /// Picks a picture for a cover (gallery or file); null: the cover cannot
+  /// be changed.
+  final Future<String?> Function()? pickImage;
 
   /// Makes the player's backend; null where nothing can be played.
   final MediaBackend Function()? mediaBackend;
@@ -217,6 +227,8 @@ class _Ka7AppState extends State<Ka7App> {
       pickMediaFolder: widget.pickMediaFolder,
       listMediaFolder: widget.listMediaFolder,
       artwork: widget.artwork,
+      tagWriter: widget.tagWriter,
+      pickImage: widget.pickImage,
       onPlayer: widget.onPlayer,
       library: _library,
       pickFolder: widget.pickFolder,

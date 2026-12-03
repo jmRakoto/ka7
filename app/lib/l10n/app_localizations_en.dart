@@ -1230,4 +1230,77 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get editTags => 'Edit info';
+
+  @override
+  String get openAlbum => 'Go to album';
+
+  @override
+  String get openArtist => 'Go to artist';
+
+  @override
+  String get changeCover => 'Change cover';
+
+  @override
+  String get removeCover => 'Remove cover';
+
+  @override
+  String get tagTitle => 'Title';
+
+  @override
+  String get tagArtist => 'Artist';
+
+  @override
+  String get tagAlbum => 'Album';
+
+  @override
+  String get tagTrackNumber => 'Track no.';
+
+  @override
+  String get tagYear => 'Year';
+
+  @override
+  String get tagsFile => 'File';
+
+  @override
+  String get tagsFormat => 'Format';
+
+  @override
+  String get tagsSaving => 'Saving…';
+
+  @override
+  String get tagsTitleEmpty => 'The title cannot be empty.';
+
+  @override
+  String get tagsNotANumber => 'A number, without letters.';
+
+  @override
+  String get tagsAndroidNote =>
+      'Android will ask you to let Ka7 change this file if it comes from another app.';
+
+  @override
+  String get tagsFormatUnsupported =>
+      'Ka7 cannot edit the info of this file format.';
+
+  @override
+  String get tagsFileMissing => 'The file is no longer there.';
+
+  @override
+  String get tagsPermissionDenied =>
+      'Access denied: Android did not let Ka7 change this file.';
+
+  @override
+  String get tagsVerifyFailed => 'The writing could not be checked.';
+
+  @override
+  String get tagsToolMissing =>
+      'Ka7 is not ready to change files yet. Restart Ka7, then try again.';
+
+  @override
+  String get tagsUnknown => 'The info could not be saved.';
+
+  @override
+  String get tagsFileKept => 'The file was not changed.';
 }

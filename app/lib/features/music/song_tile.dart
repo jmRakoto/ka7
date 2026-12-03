@@ -15,6 +15,9 @@ class SongTile extends StatelessWidget {
     required this.onPlayNext,
     required this.onEnqueue,
     this.onAddToPlaylist,
+    this.onEdit,
+    this.onOpenAlbum,
+    this.onOpenArtist,
     this.thumbnail,
     this.artwork,
     this.number,
@@ -33,6 +36,12 @@ class SongTile extends StatelessWidget {
 
   /// Null where the track cannot go in a playlist.
   final VoidCallback? onAddToPlaylist;
+
+  /// « Modifier les infos », « Voir l'album », « Voir l'artiste »; each
+  /// null where not offered.
+  final VoidCallback? onEdit;
+  final VoidCallback? onOpenAlbum;
+  final VoidCallback? onOpenArtist;
   final ImageProvider Function(String videoId)? thumbnail;
   final ImageProvider Function(String artwork)? artwork;
 
@@ -100,6 +109,9 @@ class SongTile extends StatelessWidget {
           _Action.playNext => onPlayNext(),
           _Action.enqueue => onEnqueue(),
           _Action.addToPlaylist => onAddToPlaylist?.call(),
+          _Action.edit => onEdit?.call(),
+          _Action.album => onOpenAlbum?.call(),
+          _Action.artist => onOpenArtist?.call(),
         },
         itemBuilder: (context) => [
           for (final (action, icon, text) in [
@@ -107,6 +119,12 @@ class SongTile extends StatelessWidget {
             (_Action.enqueue, Icons.queue_music, l10n.enqueue),
             if (onAddToPlaylist != null)
               (_Action.addToPlaylist, Icons.playlist_add, l10n.addToPlaylist),
+            if (onEdit != null)
+              (_Action.edit, Icons.edit_outlined, l10n.editTags),
+            if (onOpenAlbum != null)
+              (_Action.album, Icons.album_outlined, l10n.openAlbum),
+            if (onOpenArtist != null)
+              (_Action.artist, Icons.person_outline, l10n.openArtist),
           ])
             PopupMenuItem(
               value: action,
@@ -118,4 +136,4 @@ class SongTile extends StatelessWidget {
   }
 }
 
-enum _Action { playNext, enqueue, addToPlaylist }
+enum _Action { playNext, enqueue, addToPlaylist, edit, album, artist }

@@ -182,6 +182,16 @@ class PlayerController extends ChangeNotifier {
     _update(() => queue.add(track));
   }
 
+  /// [track] of the library with its new tags (« Modifier les infos »):
+  /// swapped where it is in the queue, without stopping the sound.
+  void updateTrack(Track track) {
+    final queue = _queue;
+    final id = track.libraryId;
+    if (queue == null || id == null) return;
+    if (!queue.items.any((t) => t.libraryId == id)) return;
+    _update(() => queue.replace((t) => t.libraryId == id, (_) => track));
+  }
+
   void removeAt(int index) {
     final queue = _queue;
     if (queue == null) return;

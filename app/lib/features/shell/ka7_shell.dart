@@ -57,6 +57,8 @@ class Ka7Shell extends StatefulWidget {
     this.pickMediaFolder,
     this.listMediaFolder,
     this.artwork,
+    this.tagWriter,
+    this.pickImage,
     this.onPlayer,
     this.appVersion,
     this.library,
@@ -113,6 +115,10 @@ class Ka7Shell extends StatefulWidget {
   final Future<List<MediaFile>> Function(String folder)? listMediaFolder;
 
   /// A cover of the device's music, by path or address; null: none shown.
+  /// « Modifier les infos » (see [Ka7App.tagWriter], [Ka7App.pickImage]).
+  final TagWriter? tagWriter;
+  final Future<String?> Function()? pickImage;
+
   final ImageProvider Function(String artwork)? artwork;
 
   /// Android: picks where files are filed in the end.
@@ -784,6 +790,8 @@ class _Ka7ShellState extends State<Ka7Shell> {
                   artwork: widget.artwork,
                   stats: widget.store,
                   now: widget.now,
+                  tagWriter: widget.tagWriter,
+                  pickImage: widget.pickImage,
                 ),
               ),
             ),

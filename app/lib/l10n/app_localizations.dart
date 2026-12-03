@@ -2053,6 +2053,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, one{{count} écoute} other{{count} écoutes}}'**
   String playCount(int count);
+
+  /// No description provided for @editTags.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier les infos'**
+  String get editTags;
+
+  /// No description provided for @openAlbum.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'album'**
+  String get openAlbum;
+
+  /// No description provided for @openArtist.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'artiste'**
+  String get openArtist;
+
+  /// No description provided for @changeCover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la pochette'**
+  String get changeCover;
+
+  /// No description provided for @removeCover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la pochette'**
+  String get removeCover;
+
+  /// No description provided for @tagTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre'**
+  String get tagTitle;
+
+  /// No description provided for @tagArtist.
+  ///
+  /// In fr, this message translates to:
+  /// **'Artiste'**
+  String get tagArtist;
+
+  /// No description provided for @tagAlbum.
+  ///
+  /// In fr, this message translates to:
+  /// **'Album'**
+  String get tagAlbum;
+
+  /// No description provided for @tagTrackNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de piste'**
+  String get tagTrackNumber;
+
+  /// No description provided for @tagYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année'**
+  String get tagYear;
+
+  /// No description provided for @tagsFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier'**
+  String get tagsFile;
+
+  /// No description provided for @tagsFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format'**
+  String get tagsFormat;
+
+  /// No description provided for @tagsSaving.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement…'**
+  String get tagsSaving;
+
+  /// No description provided for @tagsTitleEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le titre ne peut pas être vide.'**
+  String get tagsTitleEmpty;
+
+  /// No description provided for @tagsNotANumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un nombre, sans lettres.'**
+  String get tagsNotANumber;
+
+  /// No description provided for @tagsAndroidNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Android te demandera d\'autoriser Ka7 à modifier ce fichier s\'il vient d\'une autre app.'**
+  String get tagsAndroidNote;
+
+  /// No description provided for @tagsFormatUnsupported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ka7 ne sait pas modifier les infos de ce format de fichier.'**
+  String get tagsFormatUnsupported;
+
+  /// No description provided for @tagsFileMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier n\'est plus là.'**
+  String get tagsFileMissing;
+
+  /// No description provided for @tagsPermissionDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès refusé : Android n\'a pas laissé Ka7 modifier ce fichier.'**
+  String get tagsPermissionDenied;
+
+  /// No description provided for @tagsVerifyFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'écriture n\'a pas pu être vérifiée.'**
+  String get tagsVerifyFailed;
+
+  /// No description provided for @tagsToolMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ka7 n\'est pas encore prêt à modifier les fichiers. Relance Ka7, puis réessaie.'**
+  String get tagsToolMissing;
+
+  /// No description provided for @tagsUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les infos n\'ont pas pu être enregistrées.'**
+  String get tagsUnknown;
+
+  /// No description provided for @tagsFileKept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier n\'a pas été modifié.'**
+  String get tagsFileKept;
 }
 
 class _AppLocalizationsDelegate

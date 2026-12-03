@@ -1252,4 +1252,77 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get editTags => 'Modifier les infos';
+
+  @override
+  String get openAlbum => 'Voir l\'album';
+
+  @override
+  String get openArtist => 'Voir l\'artiste';
+
+  @override
+  String get changeCover => 'Changer la pochette';
+
+  @override
+  String get removeCover => 'Retirer la pochette';
+
+  @override
+  String get tagTitle => 'Titre';
+
+  @override
+  String get tagArtist => 'Artiste';
+
+  @override
+  String get tagAlbum => 'Album';
+
+  @override
+  String get tagTrackNumber => 'N° de piste';
+
+  @override
+  String get tagYear => 'Année';
+
+  @override
+  String get tagsFile => 'Fichier';
+
+  @override
+  String get tagsFormat => 'Format';
+
+  @override
+  String get tagsSaving => 'Enregistrement…';
+
+  @override
+  String get tagsTitleEmpty => 'Le titre ne peut pas être vide.';
+
+  @override
+  String get tagsNotANumber => 'Un nombre, sans lettres.';
+
+  @override
+  String get tagsAndroidNote =>
+      'Android te demandera d\'autoriser Ka7 à modifier ce fichier s\'il vient d\'une autre app.';
+
+  @override
+  String get tagsFormatUnsupported =>
+      'Ka7 ne sait pas modifier les infos de ce format de fichier.';
+
+  @override
+  String get tagsFileMissing => 'Le fichier n\'est plus là.';
+
+  @override
+  String get tagsPermissionDenied =>
+      'Accès refusé : Android n\'a pas laissé Ka7 modifier ce fichier.';
+
+  @override
+  String get tagsVerifyFailed => 'L\'écriture n\'a pas pu être vérifiée.';
+
+  @override
+  String get tagsToolMissing =>
+      'Ka7 n\'est pas encore prêt à modifier les fichiers. Relance Ka7, puis réessaie.';
+
+  @override
+  String get tagsUnknown => 'Les infos n\'ont pas pu être enregistrées.';
+
+  @override
+  String get tagsFileKept => 'Le fichier n\'a pas été modifié.';
 }

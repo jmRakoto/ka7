@@ -101,6 +101,7 @@ void main() {
     Future<AppRelease?> Function()? latestRelease,
     Distribution distribution = Distribution.github,
     LibrarySource? librarySource,
+    TagWriter? tagWriter,
     void Function(String url)? openUrl,
     FileExists? fileExists,
     Future<String?> Function(String path, MediaFormat format)? locateFile,
@@ -131,6 +132,7 @@ void main() {
         latestRelease: latestRelease,
         distribution: distribution,
         librarySource: librarySource,
+        tagWriter: tagWriter,
         openUrl: openUrl,
         fileExists: fileExists,
         locateFile: locateFile,
@@ -2749,6 +2751,47 @@ void main() {
 
       expect(backend.opened, ['content://media/42']);
     });
+
+    testWidgets(
+      '« Modifier les infos » writes with the app\'s writer (KA-30)',
+      (tester) async {
+        final writer = FakeTagWriter();
+        await pumpKa7(
+          tester,
+          mediaBackend: () => backend,
+          tagWriter: writer,
+          librarySource: FakeLibrarySource(
+            library: [
+              LibraryTrack(
+                id: '42',
+                title: 'Iarivo',
+                artist: 'Dama',
+                format: 'flac',
+                location: 'content://media/42',
+                added: DateTime(2026, 12, 1),
+              ),
+            ],
+          ),
+        );
+        await tester.tap(_nav('Musique'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Actions').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Modifier les infos'));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Titre'),
+          'Iarivo (live)',
+        );
+        await tester.tap(find.text('Enregistrer'));
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pumpAndSettle();
+
+        expect(writer.writes.single.$2.title, 'Iarivo (live)');
+        expect(find.text('Iarivo (live)'), findsOneWidget);
+      },
+    );
 
     testWidgets('desktop Settings: the music folders read (KA-24)', (
       tester,

@@ -13,6 +13,7 @@ import '../music/album_cover.dart';
 import '../music/album_screen.dart';
 import '../music/artist_screen.dart';
 import '../music/auto_lists.dart';
+import '../music/edit_tags_screen.dart';
 import '../music/song.dart';
 import '../music/song_tile.dart';
 import '../playlists/add_to_playlist.dart';
@@ -37,7 +38,15 @@ class PlayerHubScreen extends StatefulWidget {
     this.artwork,
     this.stats,
     this.now = DateTime.now,
+    this.tagWriter,
+    this.pickImage,
   });
+
+  /// Writes the tags of a song (« Modifier les infos »); null: not offered.
+  final TagWriter? tagWriter;
+
+  /// Picks a picture for a cover (gallery or file); null: not offered.
+  final Future<String?> Function()? pickImage;
 
   /// What was listened to, for the automatic lists; null: none shown.
   final PlayStats? stats;
@@ -127,6 +136,23 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
       ),
     );
     if (mounted) _reload();
+  }
+
+  /// Written: the library and the player show it at once.
+  Future<void> _edit(Song song) async {
+    final written = await Navigator.of(context).push<LibraryTrack>(
+      MaterialPageRoute(
+        builder: (_) => EditTagsScreen(
+          track: song.info,
+          writer: widget.tagWriter!,
+          pickImage: widget.pickImage,
+          artwork: widget.artwork,
+        ),
+      ),
+    );
+    if (written == null) return;
+    widget.player.updateTrack(Track.ofLibrary(written));
+    await widget.library?.put(written);
   }
 
   /// Downloaded files, newest first, each title and format once: the latest.
@@ -500,6 +526,31 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
                     onAddToPlaylist: switch (song.history) {
                       final item? => () => _addToPlaylist(item),
                       null => null,
+                    },
+                    // Songs of the device's music, in a format Ka7 writes.
+                    onEdit:
+                        widget.tagWriter != null &&
+                            song.history == null &&
+                            canEditTags(song.info)
+                        ? () => _edit(song)
+                        : null,
+                    onOpenAlbum: switch (albums
+                        .where(
+                          (a) => !a.hasNoName && a.tracks.contains(song.info),
+                        )
+                        .firstOrNull) {
+                      final album? when song.history == null =>
+                        () => _openAlbum(album, songOf),
+                      _ => null,
+                    },
+                    onOpenArtist: switch (artists
+                        .where(
+                          (a) => !a.isUnknown && a.tracks.contains(song.info),
+                        )
+                        .firstOrNull) {
+                      final artist? when song.history == null =>
+                        () => _openArtist(artist, songOf),
+                      _ => null,
                     },
                   ),
               ],

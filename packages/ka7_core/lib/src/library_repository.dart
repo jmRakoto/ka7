@@ -49,6 +49,16 @@ final class LibraryRepository {
     return _reading = _read().whenComplete(() => _reading = null);
   }
 
+  /// [track] as it is now (its tags just rewritten), shown and kept at
+  /// once, before the source is read again; unknown ids change nothing.
+  Future<void> put(LibraryTrack track) async {
+    final tracks = _tracks;
+    if (tracks == null || !tracks.any((t) => t.id == track.id)) return;
+    final changed = [for (final t in tracks) t.id == track.id ? track : t];
+    await index.replaceLibraryIndex(changed);
+    _show(changed);
+  }
+
   Future<void> dispose() => _changes.close();
 
   Future<void> _read() async {
