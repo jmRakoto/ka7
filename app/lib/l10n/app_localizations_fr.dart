@@ -271,9 +271,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navQueue => 'File';
 
   @override
-  String get navLibrary => 'Bibliothèque';
-
-  @override
   String get navSettings => 'Réglages';
 
   @override
@@ -293,9 +290,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get queueEmpty => 'Aucun téléchargement en cours.';
-
-  @override
-  String get libraryTitle => 'Bibliothèque';
 
   @override
   String get librarySearch => 'Chercher un titre ou une playlist';
@@ -431,7 +425,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Plusieurs titres à la fois, avec la progression et la vitesse. Annule ou réessaie un titre, reprends une file interrompue, et reçois une notification à la fin.';
 
   @override
-  String get featureLibraryTitle => 'Retrouve tout dans la Bibliothèque';
+  String get featureLibraryTitle => 'Retrouve tout dans l\'Historique';
 
   @override
   String get featureLibraryBody =>
@@ -893,7 +887,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get welcomePoint4a =>
-      'La Bibliothèque retrouve chaque fichier et son dossier';
+      'L\'Historique retrouve chaque fichier et son dossier';
 
   @override
   String get welcomePoint4b =>
@@ -1108,9 +1102,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get watchOnline => 'Regarder avant de télécharger';
 
   @override
-  String get navPlayer => 'Lecteur';
-
-  @override
   String playerTitles(int count) {
     return 'Titres · $count';
   }
@@ -1145,4 +1136,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playerExitFullscreen => 'Quitter le plein écran';
+
+  @override
+  String get navMusic => 'Musique';
+
+  @override
+  String get navHistory => 'Historique';
+
+  @override
+  String get historyTitle => 'Historique';
 }

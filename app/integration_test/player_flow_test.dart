@@ -68,8 +68,8 @@ void main() {
     expect(saved.path, endsWith('Me at the zoo.mp3'));
     expect(File(saved.path!).existsSync(), isTrue);
 
-    // 3. Lecteur: a tap plays the downloaded file.
-    await tester.tap(_nav('Lecteur'));
+    // 3. Musique: a tap plays the downloaded file.
+    await tester.tap(_nav('Musique'));
     await _waitFor(tester, find.text('Tout lire'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text('Me at the zoo'));
@@ -144,7 +144,7 @@ void main() {
     addTearDown(again.close);
     await tester.pumpWidget(_realApp(again, folder.path));
     await _waitFor(tester, find.byType(TextField));
-    await tester.tap(_nav('Lecteur'));
+    await tester.tap(_nav('Musique'));
     await _waitFor(tester, find.text('Listes · 1'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text('Listes · 1'));
@@ -190,7 +190,7 @@ void main() {
       ),
     );
     await _waitFor(tester, find.byType(TextField));
-    await tester.tap(_nav('Lecteur'));
+    await tester.tap(_nav('Musique'));
     await _waitFor(tester, find.text('Listes · 0'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text('Listes · 0'));
@@ -257,7 +257,7 @@ void main() {
     }
     await tester.pumpWidget(_realApp(store, folder.path));
     await _waitFor(tester, find.byType(TextField));
-    await tester.tap(_nav('Lecteur'));
+    await tester.tap(_nav('Musique'));
     await _waitFor(tester, find.text('Ton A'));
     await tester.pump(const Duration(milliseconds: 600));
 

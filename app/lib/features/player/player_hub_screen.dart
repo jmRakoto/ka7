@@ -187,7 +187,7 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
         ];
         return Scaffold(
           body: Ka7Page(
-            title: l10n.navPlayer,
+            title: l10n.navMusic,
             children: [
               _NowPlaying(
                 player: widget.player,

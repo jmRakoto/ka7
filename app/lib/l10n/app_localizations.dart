@@ -464,12 +464,6 @@ abstract class AppLocalizations {
   /// **'File'**
   String get navQueue;
 
-  /// No description provided for @navLibrary.
-  ///
-  /// In fr, this message translates to:
-  /// **'Bibliothèque'**
-  String get navLibrary;
-
   /// No description provided for @navSettings.
   ///
   /// In fr, this message translates to:
@@ -511,12 +505,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucun téléchargement en cours.'**
   String get queueEmpty;
-
-  /// No description provided for @libraryTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Bibliothèque'**
-  String get libraryTitle;
 
   /// No description provided for @librarySearch.
   ///
@@ -731,7 +719,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureLibraryTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Retrouve tout dans la Bibliothèque'**
+  /// **'Retrouve tout dans l\'Historique'**
   String get featureLibraryTitle;
 
   /// No description provided for @featureLibraryBody.
@@ -1457,7 +1445,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomePoint4a.
   ///
   /// In fr, this message translates to:
-  /// **'La Bibliothèque retrouve chaque fichier et son dossier'**
+  /// **'L\'Historique retrouve chaque fichier et son dossier'**
   String get welcomePoint4a;
 
   /// No description provided for @welcomePoint4b.
@@ -1838,12 +1826,6 @@ abstract class AppLocalizations {
   /// **'Regarder avant de télécharger'**
   String get watchOnline;
 
-  /// No description provided for @navPlayer.
-  ///
-  /// In fr, this message translates to:
-  /// **'Lecteur'**
-  String get navPlayer;
-
   /// No description provided for @playerTitles.
   ///
   /// In fr, this message translates to:
@@ -1903,6 +1885,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Quitter le plein écran'**
   String get playerExitFullscreen;
+
+  /// No description provided for @navMusic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Musique'**
+  String get navMusic;
+
+  /// No description provided for @navHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get navHistory;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get historyTitle;
 }
 
 class _AppLocalizationsDelegate

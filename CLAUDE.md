@@ -125,3 +125,5 @@ Skill `tdd` (rouge, vert, refactor), dans `.agents/skills/tdd/`, lié dans `.cla
   git switch main && git pull --ff-only && git merge --ff-only <branche>
   git push origin main
   ```
+
+- Navigation 1.0 (KA-20) : sections dans l'ordre Musique, Ajouter, File, Historique, Réglages (`_Section` de `Ka7Shell`, même ordre que les enfants de l'`IndexedStack` ; Musique seulement avec un lecteur). « Lecteur » s'appelle Musique (`navMusic`, titre de `PlayerHubScreen`), « Bibliothèque » s'appelle Historique (`navHistory`, `historyTitle`, même `LibraryScreen`). Ouverture (`_openFirst`) : File si une file est interrompue, sinon Musique s'il y a un fichier réussi dans l'historique (`_hasMusic` ; à étendre à `LibrarySource` quand [A1]/[A6] arrivent), sinon Ajouter ; jamais si l'utilisateur ou un lien partagé a déjà choisi une section (`_chosen`). Tests : groupe `navigation › music first (KA-20)` d'`app_test.dart`.

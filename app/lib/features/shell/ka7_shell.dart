@@ -26,9 +26,10 @@ import '../settings/settings_screen.dart';
 /// Below this width, the sections move from the sidebar to a bottom bar.
 const _sidebarWidth = 720.0;
 
-enum _Section { add, queue, library, player, settings }
+/// In the order of the sidebar; Musique only with a player.
+enum _Section { music, add, queue, history, settings }
 
-/// Sidebar (or bottom bar) and the sections (Lecteur only with a player);
+/// Sidebar (or bottom bar) and the sections (Musique only with a player);
 /// owns the running queues.
 class Ka7Shell extends StatefulWidget {
   const Ka7Shell({
@@ -220,14 +221,34 @@ class _Ka7ShellState extends State<Ka7Shell> {
     _loadSubscriptions().then((_) => _checkNews());
     _checkUpdate();
     _loadRecent();
-    widget.store.pending().then((pending) {
-      if (!mounted || pending.isEmpty) return;
+    unawaited(_openFirst());
+  }
+
+  /// Set once the user (or a shared link) picks a section: the first
+  /// section found at launch must not take it back.
+  var _chosen = false;
+
+  /// The queue when one was interrupted, else the music when there is
+  /// some to play, else Add.
+  Future<void> _openFirst() async {
+    final pending = await widget.store.pending();
+    if (!mounted) return;
+    if (pending.isNotEmpty) {
       setState(() {
         _interrupted = pending;
         _section = _Section.queue;
       });
-    });
+      return;
+    }
+    if (_player == null || !await _hasMusic()) return;
+    if (!mounted || _chosen || _section != _Section.add) return;
+    setState(() => _section = _Section.music);
   }
+
+  /// A downloaded file to play.
+  Future<bool> _hasMusic() async => (await widget.store.history()).any(
+    (item) => item.status == HistoryStatus.succeeded && item.path != null,
+  );
 
   /// A link shared from YouTube: back to Add, below what is already there.
   /// YouTube shares the title with the link: only the links are kept.
@@ -252,6 +273,7 @@ class _Ka7ShellState extends State<Ka7Shell> {
     final current = _links.text.trimRight();
     _links.text = current.isEmpty ? added : '$current\n$added';
     _addNavigator.currentState?.popUntil((route) => route.isFirst);
+    _chosen = true;
     setState(() => _section = _Section.add);
   }
 
@@ -704,11 +726,11 @@ class _Ka7ShellState extends State<Ka7Shell> {
     final l10n = AppLocalizations.of(context);
     final pending = _pending;
     final sections = [
+      if (_player != null)
+        (_Section.music, Icons.headphones_outlined, l10n.navMusic),
       (_Section.add, Icons.add_link, l10n.navAdd),
       (_Section.queue, Icons.downloading, l10n.navQueue),
-      (_Section.library, Icons.library_music_outlined, l10n.navLibrary),
-      if (_player != null)
-        (_Section.player, Icons.headphones_outlined, l10n.navPlayer),
+      (_Section.history, Icons.history, l10n.navHistory),
       (_Section.settings, Icons.settings_outlined, l10n.navSettings),
     ];
     final selected = sections.indexWhere((s) => s.$1 == _section);
@@ -722,6 +744,32 @@ class _Ka7ShellState extends State<Ka7Shell> {
       child: IndexedStack(
         index: _section.index,
         children: [
+          // Its own navigator: playlists open beside the sidebar.
+          switch (_player) {
+            final player? => Navigator(
+              key: _playerNavigator,
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (_) => PlayerHubScreen(
+                  store: widget.store,
+                  player: player,
+                  changes: _historyChanges,
+                  onOpenPlayer: _openPlayer,
+                  thumbnail: widget.thumbnail,
+                  pickFolder: switch (widget.pickMediaFolder) {
+                    // Opens where Ka7 files music: the Android destination
+                    // chosen, or the music folder of Settings.
+                    final pick? => () => pick(
+                      widget.settings.destinationFor(MediaFormat.mp3)?.uri ??
+                          widget.settings.folderFor(MediaFormat.mp3),
+                    ),
+                    null => null,
+                  },
+                  listFolder: widget.listMediaFolder,
+                ),
+              ),
+            ),
+            null => const SizedBox.shrink(),
+          },
           Navigator(
             key: _addNavigator,
             onGenerateRoute: (_) => MaterialPageRoute<void>(
@@ -783,32 +831,6 @@ class _Ka7ShellState extends State<Ka7Shell> {
             thumbnail: widget.thumbnail,
             now: widget.now,
           ),
-          // Its own navigator: playlists open beside the sidebar.
-          switch (_player) {
-            final player? => Navigator(
-              key: _playerNavigator,
-              onGenerateRoute: (_) => MaterialPageRoute<void>(
-                builder: (_) => PlayerHubScreen(
-                  store: widget.store,
-                  player: player,
-                  changes: _historyChanges,
-                  onOpenPlayer: _openPlayer,
-                  thumbnail: widget.thumbnail,
-                  pickFolder: switch (widget.pickMediaFolder) {
-                    // Opens where Ka7 files music: the Android destination
-                    // chosen, or the music folder of Settings.
-                    final pick? => () => pick(
-                      widget.settings.destinationFor(MediaFormat.mp3)?.uri ??
-                          widget.settings.folderFor(MediaFormat.mp3),
-                    ),
-                    null => null,
-                  },
-                  listFolder: widget.listMediaFolder,
-                ),
-              ),
-            ),
-            null => const SizedBox.shrink(),
-          },
           // Its own navigator: the About page opens beside the sidebar.
           Navigator(
             key: _settingsNavigator,
@@ -830,7 +852,11 @@ class _Ka7ShellState extends State<Ka7Shell> {
         ],
       ),
     );
-    void select(int index) => setState(() => _section = sections[index].$1);
+    void select(int index) {
+      _chosen = true;
+      setState(() => _section = sections[index].$1);
+    }
+
     // Under every section while something plays; in the Scaffold's bottom
     // bar, so messages show above it instead of over it.
     final player = _player;

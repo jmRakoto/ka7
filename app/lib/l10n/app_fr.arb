@@ -148,7 +148,6 @@
   "engineFailed": "Installation impossible. Vérifie ta connexion, puis réessaie.",
   "navAdd": "Ajouter",
   "navQueue": "File",
-  "navLibrary": "Bibliothèque",
   "navSettings": "Réglages",
   "runRemoved": "File retirée",
   "removeRun": "Retirer cette file",
@@ -156,7 +155,6 @@
   "queueClear": "Effacer",
   "queueClearHint": "Retirer les files terminées",
   "queueEmpty": "Aucun téléchargement en cours.",
-  "libraryTitle": "Bibliothèque",
   "librarySearch": "Chercher un titre ou une playlist",
   "selectEntries": "Sélectionner",
   "stopSelecting": "Arrêter la sélection",
@@ -206,7 +204,7 @@
   "featureFilesBody": "Titre, artiste, album, numéro de piste et pochette dans chaque MP3. Rangés par playlist ou par artiste, dans le dossier de ton choix.",
   "featureQueueTitle": "Suis la file",
   "featureQueueBody": "Plusieurs titres à la fois, avec la progression et la vitesse. Annule ou réessaie un titre, reprends une file interrompue, et reçois une notification à la fin.",
-  "featureLibraryTitle": "Retrouve tout dans la Bibliothèque",
+  "featureLibraryTitle": "Retrouve tout dans l'Historique",
   "featureLibraryBody": "L'historique jour par jour, avec recherche et filtres. Ouvre le dossier d'un titre ou mets une playlist à jour avec ses nouveaux titres.",
   "featureFollowTitle": "Suis tes playlists et tes chaînes",
   "featureFollowBody": "Abonne-toi depuis l'aperçu : au démarrage, Ka7 te propose leurs nouveaux titres. Il te prévient aussi quand une nouvelle version de Ka7 sort.",
@@ -473,7 +471,7 @@
   "welcomePoint3d": "Annule un titre ou toute la file, à tout moment",
   "welcomeTitle4": "Rien ne se perd",
   "welcomeBody4": "Ka7 garde la trace de tout ce qui passe.",
-  "welcomePoint4a": "La Bibliothèque retrouve chaque fichier et son dossier",
+  "welcomePoint4a": "L'Historique retrouve chaque fichier et son dossier",
   "welcomePoint4b": "Suis une playlist : ses nouveautés te sont proposées",
   "welcomePoint4c": "Une file coupée reprend au lancement suivant",
   "welcomePoint4d": "Les échecs se relancent en un clic",
@@ -570,7 +568,6 @@
   "playlistActions": "Actions de la liste",
   "listenOnline": "Écouter avant de télécharger",
   "watchOnline": "Regarder avant de télécharger",
-  "navPlayer": "Lecteur",
   "playerTitles": "Titres · {count}",
   "@playerTitles": {
     "placeholders": {
@@ -594,5 +591,8 @@
   "folderEmpty": "Aucun fichier à lire dans ce dossier : vide, déplacé, ou plus accessible.",
   "playerNotificationChannel": "Lecture",
   "playerFullscreen": "Plein écran",
-  "playerExitFullscreen": "Quitter le plein écran"
+  "playerExitFullscreen": "Quitter le plein écran",
+  "navMusic": "Musique",
+  "navHistory": "Historique",
+  "historyTitle": "Historique"
 }
