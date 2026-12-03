@@ -320,7 +320,7 @@ void main() {
         await tester.pumpAndSettle();
         downloader.progress('aB3dE5fG7hI', 0.4, speed: 2100000);
         await shot('4-queue-earlier');
-        await tester.tap(find.text('Bibliothèque').last);
+        await tester.tap(find.text('Historique').last);
         await shot('5-library');
         await tester.tap(find.text('Réglages').last);
         await shot('6-settings');
@@ -460,7 +460,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Lecteur').last);
+        await tester.tap(find.text('Musique').last);
         await shot('8-player-hub');
         await tester.tap(find.text('Tsy Ferana'));
         await tester.pumpAndSettle();

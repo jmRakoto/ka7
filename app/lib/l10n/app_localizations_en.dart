@@ -258,9 +258,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navQueue => 'Queue';
 
   @override
-  String get navLibrary => 'Library';
-
-  @override
   String get navSettings => 'Settings';
 
   @override
@@ -280,9 +277,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get queueEmpty => 'Nothing downloading.';
-
-  @override
-  String get libraryTitle => 'Library';
 
   @override
   String get librarySearch => 'Search a title or a playlist';
@@ -411,7 +405,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Several titles at once, with progress and speed. Cancel or retry a title, resume an interrupted run, and get a notification when it ends.';
 
   @override
-  String get featureLibraryTitle => 'Find everything in the Library';
+  String get featureLibraryTitle => 'Find everything in the History';
 
   @override
   String get featureLibraryBody =>
@@ -873,7 +867,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeBody4 => 'Ka7 keeps track of everything that goes through.';
 
   @override
-  String get welcomePoint4a => 'The Library finds every file and its folder';
+  String get welcomePoint4a => 'The History finds every file and its folder';
 
   @override
   String get welcomePoint4b =>
@@ -1087,9 +1081,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get watchOnline => 'Watch before downloading';
 
   @override
-  String get navPlayer => 'Player';
-
-  @override
   String playerTitles(int count) {
     return 'Tracks · $count';
   }
@@ -1124,4 +1115,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerExitFullscreen => 'Exit fullscreen';
+
+  @override
+  String get navMusic => 'Music';
+
+  @override
+  String get navHistory => 'History';
+
+  @override
+  String get historyTitle => 'History';
 }

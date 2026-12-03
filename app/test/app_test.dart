@@ -9,7 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ka7/features/settings/settings_screen.dart';
 import 'package:ka7/app.dart';
 import 'package:ka7/features/add_links/add_links_screen.dart';
+import 'package:ka7/features/library/library_screen.dart';
 import 'package:ka7/features/player/media_backend.dart';
+import 'package:ka7/features/player/player_hub_screen.dart';
 import 'package:ka7/features/player/player_controller.dart';
 import 'package:ka7/l10n/app_localizations.dart';
 import 'package:ka7/features/queue/finished_run.dart';
@@ -459,9 +461,154 @@ void main() {
 
       expect(find.byType(AddLinksScreen), findsOneWidget);
       expect(find.byType(NavigationRail), findsOneWidget);
-      for (final label in ['Ajouter', 'File', 'Bibliothèque', 'Réglages']) {
+      for (final label in ['Ajouter', 'File', 'Historique', 'Réglages']) {
         expect(find.text(label), findsWidgets, reason: label);
       }
+    });
+
+    group('music first (KA-20)', () {
+      List<String> labels(WidgetTester tester) => [
+        for (final element
+            in find
+                .descendant(
+                  of: find.byType(NavigationRail),
+                  matching: find.byType(Text),
+                )
+                .evaluate())
+          (element.widget as Text).data!,
+      ];
+
+      Future<void> downloaded() => store.record(
+        JobSucceeded(
+          const PlannedDownload(
+            source: hafatraVideo,
+            item: ProbeItem(videoId: 'aB3dE5fG7hI', title: 'Tsy Ferana'),
+            index: 1,
+          ),
+          '/home/me/Musique/Tsy Ferana.mp3',
+        ),
+        MediaFormat.mp3,
+        DateTime(2026, 10, 30, 9),
+      );
+
+      testWidgets('Musique, Ajouter, File, Historique, Réglages', (
+        tester,
+      ) async {
+        await pumpKa7(tester, mediaBackend: () => FakeMediaBackend());
+
+        expect(labels(tester), [
+          'Musique',
+          'Ajouter',
+          'File',
+          'Historique',
+          'Réglages',
+        ]);
+      });
+
+      testWidgets('the same order in the bottom bar of a phone', (
+        tester,
+      ) async {
+        await pumpKa7(
+          tester,
+          size: const Size(400, 800),
+          mediaBackend: () => FakeMediaBackend(),
+        );
+
+        expect(
+          [
+            for (final d in tester.widgetList<NavigationDestination>(
+              find.byType(NavigationDestination),
+            ))
+              d.label,
+          ],
+          ['Musique', 'Ajouter', 'File', 'Historique', 'Réglages'],
+        );
+      });
+
+      testWidgets('without a player, no Musique section', (tester) async {
+        await pumpKa7(tester);
+
+        expect(labels(tester), ['Ajouter', 'File', 'Historique', 'Réglages']);
+      });
+
+      testWidgets('the history screen is titled Historique', (tester) async {
+        await pumpKa7(tester);
+
+        await tester.tap(_nav('Historique'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LibraryScreen), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(LibraryScreen),
+            matching: find.text('Historique'),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('the music screen is titled Musique', (tester) async {
+        await pumpKa7(tester, mediaBackend: () => FakeMediaBackend());
+
+        await tester.tap(_nav('Musique'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.byType(PlayerHubScreen),
+            matching: find.text('Musique'),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('opens on Musique when there is music', (tester) async {
+        await downloaded();
+
+        await pumpKa7(tester, mediaBackend: () => FakeMediaBackend());
+
+        expect(find.byType(PlayerHubScreen), findsOneWidget);
+        expect(find.byType(AddLinksScreen), findsNothing);
+      });
+
+      testWidgets('opens on Ajouter when there is no music yet', (
+        tester,
+      ) async {
+        await pumpKa7(tester, mediaBackend: () => FakeMediaBackend());
+
+        expect(find.byType(AddLinksScreen), findsOneWidget);
+        expect(find.byType(PlayerHubScreen), findsNothing);
+      });
+
+      testWidgets('opens on Ajouter with music but no player', (tester) async {
+        await downloaded();
+
+        await pumpKa7(tester);
+
+        expect(find.byType(AddLinksScreen), findsOneWidget);
+      });
+
+      testWidgets('an interrupted queue comes before the music', (
+        tester,
+      ) async {
+        await downloaded();
+        await store.keepPending(
+          [
+            PlannedDownload(
+              source: ericMananaPlaylist,
+              item: ericMananaPlaylist.items.first,
+              index: 1,
+            ),
+          ],
+          MediaFormat.mp3,
+          '/data/Mozika',
+        );
+
+        await pumpKa7(tester, mediaBackend: () => FakeMediaBackend());
+
+        expect(find.text('File interrompue'), findsOneWidget);
+        expect(find.byType(PlayerHubScreen), findsNothing);
+      });
     });
 
     testWidgets('moves the sections to a bottom bar on a narrow window', (
@@ -528,10 +675,10 @@ void main() {
 
       expect(tester.getSize(find.byType(NavigationRail)).height, 900);
       // Where it always was: logo on top, then the sections.
-      expect(tester.getRect(_nav('Ajouter')).top, 117);
+      expect(tester.getRect(_nav('Musique')).top, 117);
       await tester.drag(find.byType(NavigationRail), const Offset(0, -200));
       await tester.pumpAndSettle();
-      expect(tester.getRect(_nav('Ajouter')).top, 117);
+      expect(tester.getRect(_nav('Musique')).top, 117);
     });
 
     testWidgets('says the queue is empty before any download', (tester) async {
@@ -802,7 +949,7 @@ void main() {
         );
       }
       await pumpKa7(tester);
-      await tester.tap(_nav('Bibliothèque'));
+      await tester.tap(_nav('Historique'));
       await tester.pumpAndSettle();
     }
 
@@ -821,7 +968,7 @@ void main() {
       await download(tester, 'Qm7tR2vLx9A');
       downloader.finish('Qm7tR2vLx9A');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Bibliothèque'));
+      await tester.tap(find.text('Historique'));
       await tester.pumpAndSettle();
     }
 
@@ -858,7 +1005,7 @@ void main() {
         );
       }
       await pumpKa7(tester);
-      await tester.tap(_nav('Bibliothèque'));
+      await tester.tap(_nav('Historique'));
       await tester.pumpAndSettle();
 
       final today = tester.getTopLeft(find.text("Aujourd'hui")).dy;
@@ -885,7 +1032,7 @@ void main() {
         DateTime(2026, 10, 30, 10),
       );
       await pumpKa7(tester);
-      await tester.tap(_nav('Bibliothèque'));
+      await tester.tap(_nav('Historique'));
       await tester.pumpAndSettle();
       expect(find.text('Tout · 2'), findsOneWidget);
       expect(find.text('Réussis · 1'), findsOneWidget);
@@ -917,7 +1064,7 @@ void main() {
         DateTime(2026, 10, 30, 9),
       );
       await pumpKa7(tester);
-      await tester.tap(_nav('Bibliothèque'));
+      await tester.tap(_nav('Historique'));
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), 'tiavina');
@@ -1069,7 +1216,7 @@ void main() {
           );
         }
         await pumpKa7(tester);
-        await tester.tap(_nav('Bibliothèque'));
+        await tester.tap(_nav('Historique'));
         await tester.pumpAndSettle();
       }
 
@@ -1172,7 +1319,7 @@ void main() {
       );
       await store.add('aB3dE5fG7hI', MediaFormat.mp3);
       await pumpKa7(tester);
-      await tester.tap(find.text('Bibliothèque'));
+      await tester.tap(find.text('Historique'));
       await tester.pumpAndSettle();
 
       await openActions(tester, "Tsara Ny Hiran' Ny Taniko");
@@ -1203,7 +1350,7 @@ void main() {
         DateTime(2026, 10, 2),
       );
       await pumpKa7(tester);
-      await tester.tap(find.text('Bibliothèque'));
+      await tester.tap(find.text('Historique'));
       await tester.pumpAndSettle();
 
       final actions = find.byTooltip('Actions');
@@ -1336,7 +1483,7 @@ void main() {
       final shared = StreamController<String>();
       addTearDown(shared.close);
       await pumpKa7(tester, shared: shared.stream);
-      await tester.tap(find.text('Bibliothèque'));
+      await tester.tap(find.text('Historique'));
       await tester.pumpAndSettle();
 
       shared.add('Me at the zoo https://youtu.be/Qm7tR2vLx9A?si=abc');
@@ -1422,7 +1569,7 @@ void main() {
       expect(find.textContaining('yt-dlp'), findsNothing);
       expect(find.textContaining('ffmpeg'), findsNothing);
       // The sidebar or the tabs stay: the page opens inside Settings.
-      expect(find.text('Bibliothèque'), findsWidgets);
+      expect(find.text('Historique'), findsWidgets);
 
       expect(find.text('Page du projet'), findsNothing);
       expect(find.textContaining('Ka7 transforme'), findsOneWidget);
@@ -1433,7 +1580,7 @@ void main() {
         'Choisis le format et la qualité',
         'Des fichiers propres et rangés',
         'Suis la file',
-        'Retrouve tout dans la Bibliothèque',
+        "Retrouve tout dans l'Historique",
         'Suis tes playlists et tes chaînes',
       ];
       for (final feature in features) {
@@ -1978,7 +2125,7 @@ void main() {
 
     testWidgets('goes back to Add from any section', (tester) async {
       await pumpKa7(tester, acceptDrops: true);
-      await tester.tap(find.text('Bibliothèque'));
+      await tester.tap(find.text('Historique'));
       await tester.pumpAndSettle();
 
       await drop(tester, 'Qm7tR2vLx9A');
@@ -2153,7 +2300,7 @@ void main() {
       downloader.finish('Qm7tR2vLx9A');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Bibliothèque'));
+      await tester.tap(find.text('Historique'));
       await tester.pumpAndSettle();
 
       expect(find.text('Hafatra'), findsWidgets);
@@ -2188,11 +2335,11 @@ void main() {
       );
     });
 
-    testWidgets('plays a downloaded file from the Lecteur section', (
+    testWidgets('plays a downloaded file from the Musique section', (
       tester,
     ) async {
       await pumpKa7(tester, mediaBackend: () => backend);
-      await tester.tap(_nav('Lecteur'));
+      await tester.tap(_nav('Musique'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Tsy Ferana'));
@@ -2212,7 +2359,7 @@ void main() {
         mediaBackend: () => backend,
         size: const Size(780, 360),
       );
-      await tester.tap(_nav('Lecteur'));
+      await tester.tap(_nav('Musique'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tsy Ferana'));
       await tester.pumpAndSettle();
@@ -2232,7 +2379,7 @@ void main() {
 
     testWidgets('the mini player opens the whole player', (tester) async {
       await pumpKa7(tester, mediaBackend: () => backend);
-      await tester.tap(_nav('Lecteur'));
+      await tester.tap(_nav('Musique'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tsy Ferana'));
       await tester.pumpAndSettle();
@@ -2244,20 +2391,10 @@ void main() {
       expect(find.byTooltip('Avancer de 10 s'), findsOneWidget);
     });
 
-    testWidgets('Lecteur comes after Bibliothèque', (tester) async {
-      await pumpKa7(tester, mediaBackend: () => backend);
-
-      final x = [
-        for (final label in ['Bibliothèque', 'Lecteur', 'Réglages'])
-          tester.getTopLeft(_nav(label)).dy,
-      ];
-      expect(x, orderedEquals([...x]..sort()));
-    });
-
     testWidgets('a playlist opens beside the sidebar', (tester) async {
       await store.createPlaylist('Soirée');
       await pumpKa7(tester, mediaBackend: () => backend);
-      await tester.tap(_nav('Lecteur'));
+      await tester.tap(_nav('Musique'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Listes · 1'));
@@ -2266,14 +2403,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byTooltip('Actions de la liste'), findsOneWidget);
-      expect(_nav('Lecteur'), findsOneWidget);
+      expect(_nav('Musique'), findsOneWidget);
     });
 
     testWidgets('the Library is the history only, no play buttons', (
       tester,
     ) async {
       await pumpKa7(tester, mediaBackend: () => backend);
-      await tester.tap(_nav('Bibliothèque'));
+      await tester.tap(_nav('Historique'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Tsy Ferana'));
@@ -2324,7 +2461,7 @@ void main() {
         tester,
       ) async {
         await pumpKa7(tester, mediaBackend: () => backend, size: size);
-        await tester.tap(_nav('Lecteur'));
+        await tester.tap(_nav('Musique'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Tsy Ferana'));
         await tester.pumpAndSettle();
@@ -2366,7 +2503,7 @@ void main() {
         ],
       );
       await pumpFolder(tester);
-      await tester.tap(_nav('Lecteur'));
+      await tester.tap(_nav('Musique'));
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('Listes ·'));
       await tester.pumpAndSettle();
@@ -2392,7 +2529,7 @@ void main() {
         },
         listMediaFolder: (_) async => const [],
       );
-      await tester.tap(_nav('Lecteur'));
+      await tester.tap(_nav('Musique'));
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('Listes ·'));
       await tester.pumpAndSettle();
@@ -2431,7 +2568,7 @@ void main() {
         mediaBackend: () => backend,
         onPlayer: (player, _) => handed.add(player),
       );
-      await tester.tap(_nav('Lecteur'));
+      await tester.tap(_nav('Musique'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tsy Ferana'));
       await tester.pumpAndSettle();
@@ -2449,7 +2586,7 @@ void main() {
         mediaBackend: () => backend,
         onPlayer: (handed, _) => player = handed,
       );
-      await tester.tap(_nav('Lecteur'));
+      await tester.tap(_nav('Musique'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tsy Ferana'));
       await tester.pumpAndSettle();
@@ -2481,7 +2618,7 @@ void main() {
         locateFile: (path, format) async =>
             'content://media/external/audio/media/28681',
       );
-      await tester.tap(_nav('Lecteur'));
+      await tester.tap(_nav('Musique'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Tsy Ferana'));
@@ -2497,10 +2634,10 @@ void main() {
       expect(handed, isEmpty);
     });
 
-    testWidgets('no player, no Lecteur section', (tester) async {
+    testWidgets('no player, no Musique section', (tester) async {
       await pumpKa7(tester);
 
-      expect(_nav('Lecteur'), findsNothing);
+      expect(_nav('Musique'), findsNothing);
       expect(_nav('Réglages'), findsOneWidget);
     });
   });

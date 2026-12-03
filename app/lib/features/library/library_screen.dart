@@ -304,7 +304,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         // One child of the page per row: a long library is built as it
         // scrolls, and a row that goes does not rebuild the others.
         return Ka7Page(
-          title: l10n.libraryTitle,
+          title: l10n.historyTitle,
           children: [
             search,
             const SizedBox(height: 12),
