@@ -120,6 +120,7 @@ abstract interface class LibrarySource {
   /// Asks the user when needed; the state after their answer.
   Future<LibraryAccess> requestAccess();
 
-  /// Every track; empty while access is denied.
+  /// Every track. While access is denied, only what the source can still
+  /// see: Ka7's own files on Android 10+, nothing in the test double.
   Future<List<LibraryTrack>> tracks();
 }

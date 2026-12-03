@@ -41,6 +41,7 @@ class Ka7App extends StatefulWidget {
     this.appVersion,
     this.latestRelease,
     this.distribution = Distribution.github,
+    this.librarySource,
     this.openUrl,
     this.fileExists,
     this.locateFile,
@@ -91,6 +92,10 @@ class Ka7App extends StatefulWidget {
   /// Where this build is published: a store build never asks GitHub for
   /// updates and never shows the update card (`KA7_DISTRIBUTION`).
   final Distribution distribution;
+
+  /// Every song of the device (Music tab): MediaStore on Android; null
+  /// where none is read yet.
+  final LibrarySource? librarySource;
 
   /// Opens a web page in the browser.
   final void Function(String url)? openUrl;

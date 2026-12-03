@@ -13,6 +13,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : AudioServiceActivity() {
     private var share: MethodChannel? = null
     private var folders: FolderPicker? = null
+    private var library: LibraryChannel? = null
 
     /** Text shared before Dart was listening (cold start from YouTube). */
     private var pending: String? = null
@@ -23,6 +24,7 @@ class MainActivity : AudioServiceActivity() {
         YtDlpChannel(applicationContext, messenger)
         BackgroundChannel(this, messenger)
         MediaStoreChannel(applicationContext, messenger)
+        library = LibraryChannel(this, messenger)
         folders = FolderPicker(this, messenger)
         share = MethodChannel(messenger, "mg.rakoto.ka7/share").apply {
             // Dart asks once it listens: hands over what arrived meanwhile.
@@ -55,6 +57,16 @@ class MainActivity : AudioServiceActivity() {
         if (folders?.onResult(requestCode, resultCode, data) != true) {
             @Suppress("DEPRECATION")
             super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (library?.onPermissionResult(requestCode) != true) {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         }
     }
 
