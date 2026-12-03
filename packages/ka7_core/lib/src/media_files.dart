@@ -1,4 +1,4 @@
-import 'plain_text.dart';
+import 'natural_order.dart';
 
 /// A sound or video file found in a folder the user picked.
 final class MediaFile {
@@ -39,29 +39,7 @@ bool isPlayable(String name) {
 List<MediaFile> playableSorted(Iterable<MediaFile> files) {
   final keyed = [
     for (final file in files)
-      if (isPlayable(file.name)) (file, _pieces(plainText(file.path))),
-  ]..sort((a, b) => _compare(a.$2, b.$2));
+      if (isPlayable(file.name)) (file, naturalPieces(file.path)),
+  ]..sort((a, b) => comparePieces(a.$2, b.$2));
   return [for (final (file, _) in keyed) file];
-}
-
-/// Runs of digits and of the rest, digits as numbers.
-List<Object> _pieces(String text) => [
-  for (final match in RegExp(r'\d+|\D+').allMatches(text))
-    switch (int.tryParse(match[0]!)) {
-      final number? => number,
-      null => match[0]!,
-    },
-];
-
-int _compare(List<Object> a, List<Object> b) {
-  for (var i = 0; i < a.length && i < b.length; i++) {
-    final order = switch ((a[i], b[i])) {
-      (final int x, final int y) => x.compareTo(y),
-      (final int _, String _) => -1,
-      (String _, final int _) => 1,
-      (final x, final y) => (x as String).compareTo(y as String),
-    };
-    if (order != 0) return order;
-  }
-  return a.length.compareTo(b.length);
 }
