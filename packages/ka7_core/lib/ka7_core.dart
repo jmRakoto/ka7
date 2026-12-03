@@ -24,4 +24,5 @@ export 'src/play_stats.dart';
 export 'src/play_queue.dart';
 export 'src/probe.dart';
 export 'src/run_progress.dart';
+export 'src/tag_edit_args.dart';
 export 'src/tag_writer.dart';

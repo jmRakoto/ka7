@@ -3,6 +3,7 @@ library;
 
 export 'src/daily_update.dart';
 export 'src/engine_binaries.dart';
+export 'src/ffmpeg_tag_writer.dart';
 export 'src/probe_json.dart';
 export 'src/ytdlp_downloader.dart';
 export 'src/ytdlp_extractor.dart';
