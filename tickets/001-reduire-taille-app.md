@@ -49,7 +49,7 @@ Piste 1 retenue : ffmpeg réduit, compilé par `tool/android/build_ffmpeg.sh` (r
 
 youtubedl-android lance `libffmpeg.so` (dossier des bibliothèques natives, `--ffmpeg-location`) et décompresse `libffmpeg.zip.so` pour les bibliothèques qu'il charge. Ka7 fournit les trois fichiers : deux programmes complets (ffmpeg 8.1.3 + LAME 3.100 dedans, seulement libc, libm, libz du système), et un zip qui ne contient qu'une note. Au premier lancement après la mise à jour, la bibliothèque voit la taille du zip changer, efface l'ancienne copie décompressée (78 Mo sur un téléphone arm64) et décompresse la nouvelle.
 
-Principe « lire tout, écrire peu » : Ka7 ne réencode jamais la vidéo (un MP4 est assemblé tel quel), donc aucun encodeur vidéo. Lire : décodeurs audio courants (AAC, MP3, Opus, Vorbis, FLAC, ALAC, AC-3, PCM), images (WebP, PNG, JPEG, BMP), conteneurs courants (MP4/MOV, Matroska/WebM, MP3, AAC, Ogg, FLAC, WAV, FLV, MPEG-TS, concat, ffmetadata), tous les parsers et bitstream filters. Écrire : MP3 (LAME), AAC, JPEG, PNG. Pas de réseau : si une autre source (ticket 004) fait télécharger ffmpeg lui-même, ajouter une petite bibliothèque TLS (environ 1 Mo).
+Principe « lire tout, écrire peu » : Ka7 ne réencode jamais la vidéo (un MP4 est assemblé tel quel), donc aucun encodeur vidéo. Lire : décodeurs audio courants (AAC, MP3, Opus, Vorbis, FLAC, ALAC, AC-3, PCM), images (WebP, PNG, JPEG, BMP), conteneurs courants (MP4/MOV, Matroska/WebM, MP3, AAC, Ogg, FLAC, WAV, FLV, MPEG-TS, concat, ffmetadata), tous les parsers et bitstream filters. Écrire : MP3 (LAME), AAC, JPEG, PNG ; conteneur FLAC (sans encodeur : réécrire les tags d'un FLAC sans le réencoder, KA-27). Pas de réseau : si une autre source (ticket 004) fait télécharger ffmpeg lui-même, ajouter une petite bibliothèque TLS (environ 1 Mo).
 
 Ce qui reste dans l'APK `arm64-v8a` : Python 14,1 Mo, moteur Flutter 5,4 Mo, code Dart 3,3 Mo, yt-dlp (`res/Nc`) 3,2 Mo, ffmpeg 2,3 Mo, ffprobe 2,2 Mo.
 
@@ -84,3 +84,6 @@ Samsung M36 (`arm64-v8a`, Android 16, pages de 4 Ko), 2026-11-06, mise à jour p
 Même recette compilée pour Linux (`KA7_ABIS=linux`) : MP3 et MP4 1080p (AV1) par la commande `ka7`, avec le vrai yt-dlp ; yt-dlp confirme `ffmpeg 8.1.3, ffprobe 8.1.3`.
 
 Pas essayé : `armeabi-v7a` (aucun appareil 32 bits).
+| FLAC : tags réécrits (`-map 0 -c copy -metadata …`), relus par le ffprobe du téléphone, durée gardée (KA-27, 2026-12-03, x86_64 ; `-muxers` vérifié aussi sur le binaire arm64-v8a) | OK |
+
+Muxer `flac` (KA-27) : ffmpeg arm64-v8a 4 754 400 → 4 758 672 octets ; APK arm64-v8a 39 667 067 → 39 690 891 (+23,8 ko), armeabi-v7a 37 477 407 → 37 503 119 (+25,7 ko), x86_64 40 735 159 → 40 761 747 (+26,6 ko), boutique 72 314 965 → 72 363 097 (+48,1 ko).
