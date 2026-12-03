@@ -1145,4 +1145,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get historyTitle => 'Historique';
+
+  @override
+  String get musicArtists => 'Artistes';
+
+  @override
+  String get musicAlbums => 'Albums';
+
+  @override
+  String get musicArtistsSoon =>
+      'Les artistes de ta musique s\'afficheront ici.';
+
+  @override
+  String get musicAlbumsSoon => 'Les albums de ta musique s\'afficheront ici.';
 }

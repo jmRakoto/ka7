@@ -594,5 +594,9 @@
   "playerExitFullscreen": "Quitter le plein écran",
   "navMusic": "Musique",
   "navHistory": "Historique",
-  "historyTitle": "Historique"
+  "historyTitle": "Historique",
+  "musicArtists": "Artistes",
+  "musicAlbums": "Albums",
+  "musicArtistsSoon": "Les artistes de ta musique s'afficheront ici.",
+  "musicAlbumsSoon": "Les albums de ta musique s'afficheront ici."
 }

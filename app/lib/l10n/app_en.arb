@@ -385,5 +385,9 @@
   "playerExitFullscreen": "Exit fullscreen",
   "navMusic": "Music",
   "navHistory": "History",
-  "historyTitle": "History"
+  "historyTitle": "History",
+  "musicArtists": "Artists",
+  "musicAlbums": "Albums",
+  "musicArtistsSoon": "The artists of your music will show here.",
+  "musicAlbumsSoon": "The albums of your music will show here."
 }

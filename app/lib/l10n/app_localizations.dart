@@ -1903,6 +1903,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Historique'**
   String get historyTitle;
+
+  /// No description provided for @musicArtists.
+  ///
+  /// In fr, this message translates to:
+  /// **'Artistes'**
+  String get musicArtists;
+
+  /// No description provided for @musicAlbums.
+  ///
+  /// In fr, this message translates to:
+  /// **'Albums'**
+  String get musicAlbums;
+
+  /// No description provided for @musicArtistsSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les artistes de ta musique s\'afficheront ici.'**
+  String get musicArtistsSoon;
+
+  /// No description provided for @musicAlbumsSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les albums de ta musique s\'afficheront ici.'**
+  String get musicAlbumsSoon;
 }
 
 class _AppLocalizationsDelegate

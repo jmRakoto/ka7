@@ -45,8 +45,11 @@ class PlayerHubScreen extends StatefulWidget {
   State<PlayerHubScreen> createState() => _PlayerHubScreenState();
 }
 
+/// The four views of the Musique tab.
+enum MusicView { titles, artists, albums, lists }
+
 class _PlayerHubScreenState extends State<PlayerHubScreen> {
-  var _lists = false;
+  var _view = MusicView.titles;
   var _search = '';
   late Future<(List<HistoryItem>, List<UserPlaylist>)> _loaded = _load();
 
@@ -194,31 +197,20 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
                 onOpen: widget.onOpenPlayer,
                 thumbnail: widget.thumbnail,
               ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: false,
-                      icon: const Icon(Icons.music_note_outlined),
-                      label: Text(l10n.playerTitles(files.length)),
-                    ),
-                    ButtonSegment(
-                      value: true,
-                      icon: const Icon(Icons.queue_music),
-                      label: Text(l10n.playerLists(playlists.length)),
-                    ),
-                  ],
-                  selected: {_lists},
-                  onSelectionChanged: (choice) =>
-                      setState(() => _lists = choice.single),
-                ),
+              _ViewPicker(
+                view: _view,
+                titles: files.length,
+                lists: playlists.length,
+                onChanged: (view) => setState(() => _view = view),
               ),
               const SizedBox(height: 16),
               if (!snapshot.hasData)
                 const SizedBox.shrink()
-              else if (_lists) ...[
+              else if (_view == MusicView.artists)
+                EmptyState(l10n.musicArtistsSoon)
+              else if (_view == MusicView.albums)
+                EmptyState(l10n.musicAlbumsSoon)
+              else if (_view == MusicView.lists) ...[
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -352,6 +344,64 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
         );
       },
     );
+  }
+}
+
+/// Titres · Artistes · Albums · Listes: text only on a phone, across the
+/// whole width; an icon beside each label on a wider screen.
+class _ViewPicker extends StatelessWidget {
+  const _ViewPicker({
+    required this.view,
+    required this.titles,
+    required this.lists,
+    required this.onChanged,
+  });
+
+  final MusicView view;
+  final int titles;
+  final int lists;
+  final ValueChanged<MusicView> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final phone = MediaQuery.sizeOf(context).width < compactWidth;
+    ButtonSegment<MusicView> segment(
+      MusicView value,
+      IconData icon,
+      String label,
+    ) => ButtonSegment(
+      value: value,
+      icon: phone ? null : Icon(icon),
+      // A long count shrinks instead of overflowing a narrow phone.
+      label: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+    );
+    final picker = SegmentedButton<MusicView>(
+      showSelectedIcon: false,
+      expandedInsets: phone ? EdgeInsets.zero : null,
+      style: phone
+          ? const ButtonStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 4),
+              ),
+            )
+          : null,
+      segments: [
+        segment(
+          MusicView.titles,
+          Icons.music_note_outlined,
+          l10n.playerTitles(titles),
+        ),
+        segment(MusicView.artists, Icons.person_outline, l10n.musicArtists),
+        segment(MusicView.albums, Icons.album_outlined, l10n.musicAlbums),
+        segment(MusicView.lists, Icons.queue_music, l10n.playerLists(lists)),
+      ],
+      selected: {view},
+      onSelectionChanged: (choice) => onChanged(choice.single),
+    );
+    return phone
+        ? picker
+        : Align(alignment: Alignment.centerLeft, child: picker);
   }
 }
 

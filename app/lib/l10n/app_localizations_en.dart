@@ -1124,4 +1124,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyTitle => 'History';
+
+  @override
+  String get musicArtists => 'Artists';
+
+  @override
+  String get musicAlbums => 'Albums';
+
+  @override
+  String get musicArtistsSoon => 'The artists of your music will show here.';
+
+  @override
+  String get musicAlbumsSoon => 'The albums of your music will show here.';
 }
