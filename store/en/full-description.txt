@@ -1,0 +1,23 @@
+Ka7 is an offline music player, simple and free of ads.
+
+ALL YOUR MUSIC
+Ka7 finds the music on your phone and sorts it for you: by tracks, artists and albums. A search finds a track, an artist or an album in a few letters. "Play all" and "Shuffle" are everywhere.
+
+A REAL PLAYER
+Plays in the background with the screen off, controls in the notification and on the lock screen, headset buttons, a play queue, repeat and shuffle. A call pauses the music, then it resumes.
+
+PLAYLISTS THAT FILL THEMSELVES
+"Most played", "Recently added" and "Recently played" update with every listen. Make your own playlists too, or turn a folder into one.
+
+EDIT INFO
+Fix a track's title, artist, album, track number and year, change or remove its cover. Ka7 checks the file after writing: if anything goes wrong, your file stays as it was.
+
+ADD MUSIC
+Paste one or more links, or share them to Ka7 from another app: a preview shows the tracks, you pick the format (MP3, M4A or MP4) and the quality, and Ka7 files them in your music folder. The queue shows each track's progress; History keeps what you added.
+
+RESPECTFUL
+No account, no ads, no tracking. Everything stays on your device.
+
+Only download content you have the right to copy.
+
+Screenshots: music by Kevin MacLeod (incompetech.com), licensed under Creative Commons Attribution 4.0, and recordings by Musopen (public domain).

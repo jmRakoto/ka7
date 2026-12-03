@@ -1,0 +1,5 @@
+Ka7 1.0 : ta musique d'abord.
+• Nouvel onglet Musique : toute la musique de l'appareil, par titres, artistes, albums et listes.
+• Listes automatiques : les plus écoutés, ajoutés récemment, écoutés récemment.
+• Modifier les infos d'un titre : titre, artiste, album, piste, année et pochette.
+• « Bibliothèque » devient « Historique ».

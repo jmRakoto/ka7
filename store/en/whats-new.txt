@@ -1,0 +1,5 @@
+Ka7 1.0: your music first.
+• New Music tab: all the music on your device, by tracks, artists, albums and playlists.
+• Automatic playlists: most played, recently added, recently played.
+• Edit a track's info: title, artist, album, track number, year and cover.
+• "Library" is now "History".
