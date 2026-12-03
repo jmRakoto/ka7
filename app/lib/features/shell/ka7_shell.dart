@@ -168,8 +168,13 @@ class _Ka7ShellState extends State<Ka7Shell> {
     final backend? => PlayerController(
       backend: backend(),
       streamUrl: _streams?.streamUrl,
+      // Listens for the automatic lists (past 30 s or half the song).
+      stats: widget.store,
+      now: widget.now,
       locate: (track) async {
         final path = track.path!;
+        // A library song: its address is where it is now.
+        if (track.libraryId != null) return path;
         // A folder's own file (FLAC…): there, as read when its list opened.
         final format = track.format;
         if (format == null) return path;

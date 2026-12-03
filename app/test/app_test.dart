@@ -13,6 +13,7 @@ import 'package:ka7/features/library/library_screen.dart';
 import 'package:ka7/features/player/media_backend.dart';
 import 'package:ka7/features/player/player_hub_screen.dart';
 import 'package:ka7/features/player/player_controller.dart';
+import 'package:ka7/features/player/track.dart';
 import 'package:ka7/l10n/app_localizations.dart';
 import 'package:ka7/features/queue/finished_run.dart';
 import 'package:ka7/features/queue/run_view.dart';
@@ -2602,6 +2603,50 @@ void main() {
       await store.setSetting('destination.mp3.label', 'K7');
 
       expect(await pickerOpensOn(tester), 'content://tree/primary%3AK7');
+    });
+
+    testWidgets('a song heard 30 s counts as a listen in the store', (
+      tester,
+    ) async {
+      await pumpKa7(tester, mediaBackend: () => backend);
+      await tester.tap(_nav('Musique'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tsy Ferana'));
+      await tester.pumpAndSettle();
+
+      backend.lasts(const Duration(minutes: 4));
+      for (var s = 1; s <= 31; s++) {
+        backend.at(Duration(seconds: s));
+      }
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+
+      expect(await store.mostPlayed(), [const PlayCount('aB3dE5fG7hI', 1)]);
+    });
+
+    testWidgets('a library song plays from its own address', (tester) async {
+      final handed = <PlayerController>[];
+      await pumpKa7(
+        tester,
+        mediaBackend: () => backend,
+        // Ka7's downloads only: a library address is not one of them.
+        locateFile: (path, format) async => null,
+        onPlayer: (player, _) => handed.add(player),
+      );
+      await handed.single.playAll([
+        Track.ofLibrary(
+          LibraryTrack(
+            id: '42',
+            title: 'Ravorona',
+            format: 'mp3',
+            location: 'content://media/external/audio/media/42',
+            added: DateTime.utc(2026, 12, 3),
+          ),
+        ),
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(backend.opened, ['content://media/external/audio/media/42']);
     });
 
     testWidgets('hands the player to the system once (Android notification)', (

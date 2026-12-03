@@ -10,13 +10,28 @@ import 'track.dart';
 enum PlayerError { missingFile, offline, unavailable }
 
 /// Past this point, « previous » starts the track again, as other players do.
+/// A listen counts past this much of a track heard, or half a shorter one.
+const _listenAfter = Duration(seconds: 30);
+
+/// Position steps longer than this are seeks, not listening.
+const _listenStep = Duration(seconds: 2);
+
 const _restartAfter = Duration(seconds: 3);
 
 /// The one player of the app: what plays, where in it, and the queue.
 class PlayerController extends ChangeNotifier {
-  PlayerController({required this.backend, this.streamUrl, this.locate}) {
+  PlayerController({
+    required this.backend,
+    this.streamUrl,
+    this.locate,
+    this.stats,
+    this.now = DateTime.now,
+  }) {
     _subscriptions = [
-      backend.position.listen((at) => _update(() => _position = at)),
+      backend.position.listen((at) {
+        _hear(at);
+        _update(() => _position = at);
+      }),
       backend.duration.listen((length) => _update(() => _duration = length)),
       backend.playing.listen((on) => _update(() => _playing = on)),
       backend.completed.listen((_) => unawaited(_ended())),
@@ -34,6 +49,10 @@ class PlayerController extends ChangeNotifier {
   /// when gone. Null to play the recorded path as it is.
   final Future<String?> Function(Track track)? locate;
 
+  /// Where listens are counted (automatic lists); null to count none.
+  final PlayStats? stats;
+  final DateTime Function() now;
+
   late final List<StreamSubscription<Object?>> _subscriptions;
   PlayQueue<Track>? _queue;
   var _position = Duration.zero;
@@ -46,6 +65,11 @@ class PlayerController extends ChangeNotifier {
   /// Bumped at each load: a slow stream address must not play over a newer
   /// choice.
   var _generation = 0;
+
+  /// Heard of the current track since it was loaded, and whether that
+  /// load was counted already.
+  var _heard = Duration.zero;
+  var _counted = false;
 
   Track? get current => _queue?.current;
 
@@ -184,6 +208,8 @@ class PlayerController extends ChangeNotifier {
     final generation = ++_generation;
     final queue = _queue;
     if (queue == null) return;
+    _heard = Duration.zero;
+    _counted = false;
     _update(() {
       _loading = true;
       _error = null;
@@ -234,6 +260,24 @@ class PlayerController extends ChangeNotifier {
           : PlayerError.unavailable;
       return null;
     }
+  }
+
+  /// Counts a listen once enough of a downloaded track was heard (not a
+  /// seek, not an online preview): once per load.
+  void _hear(Duration at) {
+    final step = at - _position;
+    if (step <= Duration.zero || step > _listenStep) return;
+    _heard += step;
+    final track = current;
+    final stats = this.stats;
+    if (_counted || stats == null || track == null || track.isOnline) return;
+    final half = _duration ~/ 2;
+    final enough = _duration > Duration.zero && half < _listenAfter
+        ? half
+        : _listenAfter;
+    if (_heard < enough) return;
+    _counted = true;
+    unawaited(stats.recordPlay(track.statsId, now()));
   }
 
   @override

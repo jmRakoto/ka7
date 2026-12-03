@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ka7/features/player/player_controller.dart';
 import 'package:ka7/features/player/track.dart';
 import 'package:ka7_core/ka7_core.dart';
+import 'package:ka7_core/testing.dart';
 
 import '../../helpers/fake_media_backend.dart';
 
@@ -11,6 +12,7 @@ const _c = Track(title: 'Veloma Mahaleo', videoId: 'c', path: '/m/c.mp3');
 const _zoo = Track(title: 'Me at the zoo', videoId: 'jNQXAC9IVRw');
 
 void main() {
+  _listens();
   late FakeMediaBackend backend;
   late PlayerController player;
   var gone = <String>{};
@@ -262,6 +264,120 @@ void main() {
       await player.playAll([_a]);
 
       expect(changes, greaterThan(0));
+    });
+  });
+}
+
+void _listens() {
+  late FakeMediaBackend backend;
+  late FakePlayStats stats;
+  late PlayerController player;
+  final noon = DateTime.utc(2026, 12, 3, 12);
+
+  setUp(() {
+    backend = FakeMediaBackend();
+    stats = FakePlayStats();
+    player = PlayerController(
+      backend: backend,
+      streamUrl: (videoId, {required video}) async => 'https://s/$videoId',
+      stats: stats,
+      now: () => noon,
+    );
+  });
+
+  /// Plays on for [seconds], one second at a time, from [from].
+  Future<void> listen(int seconds, {int from = 0}) async {
+    for (var s = from + 1; s <= from + seconds; s++) {
+      backend.at(Duration(seconds: s));
+    }
+    await pumpEventQueue();
+  }
+
+  const song = Track(title: 'Song', videoId: 'v1', path: '/m/song.mp3');
+
+  group('listens', () {
+    test('a song heard past 30 s counts once', () async {
+      await player.playAll([song]);
+      backend.lasts(const Duration(minutes: 4));
+      await listen(29);
+      expect(stats.plays, isEmpty);
+      await listen(1, from: 29);
+      expect(stats.plays, [('v1', noon)]);
+      await listen(60, from: 30);
+      expect(stats.plays, hasLength(1));
+    });
+
+    test('a short song counts past its half', () async {
+      await player.playAll([song]);
+      backend.lasts(const Duration(seconds: 40));
+      await listen(19);
+      expect(stats.plays, isEmpty);
+      await listen(1, from: 19);
+      expect(stats.plays, hasLength(1));
+    });
+
+    test('a pause and a resume do not count it again', () async {
+      await player.playAll([song]);
+      backend.lasts(const Duration(minutes: 4));
+      await listen(40);
+      await player.toggle();
+      await player.toggle();
+      await listen(40, from: 40);
+      expect(stats.plays, hasLength(1));
+    });
+
+    test('a seek is not listening', () async {
+      await player.playAll([song]);
+      backend.lasts(const Duration(minutes: 4));
+      await player.seek(const Duration(minutes: 3));
+      await listen(29, from: 180);
+      expect(stats.plays, isEmpty);
+    });
+
+    test('playing it again counts again', () async {
+      await player.playAll([song]);
+      backend.lasts(const Duration(minutes: 4));
+      await listen(31);
+      await player.jumpTo(0);
+      await listen(31);
+      expect(stats.plays, hasLength(2));
+    });
+
+    test('an online preview is not counted', () async {
+      await player.playAll([const Track(title: 'Zoo', videoId: 'zoo')]);
+      backend.lasts(const Duration(minutes: 4));
+      await listen(60);
+      expect(stats.plays, isEmpty);
+    });
+
+    test('a library song counts under its library id', () async {
+      final track = Track.ofLibrary(
+        LibraryTrack(
+          id: '42',
+          title: 'Ravorona',
+          artist: 'Mahaleo',
+          format: 'mp3',
+          location: 'content://media/external/audio/media/42',
+          added: noon,
+        ),
+      );
+      expect(track.title, 'Ravorona');
+      expect(track.path, 'content://media/external/audio/media/42');
+      expect(track.format, MediaFormat.mp3);
+      expect(track.video, isFalse);
+      await player.playAll([track]);
+      backend.lasts(const Duration(minutes: 4));
+      await listen(31);
+      expect(stats.plays, [('42', noon)]);
+    });
+
+    test('a file of a folder counts under its path', () async {
+      await player.playAll([
+        Track.ofFile(const MediaFile(path: '/d/x.ogg', name: 'x.ogg')),
+      ]);
+      backend.lasts(const Duration(minutes: 4));
+      await listen(31);
+      expect(stats.plays.single.$1, '/d/x.ogg');
     });
   });
 }
