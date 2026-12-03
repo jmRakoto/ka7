@@ -19,7 +19,12 @@ class SongTile extends StatelessWidget {
     this.artwork,
     this.number,
     this.inAlbum = false,
+    this.plays,
   });
+
+  /// In « Les plus écoutés »: its rank ([number]) instead of the picture,
+  /// and how many times it was listened to.
+  final int? plays;
 
   final Song song;
   final VoidCallback onPlay;
@@ -61,7 +66,7 @@ class SongTile extends StatelessWidget {
     return ListTile(
       contentPadding: const EdgeInsets.fromLTRB(4, 2, 0, 2),
       onTap: onPlay,
-      leading: switch ((inAlbum, number)) {
+      leading: switch ((inAlbum || plays != null, number)) {
         (true, final number) => SizedBox(
           width: 32,
           child: Text(
@@ -75,13 +80,16 @@ class SongTile extends StatelessWidget {
       title: Text(info.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         [
-          if (inAlbum) ...[
+          if (plays case final plays?) ...[
+            ?info.artist,
+            l10n.playCount(plays),
+          ] else if (inAlbum) ...[
             if (info.duration case final length?) clock(length),
           ] else ...[
             ?info.artist,
             ?info.album,
           ],
-          info.format.toUpperCase(),
+          if (plays == null) info.format.toUpperCase(),
         ].join(' · '),
         style: theme.textTheme.bodySmall,
       ),

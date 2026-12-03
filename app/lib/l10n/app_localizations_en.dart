@@ -1027,11 +1027,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playlistsEmpty =>
-      'No playlists yet. Make one, then add tracks to it from the Library.';
+      'No playlists yet. Make one, then add tracks to it from Tracks, ⋮ menu.';
 
   @override
   String get playlistEmpty =>
-      'Empty playlist: add tracks with the “Add tracks” button, or from the Library, ⋮ menu “Add to a playlist…”.';
+      'Empty playlist: add tracks with the “Add tracks” button, or from Tracks, ⋮ menu “Add to a playlist…”.';
 
   @override
   String addedToPlaylist(String name) {
@@ -1199,4 +1199,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get musicNoneFound =>
       'No music found on this device. Download tracks from Add: they will land here.';
+
+  @override
+  String get autoMostPlayed => 'Most played';
+
+  @override
+  String get autoRecentlyAdded => 'Recently added';
+
+  @override
+  String get autoRecentlyPlayed => 'Recently played';
+
+  @override
+  String get autoMostPlayedEmpty =>
+      'Listen to some music: the tracks you play most will land here.';
+
+  @override
+  String get autoRecentlyAddedEmpty => 'No track added in the last 30 days.';
+
+  @override
+  String get autoRecentlyPlayedEmpty =>
+      'Listen to some music: the tracks you played last will land here.';
+
+  @override
+  String playCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listens',
+      one: '$count listen',
+    );
+    return '$_temp0';
+  }
 }

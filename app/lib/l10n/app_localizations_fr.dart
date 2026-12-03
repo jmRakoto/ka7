@@ -1048,11 +1048,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playlistsEmpty =>
-      'Aucune liste pour l\'instant. Crée-en une, puis ajoute-y des titres depuis la Bibliothèque.';
+      'Aucune liste pour l\'instant. Crée-en une, puis ajoute-y des titres depuis Titres, menu ⋮.';
 
   @override
   String get playlistEmpty =>
-      'Liste vide : ajoute des titres avec le bouton « Ajouter des titres » ou depuis la Bibliothèque, menu ⋮ « Ajouter à une liste… ».';
+      'Liste vide : ajoute des titres avec le bouton « Ajouter des titres » ou depuis Titres, menu ⋮ « Ajouter à une liste… ».';
 
   @override
   String addedToPlaylist(String name) {
@@ -1220,4 +1220,36 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get musicNoneFound =>
       'Aucune musique trouvée sur l\'appareil. Télécharge des titres depuis Ajouter : ils arriveront ici.';
+
+  @override
+  String get autoMostPlayed => 'Les plus écoutés';
+
+  @override
+  String get autoRecentlyAdded => 'Ajoutés récemment';
+
+  @override
+  String get autoRecentlyPlayed => 'Écoutés récemment';
+
+  @override
+  String get autoMostPlayedEmpty =>
+      'Écoute de la musique : les titres que tu écoutes le plus arriveront ici.';
+
+  @override
+  String get autoRecentlyAddedEmpty =>
+      'Aucun titre ajouté ces 30 derniers jours.';
+
+  @override
+  String get autoRecentlyPlayedEmpty =>
+      'Écoute de la musique : les derniers titres écoutés arriveront ici.';
+
+  @override
+  String playCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count écoutes',
+      one: '$count écoute',
+    );
+    return '$_temp0';
+  }
 }

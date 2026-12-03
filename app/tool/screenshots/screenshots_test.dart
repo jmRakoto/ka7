@@ -611,6 +611,13 @@ void main() {
           song('Iarivo', 'Dama', 'Ankoatra', year: 2003),
           song('Hira Tsy Fantatra', null, null, format: 'm4a'),
         ];
+        // Listens behind the automatic lists (KA-26).
+        final listened = DateTime(2026, 12, 2, 20);
+        for (final (id, times) in [('7', 6), ('0', 4), ('5', 3), ('2', 1)]) {
+          for (var i = 0; i < times; i++) {
+            await store.recordPlay(id, listened.add(Duration(minutes: i)));
+          }
+        }
         await tester.pumpWidget(
           RepaintBoundary(
             child: Ka7App(
@@ -642,6 +649,12 @@ void main() {
         await shot('9d-music-albums');
         await tester.tap(find.text('Mahaleo').first);
         await shot('9e-music-album');
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('Listes ·'));
+        await shot('9h-music-lists');
+        await tester.tap(find.text('Les plus écoutés'));
+        await shot('9i-music-most-played');
       });
     }
   }

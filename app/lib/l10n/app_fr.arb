@@ -542,8 +542,8 @@
     }
   },
   "deletePlaylistBody": "Seule la liste disparaît : les fichiers restent.",
-  "playlistsEmpty": "Aucune liste pour l'instant. Crée-en une, puis ajoute-y des titres depuis la Bibliothèque.",
-  "playlistEmpty": "Liste vide : ajoute des titres avec le bouton « Ajouter des titres » ou depuis la Bibliothèque, menu ⋮ « Ajouter à une liste… ».",
+  "playlistsEmpty": "Aucune liste pour l'instant. Crée-en une, puis ajoute-y des titres depuis Titres, menu ⋮.",
+  "playlistEmpty": "Liste vide : ajoute des titres avec le bouton « Ajouter des titres » ou depuis Titres, menu ⋮ « Ajouter à une liste… ».",
   "addedToPlaylist": "Ajouté à « {name} »",
   "@addedToPlaylist": {
     "placeholders": {
@@ -615,5 +615,13 @@
   "noMusicAccessTitle": "Ka7 n'a pas accès à ta musique",
   "noMusicAccessBody": "Autorise l'accès pour retrouver ici toute la musique de l'appareil. En attendant, voici les titres téléchargés avec Ka7.",
   "allowMusicAccess": "Autoriser l'accès",
-  "musicNoneFound": "Aucune musique trouvée sur l'appareil. Télécharge des titres depuis Ajouter : ils arriveront ici."
+  "musicNoneFound": "Aucune musique trouvée sur l'appareil. Télécharge des titres depuis Ajouter : ils arriveront ici.",
+  "autoMostPlayed": "Les plus écoutés",
+  "autoRecentlyAdded": "Ajoutés récemment",
+  "autoRecentlyPlayed": "Écoutés récemment",
+  "autoMostPlayedEmpty": "Écoute de la musique : les titres que tu écoutes le plus arriveront ici.",
+  "autoRecentlyAddedEmpty": "Aucun titre ajouté ces 30 derniers jours.",
+  "autoRecentlyPlayedEmpty": "Écoute de la musique : les derniers titres écoutés arriveront ici.",
+  "playCount": "{count, plural, one{{count} écoute} other{{count} écoutes}}",
+  "@playCount": {"placeholders": {"count": {"type": "int"}}}
 }

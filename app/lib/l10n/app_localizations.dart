@@ -1745,13 +1745,13 @@ abstract class AppLocalizations {
   /// No description provided for @playlistsEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune liste pour l\'instant. Crée-en une, puis ajoute-y des titres depuis la Bibliothèque.'**
+  /// **'Aucune liste pour l\'instant. Crée-en une, puis ajoute-y des titres depuis Titres, menu ⋮.'**
   String get playlistsEmpty;
 
   /// No description provided for @playlistEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Liste vide : ajoute des titres avec le bouton « Ajouter des titres » ou depuis la Bibliothèque, menu ⋮ « Ajouter à une liste… ».'**
+  /// **'Liste vide : ajoute des titres avec le bouton « Ajouter des titres » ou depuis Titres, menu ⋮ « Ajouter à une liste… ».'**
   String get playlistEmpty;
 
   /// No description provided for @addedToPlaylist.
@@ -2011,6 +2011,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucune musique trouvée sur l\'appareil. Télécharge des titres depuis Ajouter : ils arriveront ici.'**
   String get musicNoneFound;
+
+  /// No description provided for @autoMostPlayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les plus écoutés'**
+  String get autoMostPlayed;
+
+  /// No description provided for @autoRecentlyAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutés récemment'**
+  String get autoRecentlyAdded;
+
+  /// No description provided for @autoRecentlyPlayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écoutés récemment'**
+  String get autoRecentlyPlayed;
+
+  /// No description provided for @autoMostPlayedEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écoute de la musique : les titres que tu écoutes le plus arriveront ici.'**
+  String get autoMostPlayedEmpty;
+
+  /// No description provided for @autoRecentlyAddedEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun titre ajouté ces 30 derniers jours.'**
+  String get autoRecentlyAddedEmpty;
+
+  /// No description provided for @autoRecentlyPlayedEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écoute de la musique : les derniers titres écoutés arriveront ici.'**
+  String get autoRecentlyPlayedEmpty;
+
+  /// No description provided for @playCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} écoute} other{{count} écoutes}}'**
+  String playCount(int count);
 }
 
 class _AppLocalizationsDelegate

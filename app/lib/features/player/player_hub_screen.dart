@@ -12,6 +12,7 @@ import '../../widgets/video_thumbnail.dart';
 import '../music/album_cover.dart';
 import '../music/album_screen.dart';
 import '../music/artist_screen.dart';
+import '../music/auto_lists.dart';
 import '../music/song.dart';
 import '../music/song_tile.dart';
 import '../playlists/add_to_playlist.dart';
@@ -34,7 +35,13 @@ class PlayerHubScreen extends StatefulWidget {
     this.listFolder,
     this.library,
     this.artwork,
+    this.stats,
+    this.now = DateTime.now,
   });
+
+  /// What was listened to, for the automatic lists; null: none shown.
+  final PlayStats? stats;
+  final DateTime Function() now;
 
   /// The device's music (index at once, then each new read); null where
   /// there is none to read: the files downloaded with Ka7 then.
@@ -70,6 +77,9 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
   LibraryAccess? _access;
 
   var _view = MusicView.titles;
+
+  /// How many songs each automatic list holds now; empty without stats.
+  var _autoCounts = <AutoList, int>{};
   var _search = '';
   late Future<(List<Song>, List<UserPlaylist>)> _loaded = _load();
 
@@ -88,7 +98,35 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
               Song.ofLibrary(track),
           ]
         : await _downloaded();
+    if (widget.stats case final stats?) {
+      _autoCounts = {
+        for (final list in AutoList.values)
+          list: (await _autoList(list, stats, songs)).length,
+      };
+    }
     return (songs, await widget.store.playlists());
+  }
+
+  Future<List<AutoEntry>> _autoList(
+    AutoList list,
+    PlayStats stats,
+    List<Song> songs,
+  ) => autoListOf(list, stats: stats, songs: songs, now: widget.now());
+
+  /// Worked out again as it opens; the counts too, once back.
+  Future<void> _openAuto(AutoList list, List<Song> songs) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AutoListScreen(
+          list: list,
+          load: () => _autoList(list, widget.stats!, songs),
+          player: widget.player,
+          thumbnail: widget.thumbnail,
+          artwork: widget.artwork,
+        ),
+      ),
+    );
+    if (mounted) _reload();
   }
 
   /// Downloaded files, newest first, each title and format once: the latest.
@@ -320,6 +358,21 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
                     onOpen: (album) => _openAlbum(album, songOf),
                   )
               else if (_view == MusicView.lists) ...[
+                if (widget.stats != null) ...[
+                  for (final list in AutoList.values)
+                    Card(
+                      key: ValueKey(('auto-list', list)),
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        leading: Icon(list.icon),
+                        title: Text(list.name(l10n)),
+                        subtitle: Text(l10n.trackCount(_autoCounts[list] ?? 0)),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _openAuto(list, files),
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                ],
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,

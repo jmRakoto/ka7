@@ -782,6 +782,8 @@ class _Ka7ShellState extends State<Ka7Shell> {
                   listFolder: widget.listMediaFolder,
                   library: widget.library,
                   artwork: widget.artwork,
+                  stats: widget.store,
+                  now: widget.now,
                 ),
               ),
             ),

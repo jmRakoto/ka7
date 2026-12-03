@@ -354,8 +354,8 @@
   "deletePlaylist": "Delete the playlist",
   "deletePlaylistTitle": "Delete “{name}”?",
   "deletePlaylistBody": "Only the playlist goes: the files stay.",
-  "playlistsEmpty": "No playlists yet. Make one, then add tracks to it from the Library.",
-  "playlistEmpty": "Empty playlist: add tracks with the “Add tracks” button, or from the Library, ⋮ menu “Add to a playlist…”.",
+  "playlistsEmpty": "No playlists yet. Make one, then add tracks to it from Tracks, ⋮ menu.",
+  "playlistEmpty": "Empty playlist: add tracks with the “Add tracks” button, or from Tracks, ⋮ menu “Add to a playlist…”.",
   "addedToPlaylist": "Added to “{name}”",
   "addTracks": "Add tracks",
   "addTracksTitle": "Add to the playlist",
@@ -403,5 +403,13 @@
   "noMusicAccessTitle": "Ka7 cannot see your music",
   "noMusicAccessBody": "Allow access to find all the music of this device here. Meanwhile, here are the tracks downloaded with Ka7.",
   "allowMusicAccess": "Allow access",
-  "musicNoneFound": "No music found on this device. Download tracks from Add: they will land here."
+  "musicNoneFound": "No music found on this device. Download tracks from Add: they will land here.",
+  "autoMostPlayed": "Most played",
+  "autoRecentlyAdded": "Recently added",
+  "autoRecentlyPlayed": "Recently played",
+  "autoMostPlayedEmpty": "Listen to some music: the tracks you play most will land here.",
+  "autoRecentlyAddedEmpty": "No track added in the last 30 days.",
+  "autoRecentlyPlayedEmpty": "Listen to some music: the tracks you played last will land here.",
+  "playCount": "{count, plural, one{{count} listen} other{{count} listens}}",
+  "@playCount": {"placeholders": {"count": {"type": "int"}}}
 }
