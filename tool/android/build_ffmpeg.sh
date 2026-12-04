@@ -66,7 +66,8 @@ decoders=(
   webp png mjpeg bmp
 )
 encoders=(libmp3lame aac mjpeg png)
-muxers=(mp3 mp4 ipod mov matroska webm adts ogg opus image2 ffmetadata null)
+# flac: the tag editor rewrites FLAC files (-c copy -metadata, KA-27).
+muxers=(mp3 mp4 ipod mov matroska webm adts ogg opus flac image2 ffmetadata null)
 demuxers=(
   mov matroska mp3 aac flac ogg wav flv mpegts concat ffmetadata
   image2 image_jpeg_pipe image_png_pipe image_webp_pipe image_bmp_pipe

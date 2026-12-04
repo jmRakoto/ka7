@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.1",
+  "promptVersion": "1",
+  "source": "musique-hors-ligne.md",
+  "sources": [
+    "musique-hors-ligne.md"
+  ],
+  "prdSha256": "b24d81c7e62798fe39dbb8fbf8959553192df73408ea8b02bd761637361c4fb8",
+  "assetsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "agent": "claude",
+  "model": "claude-opus-5-5",
+  "generatedKey": "f61c4b46001f79a80c607cb6272c1641717708d1fafd41e28571d7c22263c461"
+}

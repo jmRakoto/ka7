@@ -114,6 +114,38 @@ class PlaylistTracks extends Table {
   TextColumn get path => text()();
 }
 
+/// The music library as last read from the device (v10): the Music tab
+/// opens on it without reading every file again.
+@DataClassName('LibraryRow')
+class LibraryTracks extends Table {
+  /// `LibraryTrack.id`: MediaStore id on Android, path on desktop.
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  TextColumn get artist => text().nullable()();
+  TextColumn get album => text().nullable()();
+  IntColumn get trackNumber => integer().nullable()();
+  IntColumn get year => integer().nullable()();
+  IntColumn get durationMs => integer().nullable()();
+  TextColumn get format => text()();
+  TextColumn get location => text()();
+  TextColumn get artwork => text().nullable()();
+  DateTimeColumn get added => dateTime()();
+  BoolColumn get fromKa7 => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// One listen per row (v10), behind the automatic lists. Not tied to
+/// [LibraryTracks]: counts survive a track leaving the index.
+@DataClassName('PlayRow')
+@TableIndex(name: 'plays_track', columns: {#trackId})
+class Plays extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get trackId => text()();
+  DateTimeColumn get at => dateTime()();
+}
+
 @DriftDatabase(
   tables: [
     ArchiveEntries,
@@ -123,13 +155,15 @@ class PlaylistTracks extends Table {
     Subscriptions,
     UserPlaylists,
     PlaylistTracks,
+    LibraryTracks,
+    Plays,
   ],
 )
 class Ka7Database extends _$Ka7Database {
   Ka7Database(super.executor);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -163,6 +197,11 @@ class Ka7Database extends _$Ka7Database {
       }
       if (from >= 7 && from < 9) {
         await migrator.addColumn(userPlaylists, userPlaylists.position);
+      }
+      if (from < 10) {
+        await migrator.createTable(libraryTracks);
+        await migrator.createTable(plays);
+        await migrator.createIndex(playsTrack);
       }
     },
   );

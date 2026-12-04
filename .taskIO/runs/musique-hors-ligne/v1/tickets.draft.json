@@ -1,0 +1,793 @@
+{
+  "schemaVersion": "1.1",
+  "methodology": "tdd",
+  "estimate": {
+    "value": 14,
+    "justification": "Environ 27 jours de tickets répartis à parts égales entre deux sessions (13,5 chacune) ; l'attente des contrats au départ et la fin commune (B9, B10, A11) donnent 13 à 14 jours de calendrier."
+  },
+  "epic": {
+    "name": "E01 — Ka7 1.0 : app de musique hors ligne",
+    "summary": "Bibliothèque de toute la musique de l'appareil, listes automatiques, éditeur de tags et APK boutique, pour sortir Ka7 1.0 et la soumettre de nouveau à Uptodown.",
+    "description": "# Objectif\nFaire de Ka7 une app de musique hors ligne, utile même sans télécharger : Musique (Titres, Artistes, Albums, Listes), listes automatiques, éditeur de tags, version boutique sans mise à jour GitHub. Sortie 0.5.3 (APK boutique) puis 1.0.0.\n\n# Périmètre\nAndroid et bureau, mêmes écrans. Deux sessions en parallèle : tickets [A…] (données, Android, paquets) et [B…] (écrans, regroupements, fiche).\n\n# Hors périmètre\nParoles, égaliseur, minuterie de sommeil, iOS, garantie d'acceptation par Uptodown."
+  },
+  "milestones": [
+    {
+      "ref": "m1-socle",
+      "name": "M1 — Socle et version boutique",
+      "description": "Contrats partagés fusionnés, schéma v10, navigation Musique / Historique, APK boutique publié en 0.5.3.",
+      "targetDate": null
+    },
+    {
+      "ref": "m2-bibliotheque",
+      "name": "M2 — Bibliothèque et listes automatiques",
+      "description": "Toute la musique de l'appareil dans Musique (Android et bureau), écoutes comptées, listes automatiques.",
+      "targetDate": null
+    },
+    {
+      "ref": "m3-editeur",
+      "name": "M3 — Éditeur de tags",
+      "description": "Modifier les tags de n'importe quel fichier, sur bureau et Android, FLAC compris.",
+      "targetDate": null
+    },
+    {
+      "ref": "m4-sortie",
+      "name": "M4 — Sortie 1.0",
+      "description": "APK boutique vérifié sur émulateur vierge, fiche et captures prêtes, Ka7 1.0.0 publiée.",
+      "targetDate": null
+    }
+  ],
+  "tickets": [
+    {
+      "ref": "a1-contrats",
+      "title": "[A1] Contrats partagés : LibraryTrack, LibrarySource, PlayStats, TagWriter",
+      "origin": "PRD · Organisation : deux sessions en parallèle",
+      "contexte": "Dev A et Dev B travaillent en même temps. Ces interfaces, posées et fusionnées le premier jour, permettent à Dev B de construire ses écrans avec des doubles sans attendre les vraies sources.",
+      "perimetre": [
+        "`ka7_core` : `LibraryTrack` (id, titre, artiste, album, n° de piste, année, durée, format, emplacement, pochette, date d'ajout, vient de Ka7 ou non).",
+        "`LibrarySource` (lire toute la musique, état de l'accès : accordé, refusé, sans objet), `PlayStats` (noter une écoute, plus écoutés, écoutés récemment, ajoutés récemment), `TagWriter` (écrire titre, artiste, album, piste, année, pochette ; erreurs typées).",
+        "Doubles de test réutilisables par l'app : `FakeLibrarySource`, `FakePlayStats`, `FakeTagWriter` (dans `ka7_core` ou `app/test/helpers/`).",
+        "Aucune implémentation réelle (store, Kotlin, ffmpeg) : tickets suivants."
+      ],
+      "etapes": [
+        "Tests rouges : égalité et copie de `LibraryTrack`, comportement des doubles (ce qu'ils renvoient, ce qu'ils enregistrent).",
+        "Écrire modèles, interfaces et doubles.",
+        "Fusionner dans `main` le jour même et prévenir Dev B.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [],
+      "followUps": [],
+      "status": "todo",
+      "priority": "urgent",
+      "assignee": null,
+      "labels": [
+        "back"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 0.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m1-socle"
+    },
+    {
+      "ref": "a2-distribution",
+      "title": "[A2] Option de build KA7_DISTRIBUTION (version boutique sans mise à jour GitHub)",
+      "origin": "PRD · Exigences A. Version boutique",
+      "contexte": "Les boutiques gèrent elles-mêmes les mises à jour ; l'APK boutique ne doit ni appeler GitHub ni proposer « Ka7 x.y.z est disponible ».",
+      "perimetre": [
+        "`--dart-define=KA7_DISTRIBUTION=store|github`, défaut `github` (comportement actuel).",
+        "`store` : aucun appel à `fetchLatestRelease`, jamais la carte de mise à jour, réglages `update.*` ignorés.",
+        "Pas de détection de l'installateur par Android."
+      ],
+      "etapes": [
+        "Tests rouges : en `store`, la vérification n'est jamais lancée et la carte n'apparaît pas ; en `github`, rien ne change.",
+        "Lire l'option une fois (constante) et la passer à `Ka7App`.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "back"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 0.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m1-socle"
+    },
+    {
+      "ref": "a3-apk-boutique",
+      "title": "[A3] APK boutique et sortie 0.5.3 pour APKPure",
+      "origin": "PRD · Exigences A. Version boutique ; Décisions 5 et 6",
+      "contexte": "Un seul APK compatible avec presque tous les téléphones, au-dessus des numéros de version de GitHub, publié tout de suite en 0.5.3 pour remplacer l'APK actuel sur APKPure.",
+      "perimetre": [
+        "`tool/package_android.sh` produit en plus `dist/Ka7-<version>-store.apk` : arm64-v8a + armeabi-v7a (sans x86_64), `KA7_DISTRIBUTION=store`, signé avec la clé de publication.",
+        "versionCode de l'APK boutique = 9000 + build (APK GitHub inchangés : 1000 × ABI + build).",
+        "Sortie 0.5.3 (`+N` augmenté dans `app/pubspec.yaml`, notes de release, `tool/release.sh`) avec l'APK boutique en plus des fichiers habituels.",
+        "APK boutique envoyé sur APKPure par l'utilisateur."
+      ],
+      "etapes": [
+        "Tests rouges : si le script a des fonctions testables (calcul du versionCode), les tester ; sinon vérification par `aapt dump badging` (versionCode, ABI) et `apksigner verify`.",
+        "Modifier le script, construire, vérifier taille, versionCode, signature.",
+        "Installer l'APK boutique sur l'émulateur par-dessus un APK GitHub : historique gardé, aucune carte de mise à jour.",
+        "Publier la 0.5.3 quand l'utilisateur le demande.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "a2-distribution"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "infra"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 1
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m1-socle"
+    },
+    {
+      "ref": "a4-store-v10",
+      "title": "[A4] Store schéma v10 : index de la bibliothèque et écoutes",
+      "origin": "PRD · Exigences B (index) et C (compteur)",
+      "contexte": "Une seule migration pour tout le lot évite deux migrations concurrentes entre Dev A et Dev B. L'index ouvre la bibliothèque sans tout relire ; `plays` nourrit les listes automatiques.",
+      "perimetre": [
+        "Table de l'index (une ligne par `LibraryTrack`, clé stable par emplacement) et table `plays` (titre, date) dans `ka7_store`, schéma v10, migration depuis v9.",
+        "Implémente `PlayStats` : noter une écoute, plus écoutés (50), écoutés récemment (25), ajoutés récemment (30 jours).",
+        "Remplacement de l'index en une transaction ; titres disparus retirés.",
+        "Fixture `test/fixtures/schema_v9.sql` (vraie base) et test de migration ; `build_runner` relancé."
+      ],
+      "etapes": [
+        "Tests rouges : migration v9 → v10 sur la fixture, requêtes de `PlayStats`, remplacement de l'index.",
+        "Tables, code généré, `schemaVersion` 10, migration.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "a1-contrats"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "data"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 1.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m1-socle"
+    },
+    {
+      "ref": "b1-navigation",
+      "title": "[B1] Navigation : onglets Musique et Historique, onglet d'ouverture",
+      "origin": "PRD · Décisions 1 et 3",
+      "contexte": "Ka7 doit d'abord apparaître comme une app de musique.",
+      "perimetre": [
+        "« Lecteur » devient « Musique », premier onglet ; « Bibliothèque » devient « Historique » (même écran, titre et onglet).",
+        "Ordre : Musique, Ajouter, File, Historique, Réglages (téléphone et barre latérale).",
+        "Ouverture : File si une file est interrompue, sinon Musique s'il y a de la musique (`LibrarySource` ou historique), sinon Ajouter.",
+        "Textes FR et EN ; tests d'`app_test.dart` mis à jour (`_nav`)."
+      ],
+      "etapes": [
+        "Tests rouges : ordre des onglets, noms, les trois cas d'ouverture.",
+        "Implémenter dans `Ka7Shell`.",
+        "Captures `tool/screenshots` regardées.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "front"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 1
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m1-socle"
+    },
+    {
+      "ref": "b2-selecteur-listes",
+      "title": "[B2] Onglet Musique : sélecteur à 4 segments, boutons de Listes en haut",
+      "origin": "PRD · Exigences B. Bibliothèque musicale (écrans)",
+      "contexte": "Préparer l'onglet Musique aux nouvelles vues et rendre « Nouvelle liste » et « Ajouter un dossier » plus visibles.",
+      "perimetre": [
+        "Sélecteur Titres · Artistes · Albums · Listes : texte seul sur téléphone, sur toute la largeur ; icônes en plus sur bureau.",
+        "Artistes et Albums : état vide en attendant B4.",
+        "Listes : « Nouvelle liste » et « Ajouter un dossier » en haut, puis Tout lire / Lecture aléatoire et les cartes (inchangées)."
+      ],
+      "etapes": [
+        "Tests rouges : 4 segments, libellés avec compte, ordre des boutons dans Listes.",
+        "Implémenter.",
+        "Captures téléphone et bureau regardées (rien ne déborde).",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "front"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 0.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m1-socle"
+    },
+    {
+      "ref": "b3-regroupements",
+      "title": "[B3] Regroupements par artiste et album (ka7_core)",
+      "origin": "PRD · Exigences B. Bibliothèque musicale (regroupements)",
+      "contexte": "Logique pure, testable sans Flutter, partagée par les écrans.",
+      "perimetre": [
+        "Artistes et albums depuis une liste de `LibraryTrack` : nombre d'albums et de titres, durée totale, année.",
+        "Tri sans accents ni casse, nombres par valeur (comme `playableSorted`) ; « Artiste inconnu », album sans nom, « feat. » rattaché à l'artiste principal ; titres d'un album dans l'ordre des pistes.",
+        "Recherche `holdsWords` sur titre, artiste, album."
+      ],
+      "etapes": [
+        "Tests rouges pour chaque règle.",
+        "Implémenter dans `ka7_core/lib/src/`.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "a1-contrats"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "back"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 1
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m1-socle"
+    },
+    {
+      "ref": "a5-source-android",
+      "title": "[A5] Source de musique Android (MediaStore) et autorisation",
+      "origin": "PRD · Exigences B. Bibliothèque musicale (Android)",
+      "contexte": "La bibliothèque montre toute la musique du téléphone, pas seulement celle de Ka7.",
+      "perimetre": [
+        "Canal Kotlin `mg.rakoto.ka7/library` : titres de MediaStore (titre, artiste, album, piste, année, durée, pochette, date d'ajout), hors du fil principal.",
+        "Autorisation `READ_MEDIA_AUDIO` (13+) ou `READ_EXTERNAL_STORAGE` (7 à 12) au manifeste, demande à la première ouverture de Musique, état exposé (accordé, refusé, refusé définitivement → réglages système).",
+        "Adaptateur Dart → `LibrarySource` ; sans accès, seulement les titres de Ka7 (historique).",
+        "R8 : règles ajoutées si besoin (`proguard-rules.pro`)."
+      ],
+      "etapes": [
+        "Tests rouges : adaptateur Dart avec un canal simulé (conversion, valeurs manquantes, accès refusé).",
+        "Kotlin, manifeste, adaptateur.",
+        "Essai sur l'émulateur avec des fichiers de test, puis APK release.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "a1-contrats"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "back"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 2.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m2-bibliotheque"
+    },
+    {
+      "ref": "a6-index",
+      "title": "[A6] Index de la bibliothèque et rafraîchissement en arrière-plan",
+      "origin": "PRD · Exigences B. Bibliothèque musicale (index)",
+      "contexte": "Ouvrir Musique doit être immédiat même avec des milliers de titres ; l'index du store s'affiche tout de suite, la source est relue ensuite.",
+      "perimetre": [
+        "`LibraryRepository` : index du store d'abord, relecture de la `LibrarySource` en arrière-plan à l'ouverture, mise à jour de l'index et de l'écran.",
+        "Branché dans `Ka7App` et `main.dart` : Android (A5), bureau (source de B6 quand elle est fusionnée, sinon rien).",
+        "Les fichiers téléchargés par Ka7 apparaissent sans attendre la relecture complète."
+      ],
+      "etapes": [
+        "Tests rouges : index affiché avant la relecture, titres ajoutés ou retirés après, erreur de source sans perte de l'index.",
+        "Écrire le dépôt et le brancher.",
+        "Essai Android réel avec la vraie musique de l'émulateur.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "a4-store-v10",
+        "a5-source-android"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "data"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 1
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m2-bibliotheque"
+    },
+    {
+      "ref": "a7-ecoutes",
+      "title": "[A7] Compteur d'écoutes dans le lecteur",
+      "origin": "PRD · Exigences C. Listes automatiques",
+      "contexte": "Les listes « Les plus écoutés » et « Écoutés récemment » ont besoin de savoir ce qui a vraiment été écouté.",
+      "perimetre": [
+        "`PlayerController` note une écoute via `PlayStats` au-delà de 30 s ou de la moitié du titre, une seule fois par lecture (une reprise après pause ne recompte pas).",
+        "Fichiers Ka7, fichiers de la bibliothèque et fichiers de dossier ; pas la lecture en ligne de l'aperçu."
+      ],
+      "etapes": [
+        "Tests rouges avec `FakeMediaBackend` et `FakePlayStats` : seuil 30 s, titre court (moitié), une seule écoute par lecture, aperçu exclu.",
+        "Implémenter.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "a4-store-v10"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "back"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 1
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m2-bibliotheque"
+    },
+    {
+      "ref": "b4-ecrans-bibliotheque",
+      "title": "[B4] Écrans Titres, Artistes, Albums et pages artiste et album",
+      "origin": "PRD · Exigences B. Bibliothèque musicale (écrans) ; maquette",
+      "contexte": "Le cœur de la nouvelle valeur de Ka7 : toute la musique, rangée.",
+      "perimetre": [
+        "Titres : recherche, Tout lire, Lecture aléatoire, ligne = tuile, titre, « Artiste · Album · Format », menu ⋮ actuel.",
+        "Artistes : liste (initiale ou pochette, albums, titres) → page de l'artiste (albums, titres).",
+        "Albums : grille de pochettes, 2 colonnes sur téléphone, 4 sur bureau → page de l'album (pochette, année, titres, durée, Tout lire, Lecture aléatoire).",
+        "Lecture par le `PlayerController` existant ; construction à la demande pour des milliers de titres.",
+        "Testé avec `FakeLibrarySource` ; vraie source branchée par A6."
+      ],
+      "etapes": [
+        "Tests rouges (`flutter_test`) : listes, navigation vers les pages, lecture depuis une page, recherche.",
+        "Implémenter.",
+        "Captures téléphone et bureau, clair et sombre, regardées.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "b2-selecteur-listes",
+        "b3-regroupements"
+      ],
+      "followUps": [
+        {
+          "ref": "paroles",
+          "title": "Paroles des titres"
+        },
+        {
+          "ref": "egaliseur",
+          "title": "Égaliseur"
+        },
+        {
+          "ref": "minuterie",
+          "title": "Minuterie de sommeil"
+        }
+      ],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "front"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 3
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m2-bibliotheque"
+    },
+    {
+      "ref": "b5-acces-reglages",
+      "title": "[B5] Accès refusé, états vides et carte « Musique » des Réglages",
+      "origin": "PRD · Exigences B. Bibliothèque musicale (autorisation, Réglages)",
+      "contexte": "Un refus d'accès ou une bibliothèque vide ne doit jamais laisser un écran muet.",
+      "perimetre": [
+        "Écran « Ka7 n'a pas accès à ta musique » avec « Autoriser l'accès » (ou ouverture des réglages système si refus définitif) ; sans accès, seulement les titres de Ka7.",
+        "États vides de Titres, Artistes, Albums (`EmptyState`).",
+        "Réglages, carte « Musique » : accès à la musique (Android : état, bouton), dossiers analysés (bureau : `~/Musique` par défaut, ajouter, retirer ; réglage dans `AppSettings`)."
+      ],
+      "etapes": [
+        "Tests rouges : chaque état d'accès, ajout et retrait d'un dossier.",
+        "Implémenter.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "b4-ecrans-bibliotheque"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "front"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 1
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m2-bibliotheque"
+    },
+    {
+      "ref": "b6-source-bureau",
+      "title": "[B6] Source de musique bureau (dossiers et ffprobe)",
+      "origin": "PRD · Exigences B. Bibliothèque musicale (bureau)",
+      "contexte": "Sur bureau, la musique vient des dossiers choisis par l'utilisateur.",
+      "perimetre": [
+        "Parcours récursif des dossiers analysés (réglage de B5, `~/Musique` par défaut), fichiers lisibles seulement (`isPlayable`).",
+        "Tags lus par le ffprobe d'`EngineBinaries` (JSON), en parallèle limité ; date d'ajout = date du fichier.",
+        "Implémente `LibrarySource` ; branchement dans `main.dart` signalé à Dev A (A6)."
+      ],
+      "etapes": [
+        "Tests rouges avec `FakeProcess` et une vraie sortie ffprobe en fixture.",
+        "Implémenter.",
+        "Essai réel Linux sur un dossier de fichiers créés par ffmpeg.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "a1-contrats"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "back"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 1.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m2-bibliotheque"
+    },
+    {
+      "ref": "b7-listes-auto",
+      "title": "[B7] Listes automatiques : cartes et pages",
+      "origin": "PRD · Exigences C. Listes automatiques",
+      "contexte": "Des listes qui se remplissent seules rendent Ka7 utile au quotidien.",
+      "perimetre": [
+        "Cartes en tête de Listes : « Les plus écoutés » (50), « Ajoutés récemment » (30 jours), « Écoutés récemment » (25), avec leur nombre de titres.",
+        "Page de chaque liste : Tout lire, Lecture aléatoire ; rang et nombre d'écoutes pour « Les plus écoutés ».",
+        "Non modifiables à la main, recalculées à l'ouverture, exclues d'« Ajouter à une liste… ».",
+        "Testé avec `FakePlayStats` ; vraies données par A4 et A7."
+      ],
+      "etapes": [
+        "Tests rouges : cartes, pages, liste vide.",
+        "Implémenter.",
+        "Captures regardées.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "b2-selecteur-listes"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "high",
+      "assignee": null,
+      "labels": [
+        "front"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 1.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m2-bibliotheque"
+    },
+    {
+      "ref": "a8-flac",
+      "title": "[A8] ffmpeg Android : muxer flac",
+      "origin": "PRD · Exigences D. Éditeur de tags ; Décision 4",
+      "contexte": "Le ffmpeg Android de Ka7 ne sait pas écrire de FLAC ; sans muxer, l'éditeur ne pourrait pas modifier les tags d'un FLAC.",
+      "perimetre": [
+        "`flac` ajouté aux muxers de `tool/android/build_ffmpeg.sh`, reconstruction des 3 ABI.",
+        "Taille de chaque APK avant et après, notée dans le ticket et dans `CLAUDE.md`."
+      ],
+      "etapes": [
+        "Vérification : `ffmpeg -muxers` du binaire Android contient `flac` ; réécriture d'un FLAC de test sur l'émulateur (`-c copy -metadata`).",
+        "Mettre à jour la liste des formats vérifiés (ticket 001).",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [],
+      "followUps": [],
+      "status": "todo",
+      "priority": "medium",
+      "assignee": null,
+      "labels": [
+        "back"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 0.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m3-editeur"
+    },
+    {
+      "ref": "a9-tagwriter-bureau",
+      "title": "[A9] TagWriter bureau : écriture sûre des tags avec ffmpeg",
+      "origin": "PRD · Exigences D. Éditeur de tags",
+      "contexte": "Modifier les tags de n'importe quel fichier sans jamais l'abîmer.",
+      "perimetre": [
+        "Arguments ffmpeg dans `ka7_core` (testables) : `-c copy`, `-metadata` titre, artiste, album, piste, année ; pochette ajoutée, remplacée ou retirée ; selon le format (MP3, M4A, MP4, OGG, OPUS, FLAC).",
+        "Écriture dans un fichier temporaire du même dossier, relecture par ffprobe (tags et durée), puis remplacement ; sinon original intact et erreur typée.",
+        "Implémentation bureau de `TagWriter` (ffmpeg et ffprobe d'`EngineBinaries`)."
+      ],
+      "etapes": [
+        "Tests rouges : arguments par format, refus si la relecture ne correspond pas (avec `FakeProcess`).",
+        "Implémenter.",
+        "Essai réel sur des fichiers de chaque format, créés par ffmpeg dans un dossier temporaire.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "a1-contrats"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "medium",
+      "assignee": null,
+      "labels": [
+        "back"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 2
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m3-editeur"
+    },
+    {
+      "ref": "a10-tagwriter-android",
+      "title": "[A10] TagWriter Android : accord de l'utilisateur et réécriture MediaStore",
+      "origin": "PRD · Exigences D. Éditeur de tags (Android 11+)",
+      "contexte": "Sur Android 11+, un fichier qui n'appartient pas à Ka7 ne peut être modifié qu'avec l'accord de l'utilisateur.",
+      "perimetre": [
+        "Kotlin : `MediaStore.createWriteRequest` (11+) pour les fichiers d'autres apps ; Android 7 à 10 : écriture directe avec l'autorisation de stockage.",
+        "ffmpeg écrit une copie dans le dossier de l'app, relecture, puis réécriture de l'original par `ContentResolver` (`openOutputStream(\"wt\")`) et nouveau scan MediaStore.",
+        "Refus de l'utilisateur : rien n'est touché, erreur typée lisible par l'écran de B8.",
+        "Fichiers dans un dossier choisi (DocumentFile) et dans `Music/Ka7`."
+      ],
+      "etapes": [
+        "Tests rouges : adaptateur Dart avec canal simulé (accord, refus, erreur).",
+        "Kotlin et adaptateur.",
+        "Essai émulateur (MP3, M4A, FLAC, fichier d'une autre app), puis sur le téléphone, APK release.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "a8-flac",
+        "a9-tagwriter-bureau"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "medium",
+      "assignee": null,
+      "labels": [
+        "back"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 2.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m3-editeur"
+    },
+    {
+      "ref": "b8-ecran-tags",
+      "title": "[B8] Écran « Modifier les infos » et nouvelles actions du menu ⋮",
+      "origin": "PRD · Exigences D. Éditeur de tags ; Exigences B (menu ⋮)",
+      "contexte": "L'éditeur de tags est la seconde fonction qui distingue Ka7 des téléchargeurs.",
+      "perimetre": [
+        "Menu ⋮ d'un titre : Modifier les infos, Voir l'album, Voir l'artiste (en plus des actions actuelles).",
+        "Écran : pochette (changer depuis la galerie ou un fichier, retirer), titre, artiste, album, n° de piste, année ; Annuler, Enregistrer ; emplacement et format du fichier ; note sur l'accord Android.",
+        "Pendant l'écriture : attente ; refus ou erreur : message lisible, fichier intact ; après : bibliothèque et lecteur à jour.",
+        "Testé avec `FakeTagWriter` ; vraie écriture par A9 et A10."
+      ],
+      "etapes": [
+        "Tests rouges : champs remplis, enregistrement, refus, erreur, mise à jour de la liste.",
+        "Implémenter.",
+        "Captures regardées.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "b4-ecrans-bibliotheque"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "medium",
+      "assignee": null,
+      "labels": [
+        "front"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 2
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m3-editeur"
+    },
+    {
+      "ref": "b9-premier-lancement",
+      "title": "[B9] Premier lancement de l'APK boutique vérifié sur un émulateur vierge",
+      "origin": "PRD · Exigences A. Version boutique (vérification)",
+      "contexte": "C'est ce que fait l'examinateur d'Uptodown : une seule panne et l'app est refusée.",
+      "perimetre": [
+        "APK boutique release sur un émulateur effacé : présentation, moteur prêt, accès à la musique, bibliothèque avec de la musique de test, lecture, recherche, téléchargement MP3, modification d'un tag, aucune carte de mise à jour.",
+        "Aussi sur un émulateur Android 7 (32 bits si possible) pour l'armeabi-v7a.",
+        "Tout problème trouvé : ticket ou correction avant A11."
+      ],
+      "etapes": [
+        "Préparer la musique de test libre de droits (Pixabay Music, Incompetech) dans l'émulateur.",
+        "Dérouler le parcours, noter le résultat dans le ticket (captures)."
+      ],
+      "doneWhen": [
+        "a3-apk-boutique",
+        "a6-index",
+        "a10-tagwriter-android",
+        "b8-ecran-tags"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "medium",
+      "assignee": null,
+      "labels": [
+        "front"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 0.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m4-sortie"
+    },
+    {
+      "ref": "b10-fiche-boutique",
+      "title": "[B10] Captures et fiche boutique de la 1.0",
+      "origin": "PRD · Exigences E. Fiche boutique et 1.0 ; Décision 7",
+      "contexte": "La fiche doit montrer une app de musique, avec des contenus libres de droits.",
+      "perimetre": [
+        "Captures avec musique libre (Pixabay Music en premier, Incompetech en citant Kevin MacLeod, Musopen) : bibliothèque, album, lecteur, éditeur, listes automatiques, puis téléchargement ; aucune image venant de YouTube.",
+        "`tool/screenshots` : nouveaux écrans ajoutés (Musique, pages, éditeur, listes automatiques).",
+        "Textes : description courte (80 car.) et longue (4000 car.) qui commencent par la musique, « What's new » de la 1.0, FR et EN.",
+        "Formats exigés par les boutiques vérifiés (JPEG ou PNG 24 bits, rapport ≤ 2)."
+      ],
+      "etapes": [
+        "Captures, textes, contrôle des formats.",
+        "Remettre les fichiers à l'utilisateur pour APKPure et Uptodown."
+      ],
+      "doneWhen": [
+        "b7-listes-auto",
+        "b8-ecran-tags"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "medium",
+      "assignee": null,
+      "labels": [
+        "front"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 1.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m4-sortie"
+    },
+    {
+      "ref": "a11-sortie-1-0",
+      "title": "[A11] Sortie de Ka7 1.0.0",
+      "origin": "PRD · Exigences E. Fiche boutique et 1.0",
+      "contexte": "Publier la version qui sera soumise de nouveau à Uptodown.",
+      "perimetre": [
+        "Version 1.0.0 (`+N` augmenté), notes de release (nouveautés : Musique, Artistes, Albums, listes automatiques, éditeur de tags, Historique), `tool/release.sh`.",
+        "Paquets Linux vérifiés (`check_old_linux.sh`, `check_fedora.sh`), APK GitHub et APK boutique.",
+        "APK boutique envoyé sur APKPure et Uptodown par l'utilisateur."
+      ],
+      "etapes": [
+        "`tool/release.sh --dry-run`, puis vérifications avant release.",
+        "Publier quand l'utilisateur le demande.",
+        "Vérifier : `tool/check.sh` au vert, essai réel (Linux et/ou émulateur Android selon le ticket), ligne ajoutée à `CLAUDE.md`."
+      ],
+      "doneWhen": [
+        "b9-premier-lancement"
+      ],
+      "followUps": [],
+      "status": "todo",
+      "priority": "medium",
+      "assignee": null,
+      "labels": [
+        "infra"
+      ],
+      "project": null,
+      "estimate": {
+        "value": 0.5
+      },
+      "parent": null,
+      "links": [],
+      "attachments": [],
+      "milestone": "m4-sortie"
+    }
+  ],
+  "documents": [
+    {
+      "ref": "travail-a-deux",
+      "title": "Travailler à deux sessions (Dev A / Dev B)",
+      "attachTo": "epic",
+      "content": "# Travailler à deux sessions\n\n- **Un dossier par session** : Dev B dans une copie Git à part (`git worktree add ../ka7-b`), avec les fichiers ignorés copiés : `app/android/app/src/main/jniLibs/` et `app/linux/libmpv/`, puis `fvm dart pub get`.\n- **Une branche par ticket**, depuis `main` à jour ; fusion habituelle (rebase de la branche, `main` avancé). Commit, push et fusion seulement sur demande.\n- **[A1] d'abord** : contrats et doubles fusionnés le premier jour ; Dev B commence par [B1] et [B2].\n- **Propriétaires** : store et migrations, Kotlin, `main.dart`, `player_controller.dart`, scripts de paquet → Dev A. `ka7_shell.dart`, `player_hub_screen.dart`, `settings_screen.dart`, nouveaux écrans → Dev B.\n- **Fichiers communs** : `app_fr.arb`, `app_en.arb`, `CLAUDE.md` : ajouts à la fin, rebaser souvent.\n- **Avant chaque fusion** : `tool/check.sh` au vert.\n"
+    }
+  ]
+}

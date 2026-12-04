@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:ka7_core/ka7_core.dart';
 import 'package:ka7_store/ka7_store.dart';
@@ -7,6 +10,13 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/ka7_logo.dart';
 import '../../widgets/ka7_page.dart';
 import '../../widgets/video_thumbnail.dart';
+import '../music/album_cover.dart';
+import '../music/album_screen.dart';
+import '../music/artist_screen.dart';
+import '../music/auto_lists.dart';
+import '../music/edit_tags_screen.dart';
+import '../music/song.dart';
+import '../music/song_tile.dart';
 import '../playlists/add_to_playlist.dart';
 import '../playlists/playlist_screen.dart';
 import '../preview/durations.dart';
@@ -25,7 +35,36 @@ class PlayerHubScreen extends StatefulWidget {
     this.thumbnail,
     this.pickFolder,
     this.listFolder,
+    this.library,
+    this.artwork,
+    this.stats,
+    this.now = DateTime.now,
+    this.tagWriter,
+    this.pickImage,
+    this.shown,
   });
+
+  /// Writes the tags of a song (« Modifier les infos »); null: not offered.
+  /// Whether Musique is on screen. The first time it is, with no access
+  /// to the music yet, the system question shows, once ever; null: never
+  /// asked by itself.
+  final ValueListenable<bool>? shown;
+
+  final TagWriter? tagWriter;
+
+  /// Picks a picture for a cover (gallery or file); null: not offered.
+  final Future<String?> Function()? pickImage;
+
+  /// What was listened to, for the automatic lists; null: none shown.
+  final PlayStats? stats;
+  final DateTime Function() now;
+
+  /// The device's music (index at once, then each new read); null where
+  /// there is none to read: the files downloaded with Ka7 then.
+  final LibraryRepository? library;
+
+  /// A cover of the device's music, by its path or address; none when null.
+  final ImageProvider Function(String artwork)? artwork;
 
   /// Picks a folder to play as a list; null where none can be picked.
   final Future<({String folder, String label})?> Function()? pickFolder;
@@ -45,22 +84,94 @@ class PlayerHubScreen extends StatefulWidget {
   State<PlayerHubScreen> createState() => _PlayerHubScreenState();
 }
 
-class _PlayerHubScreenState extends State<PlayerHubScreen> {
-  var _lists = false;
+/// The four views of the Musique tab.
+enum MusicView { titles, artists, albums, lists }
+
+class _PlayerHubScreenState extends State<PlayerHubScreen>
+    with WidgetsBindingObserver {
+  /// The device's music: whether Ka7 may read it; null without a library.
+  LibraryAccess? _access;
+
+  var _view = MusicView.titles;
+
+  /// How many songs each automatic list holds now; empty without stats.
+  var _autoCounts = <AutoList, int>{};
   var _search = '';
-  late Future<(List<HistoryItem>, List<UserPlaylist>)> _loaded = _load();
+  late Future<(List<Song>, List<UserPlaylist>)> _loaded = _load();
+
+  /// Each new read of the device's music shows at once.
+  StreamSubscription<List<LibraryTrack>>? _read;
+
+  /// The device's music by title; without it (none here, or access
+  /// refused), the files downloaded with Ka7.
+  Future<(List<Song>, List<UserPlaylist>)> _load() async {
+    final library = widget.library;
+    final access = await library?.source.access();
+    _access = access;
+    final songs = library != null && access != LibraryAccess.denied
+        ? [
+            for (final track in tracksSorted(library.tracks ?? const []))
+              Song.ofLibrary(track),
+          ]
+        : await _downloaded();
+    if (widget.stats case final stats?) {
+      _autoCounts = {
+        for (final list in AutoList.values)
+          list: (await _autoList(list, stats, songs)).length,
+      };
+    }
+    return (songs, await widget.store.playlists());
+  }
+
+  Future<List<AutoEntry>> _autoList(
+    AutoList list,
+    PlayStats stats,
+    List<Song> songs,
+  ) => autoListOf(list, stats: stats, songs: songs, now: widget.now());
+
+  /// Worked out again as it opens; the counts too, once back.
+  Future<void> _openAuto(AutoList list, List<Song> songs) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AutoListScreen(
+          list: list,
+          load: () => _autoList(list, widget.stats!, songs),
+          player: widget.player,
+          thumbnail: widget.thumbnail,
+          artwork: widget.artwork,
+        ),
+      ),
+    );
+    if (mounted) _reload();
+  }
+
+  /// Written: the library and the player show it at once.
+  Future<void> _edit(Song song) async {
+    final written = await Navigator.of(context).push<LibraryTrack>(
+      MaterialPageRoute(
+        builder: (_) => EditTagsScreen(
+          track: song.info,
+          writer: widget.tagWriter!,
+          pickImage: widget.pickImage,
+          artwork: widget.artwork,
+        ),
+      ),
+    );
+    if (written == null) return;
+    widget.player.updateTrack(Track.ofLibrary(written));
+    await widget.library?.put(written);
+  }
 
   /// Downloaded files, newest first, each title and format once: the latest.
-  Future<(List<HistoryItem>, List<UserPlaylist>)> _load() async {
+  Future<List<Song>> _downloaded() async {
     final seen = <(String, MediaFormat)>{};
-    final files = [
+    return [
       for (final item in await widget.store.history())
         if (item.status == HistoryStatus.succeeded &&
             item.path != null &&
             seen.add((item.videoId, item.format)))
-          item,
+          Song.ofHistory(item),
     ];
-    return (files, await widget.store.playlists());
   }
 
   void _reload() {
@@ -74,24 +185,82 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
   void initState() {
     super.initState();
     widget.changes.addListener(_reload);
+    WidgetsBinding.instance.addObserver(this);
+    _read = widget.library?.changes.listen((_) => _reload());
+    widget.shown?.addListener(_firstShown);
+    if (widget.shown?.value ?? false) unawaited(_firstShown());
+  }
+
+  static const _askedKey = 'music.accessAsked';
+
+  /// Musique on screen for the first time, no access yet: the system
+  /// question, once ever (a refusal is not asked again, the card stays).
+  Future<void> _firstShown() async {
+    final shown = widget.shown!;
+    if (!shown.value) return;
+    shown.removeListener(_firstShown);
+    final library = widget.library;
+    if (library == null) return;
+    if (await widget.store.setting(_askedKey) != null) return;
+    if (await library.source.access() != LibraryAccess.denied) return;
+    await widget.store.setSetting(_askedKey, '1');
+    if (mounted) await _askAccess();
   }
 
   @override
   void dispose() {
     widget.changes.removeListener(_reload);
+    widget.shown?.removeListener(_firstShown);
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_read?.cancel());
     super.dispose();
   }
 
-  void _play(List<HistoryItem> files, {int start = 0, bool shuffle = false}) {
-    final player = widget.player..setShuffle(false);
-    player
-        .playAll([
-          for (final item in files) Track.ofHistory(item),
-        ], start: start)
-        .then((_) {
-          if (shuffle) player.setShuffle(true);
-        });
+  /// Back from the system settings: access may have been given there.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || _access != LibraryAccess.denied) {
+      return;
+    }
+    unawaited(_afterAccess(widget.library!.source.access()));
   }
+
+  Future<void> _askAccess() =>
+      _afterAccess(widget.library!.source.requestAccess());
+
+  /// Given: the music read again and shown; refused: as it was.
+  Future<void> _afterAccess(Future<LibraryAccess> asked) async {
+    if (await asked == LibraryAccess.denied || !mounted) return;
+    await widget.library!.refresh();
+    if (mounted) _reload();
+  }
+
+  void _play(List<Song> songs, {int start = 0, bool shuffle = false}) =>
+      unawaited(
+        playSongs(widget.player, songs, start: start, shuffle: shuffle),
+      );
+
+  void _push(Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
+  void _openArtist(ArtistGroup artist, Map<LibraryTrack, Song> songOf) => _push(
+    ArtistScreen(
+      artist: artist,
+      songs: songsOf(artist.tracks, songOf),
+      songOf: songOf,
+      player: widget.player,
+      artwork: widget.artwork,
+    ),
+  );
+
+  void _openAlbum(AlbumGroup album, Map<LibraryTrack, Song> songOf) => _push(
+    AlbumScreen(
+      album: album,
+      songs: songsOf(album.tracks, songOf),
+      player: widget.player,
+      artwork: widget.artwork,
+    ),
+  );
 
   /// Every list, in their order, each with its tracks in theirs; a folder
   /// list as its folder holds it now.
@@ -180,11 +349,21 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
       future: _loaded,
       builder: (context, snapshot) {
         final (files, playlists) =
-            snapshot.data ?? (const <HistoryItem>[], const <UserPlaylist>[]);
+            snapshot.data ?? (const <Song>[], const <UserPlaylist>[]);
+        final infos = [for (final song in files) song.info];
+        final songOf = {for (final song in files) song.info: song};
+        final found = searchTracks(infos, _search).toSet();
         final shown = [
-          for (final item in files)
-            if (holdsWords('${item.title} ${item.album ?? ''}', _search)) item,
+          for (final song in files)
+            if (found.contains(song.info)) song,
         ];
+        final artists = artistsOf(infos);
+        final albums = albumsOf(infos);
+        final phone = MediaQuery.sizeOf(context).width < compactWidth;
+        // The device's music read, and none there.
+        final empty = _access == null || _access == LibraryAccess.denied
+            ? l10n.playerEmpty
+            : l10n.musicNoneFound;
         return Scaffold(
           body: Ka7Page(
             title: l10n.navMusic,
@@ -194,31 +373,58 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
                 onOpen: widget.onOpenPlayer,
                 thumbnail: widget.thumbnail,
               ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: false,
-                      icon: const Icon(Icons.music_note_outlined),
-                      label: Text(l10n.playerTitles(files.length)),
-                    ),
-                    ButtonSegment(
-                      value: true,
-                      icon: const Icon(Icons.queue_music),
-                      label: Text(l10n.playerLists(playlists.length)),
-                    ),
-                  ],
-                  selected: {_lists},
-                  onSelectionChanged: (choice) =>
-                      setState(() => _lists = choice.single),
-                ),
+              _ViewPicker(
+                view: _view,
+                titles: files.length,
+                artists: artists.length,
+                albums: albums.length,
+                lists: playlists.length,
+                onChanged: (view) => setState(() => _view = view),
               ),
               const SizedBox(height: 16),
+              if (_access == LibraryAccess.denied &&
+                  _view != MusicView.lists) ...[
+                _NoAccess(onAllow: _askAccess),
+                const SizedBox(height: 16),
+              ],
               if (!snapshot.hasData)
                 const SizedBox.shrink()
-              else if (_lists) ...[
+              else if (_view == MusicView.artists)
+                if (artists.isEmpty)
+                  EmptyState(empty)
+                else
+                  for (final artist in artists)
+                    _ArtistTile(
+                      key: ValueKey(('artist', artist.name)),
+                      artist: artist,
+                      onOpen: () => _openArtist(artist, songOf),
+                    )
+              else if (_view == MusicView.albums)
+                if (albums.isEmpty)
+                  EmptyState(empty)
+                else
+                  ...albumRows(
+                    albums,
+                    columns: phone ? 2 : 4,
+                    artwork: widget.artwork,
+                    onOpen: (album) => _openAlbum(album, songOf),
+                  )
+              else if (_view == MusicView.lists) ...[
+                if (widget.stats != null) ...[
+                  for (final list in AutoList.values)
+                    Card(
+                      key: ValueKey(('auto-list', list)),
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        leading: Icon(list.icon),
+                        title: Text(list.name(l10n)),
+                        subtitle: Text(l10n.trackCount(_autoCounts[list] ?? 0)),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _openAuto(list, files),
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                ],
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -299,7 +505,7 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
                   ),
                 ],
               ] else if (files.isEmpty)
-                EmptyState(l10n.playerEmpty)
+                EmptyState(empty)
               else ...[
                 TextField(
                   key: const ValueKey('player-search'),
@@ -334,17 +540,44 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Text(l10n.playerNoMatch),
                   ),
-                for (final (i, item) in shown.indexed)
-                  _FileTile(
-                    key: ValueKey(('file', item.videoId, item.format)),
-                    item: item,
+                for (final (i, song) in shown.indexed)
+                  SongTile(
+                    key: ValueKey(('song', song.info.id, song.info.format)),
+                    song: song,
                     thumbnail: widget.thumbnail,
+                    artwork: widget.artwork,
                     onPlay: () => _play(shown, start: i),
-                    onPlayNext: () =>
-                        widget.player.playNext(Track.ofHistory(item)),
-                    onEnqueue: () =>
-                        widget.player.enqueue(Track.ofHistory(item)),
-                    onAddToPlaylist: () => _addToPlaylist(item),
+                    onPlayNext: () => widget.player.playNext(song.track),
+                    onEnqueue: () => widget.player.enqueue(song.track),
+                    onAddToPlaylist: switch (song.history) {
+                      final item? => () => _addToPlaylist(item),
+                      null => null,
+                    },
+                    // Songs of the device's music, in a format Ka7 writes.
+                    onEdit:
+                        widget.tagWriter != null &&
+                            song.history == null &&
+                            canEditTags(song.info)
+                        ? () => _edit(song)
+                        : null,
+                    onOpenAlbum: switch (albums
+                        .where(
+                          (a) => !a.hasNoName && a.tracks.contains(song.info),
+                        )
+                        .firstOrNull) {
+                      final album? when song.history == null =>
+                        () => _openAlbum(album, songOf),
+                      _ => null,
+                    },
+                    onOpenArtist: switch (artists
+                        .where(
+                          (a) => !a.isUnknown && a.tracks.contains(song.info),
+                        )
+                        .firstOrNull) {
+                      final artist? when song.history == null =>
+                        () => _openArtist(artist, songOf),
+                      _ => null,
+                    },
                   ),
               ],
             ],
@@ -352,6 +585,76 @@ class _PlayerHubScreenState extends State<PlayerHubScreen> {
         );
       },
     );
+  }
+}
+
+/// Titres · Artistes · Albums · Listes: text only on a phone, across the
+/// whole width; an icon beside each label on a wider screen.
+class _ViewPicker extends StatelessWidget {
+  const _ViewPicker({
+    required this.view,
+    required this.titles,
+    required this.artists,
+    required this.albums,
+    required this.lists,
+    required this.onChanged,
+  });
+
+  final MusicView view;
+  final int titles;
+  final int artists;
+  final int albums;
+  final int lists;
+  final ValueChanged<MusicView> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final phone = MediaQuery.sizeOf(context).width < compactWidth;
+    ButtonSegment<MusicView> segment(
+      MusicView value,
+      IconData icon,
+      String label,
+    ) => ButtonSegment(
+      value: value,
+      icon: phone ? null : Icon(icon),
+      // A long count shrinks instead of overflowing a narrow phone.
+      label: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+    );
+    final picker = SegmentedButton<MusicView>(
+      showSelectedIcon: false,
+      expandedInsets: phone ? EdgeInsets.zero : null,
+      style: phone
+          ? const ButtonStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 4),
+              ),
+            )
+          : null,
+      segments: [
+        segment(
+          MusicView.titles,
+          Icons.music_note_outlined,
+          l10n.playerTitles(titles),
+        ),
+        segment(
+          MusicView.artists,
+          Icons.person_outline,
+          l10n.musicArtistsCount(artists),
+        ),
+        segment(
+          MusicView.albums,
+          Icons.album_outlined,
+          l10n.musicAlbumsCount(albums),
+        ),
+        segment(MusicView.lists, Icons.queue_music, l10n.playerLists(lists)),
+      ],
+      selected: {view},
+      onSelectionChanged: (choice) => onChanged(choice.single),
+    );
+    return phone
+        ? picker
+        : Align(alignment: Alignment.centerLeft, child: picker);
   }
 }
 
@@ -537,69 +840,82 @@ class _Picture extends StatelessWidget {
   }
 }
 
-enum _Action { playNext, enqueue, addToPlaylist }
-
 /// One downloaded file: tap to play, the rest in a menu.
-class _FileTile extends StatelessWidget {
-  const _FileTile({
-    super.key,
-    required this.item,
-    required this.thumbnail,
-    required this.onPlay,
-    required this.onPlayNext,
-    required this.onEnqueue,
-    required this.onAddToPlaylist,
-  });
 
-  final HistoryItem item;
-  final ImageProvider Function(String videoId)? thumbnail;
-  final VoidCallback onPlay;
-  final VoidCallback onPlayNext;
-  final VoidCallback onEnqueue;
-  final VoidCallback onAddToPlaylist;
+/// An artist: initial, name, its albums and tracks; a tap opens it.
+class _ArtistTile extends StatelessWidget {
+  const _ArtistTile({super.key, required this.artist, required this.onOpen});
+
+  final ArtistGroup artist;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final name = artist.name ?? l10n.unknownArtist;
+    return ListTile(
+      contentPadding: const EdgeInsets.fromLTRB(4, 2, 0, 2),
+      leading: CircleAvatar(
+        child: artist.isUnknown
+            ? const Icon(Icons.person_outline)
+            : Text(name.characters.first.toUpperCase()),
+      ),
+      title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(l10n.artistCounts(artist.albumCount, artist.trackCount)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onOpen,
+    );
+  }
+}
+
+/// Ka7 may not read the device's music: says so, and asks.
+class _NoAccess extends StatelessWidget {
+  const _NoAccess({required this.onAllow});
+
+  final VoidCallback onAllow;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final video = item.format == MediaFormat.mp4;
-    return ListTile(
-      contentPadding: const EdgeInsets.fromLTRB(4, 2, 0, 2),
-      onTap: onPlay,
-      leading: switch (thumbnail) {
-        final thumbnail? => VideoThumbnail(
-          image: thumbnail(item.videoId),
-          width: 64,
-        ),
-        null => SizedBox(
-          width: 64,
-          child: Icon(video ? Icons.movie_outlined : Icons.music_note_outlined),
-        ),
-      },
-      title: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        [?item.album, item.format.name.toUpperCase()].join(' · '),
-        style: theme.textTheme.bodySmall,
-      ),
-      trailing: PopupMenuButton<_Action>(
-        tooltip: l10n.actions,
-        icon: const Icon(Icons.more_vert),
-        onSelected: (action) => switch (action) {
-          _Action.playNext => onPlayNext(),
-          _Action.enqueue => onEnqueue(),
-          _Action.addToPlaylist => onAddToPlaylist(),
-        },
-        itemBuilder: (context) => [
-          for (final (action, icon, text) in [
-            (_Action.playNext, Icons.playlist_play, l10n.playNext),
-            (_Action.enqueue, Icons.queue_music, l10n.enqueue),
-            (_Action.addToPlaylist, Icons.playlist_add, l10n.addToPlaylist),
-          ])
-            PopupMenuItem(
-              value: action,
-              child: ListTile(leading: Icon(icon), title: Text(text)),
+    final scheme = theme.colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: scheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.lock_outline, color: scheme.onSecondaryContainer),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l10n.noMusicAccessTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: scheme.onSecondaryContainer,
+                    ),
+                  ),
+                ),
+              ],
             ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              l10n.noMusicAccessBody,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSecondaryContainer,
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: onAllow,
+              icon: const Icon(Icons.library_music_outlined),
+              label: Text(l10n.allowMusicAccess),
+            ),
+          ],
+        ),
       ),
     );
   }

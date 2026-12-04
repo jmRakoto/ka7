@@ -1,0 +1,24 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "index": 0,
+      "codec_type": "audio",
+      "disposition": {
+        "attached_pic": 0
+      }
+    }
+  ],
+  "format": {
+    "duration": "2.000000",
+    "tags": {
+      "title": "Ravorombazaha",
+      "artist": "Mahaleo feat. Dama",
+      "album": "Mahaleo",
+      "track": "3/12",
+      "date": "1974-05-01",
+      "encoder": "Lavf63.1.102"
+    }
+  }
+}

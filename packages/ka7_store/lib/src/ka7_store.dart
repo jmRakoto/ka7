@@ -132,7 +132,7 @@ final class PlaylistTrack {
 }
 
 /// Ka7's memory between two launches: archive and history, in one SQLite file.
-final class Ka7Store implements Archive {
+final class Ka7Store implements Archive, PlayStats, LibraryIndex {
   Ka7Store._(this._db);
 
   /// Opens, or creates, the store kept in [file].
@@ -452,6 +452,96 @@ final class Ka7Store implements Archive {
             ),
           );
 
+  /// The music library as last read, ordered by id; empty before the
+  /// first read.
+  @override
+  Future<List<LibraryTrack>> libraryIndex() async {
+    final rows = await (_db.select(
+      _db.libraryTracks,
+    )..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+    return [for (final row in rows) _libraryTrack(row)];
+  }
+
+  /// Makes [tracks] the whole index, in one transaction: tracks gone from
+  /// the device leave it, their play counts stay.
+  @override
+  Future<void> replaceLibraryIndex(List<LibraryTrack> tracks) =>
+      _db.transaction(() async {
+        await _db.delete(_db.libraryTracks).go();
+        await _db.batch(
+          (batch) => batch.insertAll(_db.libraryTracks, [
+            for (final track in tracks)
+              LibraryTracksCompanion.insert(
+                id: track.id,
+                title: track.title,
+                artist: Value(track.artist),
+                album: Value(track.album),
+                trackNumber: Value(track.trackNumber),
+                year: Value(track.year),
+                durationMs: Value(track.duration?.inMilliseconds),
+                format: track.format,
+                location: track.location,
+                artwork: Value(track.artwork),
+                added: track.added,
+                fromKa7: track.fromKa7,
+              ),
+          ]),
+        );
+      });
+
+  @override
+  Future<void> recordPlay(String trackId, DateTime at) => _db
+      .into(_db.plays)
+      .insert(PlaysCompanion.insert(trackId: trackId, at: at));
+
+  @override
+  Future<List<PlayCount>> mostPlayed({int limit = 50}) async {
+    final count = _db.plays.id.count();
+    final last = _db.plays.at.max();
+    final rows =
+        await (_db.selectOnly(_db.plays)
+              ..addColumns([_db.plays.trackId, count, last])
+              ..groupBy([_db.plays.trackId])
+              ..orderBy([
+                OrderingTerm.desc(count),
+                OrderingTerm.desc(last),
+                OrderingTerm.asc(_db.plays.trackId),
+              ])
+              ..limit(limit))
+            .get();
+    return [
+      for (final row in rows)
+        PlayCount(row.read(_db.plays.trackId)!, row.read(count)!),
+    ];
+  }
+
+  @override
+  Future<List<String>> recentlyPlayed({int limit = 25}) async {
+    final last = _db.plays.at.max();
+    final rows =
+        await (_db.selectOnly(_db.plays)
+              ..addColumns([_db.plays.trackId, last])
+              ..groupBy([_db.plays.trackId])
+              ..orderBy([OrderingTerm.desc(last)])
+              ..limit(limit))
+            .get();
+    return [for (final row in rows) row.read(_db.plays.trackId)!];
+  }
+
+  @override
+  Future<List<String>> recentlyAdded({
+    required DateTime now,
+    Duration within = const Duration(days: 30),
+  }) async {
+    final since = now.subtract(within);
+    final rows =
+        await (_db.select(_db.libraryTracks)
+              ..where((t) => t.added.isBiggerOrEqualValue(since))
+              ..orderBy([(t) => OrderingTerm.desc(t.added)]))
+            .get();
+    return [for (final row in rows) row.id];
+  }
+
   Future<void> close() => _db.close();
 }
 
@@ -498,4 +588,23 @@ PendingDownload _pendingOf(PendingRow row) => PendingDownload(
     ),
     index: row.position,
   ),
+);
+
+LibraryTrack _libraryTrack(LibraryRow row) => LibraryTrack(
+  id: row.id,
+  title: row.title,
+  artist: row.artist,
+  album: row.album,
+  trackNumber: row.trackNumber,
+  year: row.year,
+  duration: switch (row.durationMs) {
+    final ms? => Duration(milliseconds: ms),
+    null => null,
+  },
+  format: row.format,
+  location: row.location,
+  artwork: row.artwork,
+  // Kept to the second; read back in UTC (sources give UTC times).
+  added: row.added.toUtc(),
+  fromKa7: row.fromKa7,
 );

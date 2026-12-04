@@ -79,6 +79,9 @@ enum FailureReason {
 
   /// The engine cannot make this format (MP3 without ffmpeg).
   formatUnsupported,
+
+  /// yt-dlp is too old for YouTube and could not be updated (offline).
+  engineOutdated,
   unknown,
 }
 

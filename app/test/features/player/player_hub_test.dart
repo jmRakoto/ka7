@@ -285,6 +285,102 @@ void main() {
     });
   });
 
+  group('four views (KA-21)', () {
+    Finder segment(String label) => find.descendant(
+      of: find.byType(SegmentedButton<MusicView>),
+      matching: find.text(label),
+    );
+
+    List<String> labels(WidgetTester tester) => [
+      for (final element
+          in find
+              .descendant(
+                of: find.byType(SegmentedButton<MusicView>),
+                matching: find.byType(Text),
+              )
+              .evaluate())
+        (element.widget as Text).data!,
+    ];
+
+    Finder icons() => find.descendant(
+      of: find.byType(SegmentedButton<MusicView>),
+      matching: find.byType(Icon),
+    );
+
+    testWidgets('Titres, Artistes, Albums, Listes, with their counts', (
+      tester,
+    ) async {
+      await store.createPlaylist('Soirée');
+      await pumpHub(tester);
+
+      // Downloaded files: no artist known, no album outside a playlist.
+      expect(labels(tester), [
+        'Titres · 2',
+        'Artistes · 1',
+        'Albums · 1',
+        'Listes · 1',
+      ]);
+    });
+
+    testWidgets('icons beside the labels on desktop', (tester) async {
+      await pumpHub(tester);
+
+      expect(icons(), findsNWidgets(4));
+    });
+
+    testWidgets('text only on a phone, across the whole width', (tester) async {
+      await pumpHub(tester, size: const Size(360, 800));
+
+      expect(icons(), findsNothing);
+      final bar = tester.getRect(find.byType(SegmentedButton<MusicView>));
+      // The page's own margins only.
+      expect(bar.width, greaterThan(360 - 2 * 24 - 1));
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final view in ['Artistes', 'Albums']) {
+      testWidgets('$view: says how to start when there is no music', (
+        tester,
+      ) async {
+        store = Ka7Store.inMemory();
+        await pumpHub(tester);
+
+        await tester.tap(segment('$view · 0'));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('Rien à écouter'), findsOneWidget);
+      });
+    }
+
+    testWidgets('Listes: new list and add a folder first, then play', (
+      tester,
+    ) async {
+      await store.createPlaylist('Soirée');
+      tester.view.physicalSize = const Size(900, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(
+        tester,
+        PlayerHubScreen(
+          store: store,
+          player: player,
+          changes: changes,
+          onOpenPlayer: () {},
+          pickFolder: () async => null,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(segment('Listes · 1'));
+      await tester.pumpAndSettle();
+
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Nouvelle liste'), lessThan(top('Tout lire')));
+      expect(top('Ajouter un dossier'), lessThan(top('Tout lire')));
+      expect(top('Tout lire'), lessThan(top('Soirée')));
+    });
+  });
+
   group('now playing', () {
     testWidgets('hidden while nothing plays', (tester) async {
       await pumpHub(tester);

@@ -1,0 +1,20 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "index": 0,
+      "codec_type": "audio",
+      "disposition": {
+        "attached_pic": 0
+      },
+      "tags": {
+        "encoder": "Lavc63.1.102 libopus",
+        "title": "Lalana"
+      }
+    }
+  ],
+  "format": {
+    "duration": "2.006500"
+  }
+}

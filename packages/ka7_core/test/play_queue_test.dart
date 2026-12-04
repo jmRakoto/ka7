@@ -88,6 +88,22 @@ void main() {
       expect(queue.current, 'a');
     });
 
+    test('replace swaps every matching item, in place', () {
+      final queue = PlayQueue(['a', 'b', 'a'], start: 1)
+        ..replace((item) => item == 'a', (item) => 'A');
+      expect(queue.items, ['A', 'b', 'A']);
+      expect(queue.current, 'b');
+      expect(queue.index, 1);
+    });
+
+    test('replace keeps the order before shuffling', () {
+      final queue = _abc()
+        ..setShuffle(true)
+        ..replace((item) => item == 'c', (item) => 'C')
+        ..setShuffle(false);
+      expect(queue.items, ['a', 'b', 'C']);
+    });
+
     test('add appends at the end', () {
       final queue = _abc()..add('x');
       expect(queue.items, ['a', 'b', 'c', 'x']);

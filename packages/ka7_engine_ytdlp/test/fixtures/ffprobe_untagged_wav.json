@@ -1,0 +1,19 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "index": 0,
+      "codec_type": "audio",
+      "disposition": {
+        "attached_pic": 0
+      }
+    }
+  ],
+  "format": {
+    "duration": "1.000000",
+    "tags": {
+      "encoder": "Lavf63.1.102"
+    }
+  }
+}

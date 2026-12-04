@@ -15,6 +15,7 @@ import 'package:ka7/features/preview/preview_screen.dart';
 import 'package:ka7/l10n/app_localizations.dart';
 import 'package:ka7/theme/ka7_theme.dart';
 import 'package:ka7_core/ka7_core.dart';
+import 'package:ka7_core/testing.dart';
 import 'package:ka7_engine_ytdlp/ka7_engine_ytdlp.dart';
 import 'package:ka7_store/ka7_store.dart';
 
@@ -543,5 +544,198 @@ void main() {
         await shot('8g-preview-listening');
       });
     }
+  }
+
+  // The device's music (KA-23): Titres, Artistes, Albums, an album.
+  for (final (name, size) in [
+    ('desktop', const Size(1280, 800)),
+    ('phone', const Size(400, 860)),
+  ]) {
+    for (final brightness in Brightness.values) {
+      testWidgets('music $name ${brightness.name}', (tester) async {
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final prefix = '$_out/$name-${brightness.name}';
+        Directory(_out).createSync(recursive: true);
+        Future<void> shot(String screen) async {
+          await tester.pumpAndSettle();
+          final boundary = tester.renderObject<RenderRepaintBoundary>(
+            find.byType(RepaintBoundary).first,
+          );
+          await tester.runAsync(() async {
+            final image = await boundary.toImage();
+            final png = await image.toByteData(format: ui.ImageByteFormat.png);
+            File(
+              '$prefix-$screen.png',
+            ).writeAsBytesSync(png!.buffer.asUint8List());
+          });
+        }
+
+        final store = Ka7Store.inMemory();
+        addTearDown(store.close);
+        await store.setSetting('language', 'fr');
+        await store.setSetting('onboarding.done', '1');
+        var n = 0;
+        LibraryTrack song(
+          String title,
+          String? artist,
+          String? album, {
+          int? number,
+          int? year,
+          int seconds = 215,
+          String format = 'mp3',
+        }) => LibraryTrack(
+          id: '${n++}',
+          title: title,
+          artist: artist,
+          album: album,
+          trackNumber: number,
+          year: year,
+          duration: Duration(seconds: seconds),
+          format: format,
+          location: '/m/$title.$format',
+          added: DateTime(2026, 12, 1),
+        );
+        final library = [
+          song('Ravorombazaha', 'Mahaleo', 'Mahaleo', number: 1, year: 1974),
+          song('Bory', 'Mahaleo', 'Mahaleo', number: 2, year: 1974),
+          song('Lamba', 'Mahaleo', 'Mahaleo', number: 3, year: 1974),
+          song('Fanahy Maty', 'Mahaleo', 'Mahaleo', number: 4, year: 1974),
+          song('Vahiny', 'Mahaleo', 'Ny Tany', number: 1, year: 1985),
+          song('Tsy Ferana', 'Erick Manana', 'Sélection', format: 'flac'),
+          song('Mandihiza', 'Erick Manana feat. Jenny', 'Sélection'),
+          song('Iarivo', 'Dama', 'Ankoatra', year: 2003),
+          song('Hira Tsy Fantatra', null, null, format: 'm4a'),
+        ];
+        // Listens behind the automatic lists (KA-26).
+        final listened = DateTime(2026, 12, 2, 20);
+        for (final (id, times) in [('7', 6), ('0', 4), ('5', 3), ('2', 1)]) {
+          for (var i = 0; i < times; i++) {
+            await store.recordPlay(id, listened.add(Duration(minutes: i)));
+          }
+        }
+        await tester.pumpWidget(
+          RepaintBoundary(
+            child: Ka7App(
+              engineSetup: FakeEngineSetup.ready(),
+              enginesFor: (_, _) =>
+                  (extractor: _Streams(), downloader: ControlledDownloader()),
+              store: store,
+              defaultFolders: const {
+                MediaFormat.mp3: '/home/rakoto/Musique',
+                MediaFormat.mp4: '/home/rakoto/Vidéos',
+              },
+              pickFolder: () async => null,
+              openFolder: (_) {},
+              mediaBackend: FakeMediaBackend.new,
+              librarySource: FakeLibrarySource(library: library),
+              tagWriter: FakeTagWriter(),
+              pickImage: () async => null,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Musique').last);
+        await shot('9-music-titles');
+        await tester.tap(find.textContaining('Artistes ·'));
+        await shot('9b-music-artists');
+        await tester.tap(find.text('Mahaleo').first);
+        await shot('9c-music-artist');
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('Albums ·'));
+        await shot('9d-music-albums');
+        await tester.tap(find.text('Mahaleo').first);
+        await shot('9e-music-album');
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('Listes ·'));
+        await shot('9h-music-lists');
+        await tester.tap(find.text('Les plus écoutés'));
+        await shot('9i-music-most-played');
+        // « Modifier les infos » (KA-30).
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('Titres ·'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Actions').first);
+        await shot('9j-music-song-menu');
+        await tester.tap(find.text('Modifier les infos'));
+        await shot('9k-edit-tags');
+      });
+    }
+  }
+
+  // No access to the music, and the Musique card of Settings (KA-24).
+  for (final brightness in Brightness.values) {
+    testWidgets('music no access phone ${brightness.name}', (tester) async {
+      tester.view
+        ..physicalSize = const Size(400, 860)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final prefix = '$_out/phone-${brightness.name}';
+      Directory(_out).createSync(recursive: true);
+      Future<void> shot(String screen) async {
+        await tester.pumpAndSettle();
+        final boundary = tester.renderObject<RenderRepaintBoundary>(
+          find.byType(RepaintBoundary).first,
+        );
+        await tester.runAsync(() async {
+          final image = await boundary.toImage();
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          File(
+            '$prefix-$screen.png',
+          ).writeAsBytesSync(png!.buffer.asUint8List());
+        });
+      }
+
+      final store = Ka7Store.inMemory();
+      addTearDown(store.close);
+      await store.setSetting('language', 'fr');
+      await store.setSetting('onboarding.done', '1');
+      for (final (i, item) in ericMananaPlaylist.items.take(2).indexed) {
+        await store.record(
+          JobSucceeded(
+            PlannedDownload(
+              source: ericMananaPlaylist,
+              item: item,
+              index: i + 1,
+            ),
+            '/home/rakoto/Musique/Ka7/${item.title}.mp3',
+          ),
+          MediaFormat.mp3,
+          DateTime.now().subtract(Duration(minutes: 10 - i)),
+        );
+      }
+      await tester.pumpWidget(
+        RepaintBoundary(
+          child: Ka7App(
+            engineSetup: FakeEngineSetup.ready(),
+            enginesFor: (_, _) =>
+                (extractor: _Streams(), downloader: ControlledDownloader()),
+            store: store,
+            defaultFolders: const {
+              MediaFormat.mp3: '/home/rakoto/Musique',
+              MediaFormat.mp4: '/home/rakoto/Vidéos',
+            },
+            pickFolder: () async => null,
+            openFolder: (_) {},
+            mediaBackend: FakeMediaBackend.new,
+            librarySource: FakeLibrarySource(state: LibraryAccess.denied),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Musique').last);
+      await shot('9f-music-no-access');
+      await tester.tap(find.text('Réglages').last);
+      await shot('9g-settings-music');
+    });
   }
 }

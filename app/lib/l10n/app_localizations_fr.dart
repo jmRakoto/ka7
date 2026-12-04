@@ -112,6 +112,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get probeUnknown => 'Lecture impossible';
 
   @override
+  String get probeEngineOutdated =>
+      'Le moteur doit être mis à jour : vérifie ta connexion, puis réessaie';
+
+  @override
   String get downloadButton => 'Télécharger';
 
   @override
@@ -1048,11 +1052,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playlistsEmpty =>
-      'Aucune liste pour l\'instant. Crée-en une, puis ajoute-y des titres depuis la Bibliothèque.';
+      'Aucune liste pour l\'instant. Crée-en une, puis ajoute-y des titres depuis Titres, menu ⋮.';
 
   @override
   String get playlistEmpty =>
-      'Liste vide : ajoute des titres avec le bouton « Ajouter des titres » ou depuis la Bibliothèque, menu ⋮ « Ajouter à une liste… ».';
+      'Liste vide : ajoute des titres avec le bouton « Ajouter des titres » ou depuis Titres, menu ⋮ « Ajouter à une liste… ».';
 
   @override
   String addedToPlaylist(String name) {
@@ -1145,4 +1149,184 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get historyTitle => 'Historique';
+
+  @override
+  String get musicArtists => 'Artistes';
+
+  @override
+  String get musicAlbums => 'Albums';
+
+  @override
+  String get unknownArtist => 'Artiste inconnu';
+
+  @override
+  String get albumNoName => 'Album sans nom';
+
+  @override
+  String get musicTracks => 'Titres';
+
+  @override
+  String musicArtistsCount(int count) {
+    return 'Artistes · $count';
+  }
+
+  @override
+  String musicAlbumsCount(int count) {
+    return 'Albums · $count';
+  }
+
+  @override
+  String artistCounts(int albums, int tracks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      albums,
+      locale: localeName,
+      other: '$albums albums',
+      one: '$albums album',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      tracks,
+      locale: localeName,
+      other: '$tracks titres',
+      one: '$tracks titre',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get musicAccess => 'Accès à la musique';
+
+  @override
+  String get musicAccessDenied => 'Accès refusé';
+
+  @override
+  String get musicAccessGranted => 'Accès autorisé';
+
+  @override
+  String get musicAccessHelp =>
+      'Sans accès, Musique ne montre que les titres téléchargés avec Ka7.';
+
+  @override
+  String get allowButton => 'Autoriser';
+
+  @override
+  String get removeMusicFolder => 'Retirer ce dossier';
+
+  @override
+  String get noMusicAccessTitle => 'Ka7 n\'a pas accès à ta musique';
+
+  @override
+  String get noMusicAccessBody =>
+      'Autorise l\'accès pour retrouver ici toute la musique de l\'appareil. En attendant, voici les titres téléchargés avec Ka7.';
+
+  @override
+  String get allowMusicAccess => 'Autoriser l\'accès';
+
+  @override
+  String get musicNoneFound =>
+      'Aucune musique trouvée sur l\'appareil. Télécharge des titres depuis Ajouter : ils arriveront ici.';
+
+  @override
+  String get autoMostPlayed => 'Les plus écoutés';
+
+  @override
+  String get autoRecentlyAdded => 'Ajoutés récemment';
+
+  @override
+  String get autoRecentlyPlayed => 'Écoutés récemment';
+
+  @override
+  String get autoMostPlayedEmpty =>
+      'Écoute de la musique : les titres que tu écoutes le plus arriveront ici.';
+
+  @override
+  String get autoRecentlyAddedEmpty =>
+      'Aucun titre ajouté ces 30 derniers jours.';
+
+  @override
+  String get autoRecentlyPlayedEmpty =>
+      'Écoute de la musique : les derniers titres écoutés arriveront ici.';
+
+  @override
+  String playCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count écoutes',
+      one: '$count écoute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editTags => 'Modifier les infos';
+
+  @override
+  String get openAlbum => 'Voir l\'album';
+
+  @override
+  String get openArtist => 'Voir l\'artiste';
+
+  @override
+  String get changeCover => 'Changer la pochette';
+
+  @override
+  String get removeCover => 'Retirer la pochette';
+
+  @override
+  String get tagTitle => 'Titre';
+
+  @override
+  String get tagArtist => 'Artiste';
+
+  @override
+  String get tagAlbum => 'Album';
+
+  @override
+  String get tagTrackNumber => 'N° de piste';
+
+  @override
+  String get tagYear => 'Année';
+
+  @override
+  String get tagsFile => 'Fichier';
+
+  @override
+  String get tagsFormat => 'Format';
+
+  @override
+  String get tagsSaving => 'Enregistrement…';
+
+  @override
+  String get tagsTitleEmpty => 'Le titre ne peut pas être vide.';
+
+  @override
+  String get tagsNotANumber => 'Un nombre, sans lettres.';
+
+  @override
+  String get tagsAndroidNote =>
+      'Android te demandera d\'autoriser Ka7 à modifier ce fichier s\'il vient d\'une autre app.';
+
+  @override
+  String get tagsFormatUnsupported =>
+      'Ka7 ne sait pas modifier les infos de ce format de fichier.';
+
+  @override
+  String get tagsFileMissing => 'Le fichier n\'est plus là.';
+
+  @override
+  String get tagsPermissionDenied =>
+      'Accès refusé : Android n\'a pas laissé Ka7 modifier ce fichier.';
+
+  @override
+  String get tagsVerifyFailed => 'L\'écriture n\'a pas pu être vérifiée.';
+
+  @override
+  String get tagsToolMissing =>
+      'Ka7 n\'est pas encore prêt à modifier les fichiers. Relance Ka7, puis réessaie.';
+
+  @override
+  String get tagsUnknown => 'Les infos n\'ont pas pu être enregistrées.';
+
+  @override
+  String get tagsFileKept => 'Le fichier n\'a pas été modifié.';
 }

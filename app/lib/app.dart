@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:ka7_core/ka7_core.dart';
 import 'package:ka7_engine_ytdlp/ka7_engine_ytdlp.dart';
@@ -40,6 +42,9 @@ class Ka7App extends StatefulWidget {
     this.picture,
     this.appVersion,
     this.latestRelease,
+    this.distribution = Distribution.github,
+    this.librarySource,
+    this.folderLibrary,
     this.openUrl,
     this.fileExists,
     this.locateFile,
@@ -47,6 +52,9 @@ class Ka7App extends StatefulWidget {
     this.mediaBackend,
     this.pickMediaFolder,
     this.listMediaFolder,
+    this.artwork,
+    this.tagWriter,
+    this.pickImage,
     this.onPlayer,
     this.now = DateTime.now,
   });
@@ -64,6 +72,17 @@ class Ka7App extends StatefulWidget {
 
   /// The playable files of a folder, read each time its list opens.
   final Future<List<MediaFile>> Function(String folder)? listMediaFolder;
+
+  /// A cover of the device's music, by path or address; null: none shown.
+  final ImageProvider Function(String artwork)? artwork;
+
+  /// Writes a song's tags (« Modifier les infos »): ffmpeg on desktop,
+  /// MediaStore on Android; null: the action is not offered.
+  final TagWriter? tagWriter;
+
+  /// Picks a picture for a cover (gallery or file); null: the cover cannot
+  /// be changed.
+  final Future<String?> Function()? pickImage;
 
   /// Makes the player's backend; null where nothing can be played.
   final MediaBackend Function()? mediaBackend;
@@ -86,6 +105,18 @@ class Ka7App extends StatefulWidget {
 
   /// The latest published Ka7 (GitHub); null to never ask.
   final Future<AppRelease?> Function()? latestRelease;
+
+  /// Where this build is published: a store build never asks GitHub for
+  /// updates and never shows the update card (`KA7_DISTRIBUTION`).
+  final Distribution distribution;
+
+  /// Every song of the device (Music tab): MediaStore on Android; null
+  /// where none is read yet.
+  final LibrarySource? librarySource;
+
+  /// Desktop: the music of the folders chosen in Settings, made from them
+  /// (read at each look); used when [librarySource] is null.
+  final LibrarySource Function(MusicFolders folders)? folderLibrary;
 
   /// Opens a web page in the browser.
   final void Function(String url)? openUrl;
@@ -147,20 +178,65 @@ class Ka7App extends StatefulWidget {
   State<Ka7App> createState() => _Ka7AppState();
 }
 
+/// The folders a desktop music library reads, asked at each read: those
+/// chosen in Settings, and Ka7's own (what is there came with Ka7).
+typedef MusicFolders = ({
+  List<String> Function() read,
+  List<String> Function() ka7,
+});
+
 class _Ka7AppState extends State<Ka7App> {
   AppSettings? _settings;
+
+  /// The music library: index at once, source read again in the
+  /// background; null without a source.
+  late final LibraryRepository? _library = switch (widget.librarySource ??
+      widget.folderLibrary?.call((read: _musicFolders, ka7: _ka7Folders))) {
+    final source? => LibraryRepository(source: source, index: widget.store),
+    null => null,
+  };
+
+  /// Read until the settings are loaded: the default music folder.
+  List<String> _musicFolders() =>
+      _settings?.musicFolders ??
+      [musicRootOf(widget.defaultFolders[MediaFormat.mp3]!)];
+
+  List<String> _ka7Folders() => {
+    for (final format in [MediaFormat.mp3, MediaFormat.m4a])
+      _settings?.folderFor(format) ?? widget.defaultFolders[MediaFormat.mp3]!,
+  }.toList();
+
+  /// The folders last read, to read again only when they change.
+  List<String>? _readFolders;
+
+  void _foldersChanged() {
+    if (widget.folderLibrary == null || widget.librarySource != null) return;
+    final folders = _musicFolders();
+    if (_readFolders case final before?
+        when before.join('\n') == folders.join('\n')) {
+      return;
+    }
+    _readFolders = folders;
+    unawaited(_library?.refresh());
+  }
 
   @override
   void initState() {
     super.initState();
+    unawaited(_library?.open());
+    _readFolders = widget.folderLibrary == null ? null : _musicFolders();
     AppSettings.load(widget.store, widget.defaultFolders).then((settings) {
-      if (mounted) setState(() => _settings = settings);
+      if (!mounted) return;
+      setState(() => _settings = settings);
+      settings.addListener(_foldersChanged);
+      _foldersChanged();
     });
   }
 
   @override
   void dispose() {
     _settings?.dispose();
+    unawaited(_library?.dispose());
     super.dispose();
   }
 
@@ -181,7 +257,9 @@ class _Ka7AppState extends State<Ka7App> {
       thumbnail: widget.thumbnail,
       picture: widget.picture,
       appVersion: widget.appVersion,
-      latestRelease: widget.latestRelease,
+      latestRelease: widget.distribution.checksUpdates
+          ? widget.latestRelease
+          : null,
       openUrl: widget.openUrl,
       fileExists: widget.fileExists,
       locateFile: widget.locateFile,
@@ -189,7 +267,11 @@ class _Ka7AppState extends State<Ka7App> {
       mediaBackend: widget.mediaBackend,
       pickMediaFolder: widget.pickMediaFolder,
       listMediaFolder: widget.listMediaFolder,
+      artwork: widget.artwork,
+      tagWriter: widget.tagWriter,
+      pickImage: widget.pickImage,
       onPlayer: widget.onPlayer,
+      library: _library,
       pickFolder: widget.pickFolder,
       openFolder: widget.openFolder,
       now: widget.now,

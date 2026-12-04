@@ -13,6 +13,8 @@ import 'package:ka7/features/library/library_screen.dart';
 import 'package:ka7/features/player/media_backend.dart';
 import 'package:ka7/features/player/player_hub_screen.dart';
 import 'package:ka7/features/player/player_controller.dart';
+import 'package:ka7/features/player/track.dart';
+import 'package:ka7/features/shell/ka7_shell.dart';
 import 'package:ka7/l10n/app_localizations.dart';
 import 'package:ka7/features/queue/finished_run.dart';
 import 'package:ka7/features/queue/run_view.dart';
@@ -21,6 +23,7 @@ import 'package:ka7/platform/run_notifier.dart';
 import 'package:ka7/settings/app_settings.dart';
 import 'package:ka7/features/preview/preview_screen.dart';
 import 'package:ka7_core/ka7_core.dart';
+import 'package:ka7_core/testing.dart';
 import 'package:ka7_engine_ytdlp/ka7_engine_ytdlp.dart';
 import 'package:ka7_store/ka7_store.dart';
 
@@ -97,6 +100,10 @@ void main() {
     VoidCallback? askNotifications,
     String? appVersion,
     Future<AppRelease?> Function()? latestRelease,
+    Distribution distribution = Distribution.github,
+    LibrarySource? librarySource,
+    LibrarySource Function(MusicFolders folders)? folderLibrary,
+    TagWriter? tagWriter,
     void Function(String url)? openUrl,
     FileExists? fileExists,
     Future<String?> Function(String path, MediaFormat format)? locateFile,
@@ -125,6 +132,10 @@ void main() {
         askNotifications: askNotifications,
         appVersion: appVersion,
         latestRelease: latestRelease,
+        distribution: distribution,
+        librarySource: librarySource,
+        folderLibrary: folderLibrary,
+        tagWriter: tagWriter,
         openUrl: openUrl,
         fileExists: fileExists,
         locateFile: locateFile,
@@ -586,6 +597,130 @@ void main() {
         expect(find.byType(AddLinksScreen), findsOneWidget);
       });
 
+      // KA-32: songs of the device, none downloaded with Ka7.
+      final song = LibraryTrack(
+        id: '7',
+        title: 'Carefree',
+        artist: 'Kevin MacLeod',
+        format: 'mp3',
+        location: 'content://media/external/audio/media/7',
+        added: DateTime.utc(2026, 12, 1),
+      );
+
+      testWidgets('opens on Musique when the device has music', (tester) async {
+        await pumpKa7(
+          tester,
+          mediaBackend: () => FakeMediaBackend(),
+          librarySource: FakeLibrarySource(library: [song]),
+        );
+
+        expect(find.byType(PlayerHubScreen), findsOneWidget);
+        expect(find.byType(AddLinksScreen), findsNothing);
+      });
+
+      testWidgets('opens on Ajouter when the device has none', (tester) async {
+        await pumpKa7(
+          tester,
+          mediaBackend: () => FakeMediaBackend(),
+          librarySource: FakeLibrarySource(),
+        );
+
+        expect(find.byType(AddLinksScreen), findsOneWidget);
+      });
+
+      group('songs read late', () {
+        late _LateSource source;
+        setUp(() => source = _LateSource());
+
+        /// The source answers, then the store writes the index.
+        Future<void> songsCome(WidgetTester tester) async {
+          source.read.complete([song]);
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> pumpLate(WidgetTester tester) => pumpKa7(
+          tester,
+          mediaBackend: () => FakeMediaBackend(),
+          librarySource: source,
+        );
+
+        testWidgets('Musique once they come', (tester) async {
+          await pumpLate(tester);
+          expect(find.byType(AddLinksScreen), findsOneWidget);
+
+          await songsCome(tester);
+
+          expect(find.byType(PlayerHubScreen), findsOneWidget);
+        });
+
+        testWidgets('not when the user chose a section meanwhile', (
+          tester,
+        ) async {
+          await pumpLate(tester);
+          await tester.tap(_nav('Historique'));
+          await tester.pumpAndSettle();
+
+          await songsCome(tester);
+
+          expect(find.byType(LibraryScreen), findsOneWidget);
+          expect(find.byType(PlayerHubScreen), findsNothing);
+        });
+
+        testWidgets('not after 5 s', (tester) async {
+          await pumpLate(tester);
+          await tester.pump(const Duration(seconds: 6));
+
+          await songsCome(tester);
+
+          expect(find.byType(AddLinksScreen), findsOneWidget);
+        });
+      });
+
+      testWidgets('music access asked when Musique first opens', (
+        tester,
+      ) async {
+        final source = FakeLibrarySource(
+          library: [song],
+          state: LibraryAccess.denied,
+          answer: LibraryAccess.granted,
+        );
+        await pumpKa7(
+          tester,
+          mediaBackend: () => FakeMediaBackend(),
+          librarySource: source,
+        );
+        expect(source.requests, 0);
+
+        await tester.tap(_nav('Musique'));
+        for (var i = 0; i < 3; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        expect(source.requests, 1);
+        expect(find.text('Carefree'), findsOneWidget);
+      });
+
+      testWidgets('opens on Ajouter when music access is refused', (
+        tester,
+      ) async {
+        await pumpKa7(
+          tester,
+          mediaBackend: () => FakeMediaBackend(),
+          librarySource: FakeLibrarySource(
+            library: [song],
+            state: LibraryAccess.denied,
+          ),
+        );
+
+        expect(find.byType(AddLinksScreen), findsOneWidget);
+      });
+
       testWidgets('an interrupted queue comes before the music', (
         tester,
       ) async {
@@ -772,6 +907,110 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(downloader.requests, hasLength(2));
+    });
+  });
+
+  group('music library', () {
+    LibraryTrack song(String id) => LibraryTrack(
+      id: id,
+      title: 'Song $id',
+      format: 'mp3',
+      location: 'content://media/external/audio/media/$id',
+      added: DateTime.utc(2026, 12, 3),
+    );
+
+    group('from folders (desktop)', () {
+      late MusicFolders folders;
+      late FakeLibrarySource source;
+      LibrarySource made(MusicFolders given) {
+        folders = given;
+        return source = FakeLibrarySource();
+      }
+
+      Future<void> settle(WidgetTester tester) async {
+        for (var i = 0; i < 3; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pumpAndSettle();
+        }
+      }
+
+      testWidgets('reads the folders chosen in Settings, Ka7\'s own as '
+          'downloads', (tester) async {
+        await store.setSetting(
+          'music.folders',
+          '/home/me/Disques\n/mnt/Musique',
+        );
+        await pumpKa7(tester, folderLibrary: made);
+        await settle(tester);
+
+        expect(folders.read(), ['/home/me/Disques', '/mnt/Musique']);
+        expect(folders.ka7(), ['/home/me/Musique']);
+      });
+
+      testWidgets('reads them again once settings are loaded and when a '
+          'folder is added', (tester) async {
+        late AppSettings settings;
+        await pumpKa7(
+          tester,
+          folderLibrary: made,
+          onEngines: (given) => settings = given,
+        );
+        await settle(tester);
+        final before = source.reads;
+        expect(before, greaterThanOrEqualTo(1));
+
+        await settings.addMusicFolder('/mnt/Disques');
+        await settle(tester);
+
+        expect(source.reads, before + 1);
+        expect(folders.read(), contains('/mnt/Disques'));
+      });
+    });
+
+    testWidgets('is read at launch and kept in the index', (tester) async {
+      final source = FakeLibrarySource(library: [song('1'), song('2')]);
+      await pumpKa7(tester, librarySource: source);
+
+      expect(source.reads, 1);
+      expect(await store.libraryIndex(), [song('1'), song('2')]);
+    });
+
+    testWidgets('is read again once a download succeeds', (tester) async {
+      final source = FakeLibrarySource(library: [song('1')]);
+      await pumpKa7(tester, librarySource: source);
+      source.library = [song('1'), song('hafatra')];
+
+      await download(tester, 'Qm7tR2vLx9A');
+      downloader.finish('Qm7tR2vLx9A');
+      await tester.pumpAndSettle();
+
+      expect(source.reads, 2);
+      expect(await store.libraryIndex(), [song('1'), song('hafatra')]);
+    });
+
+    testWidgets('the tag writer reaches the shell (for the editor)', (
+      tester,
+    ) async {
+      final writer = FakeTagWriter();
+      await pumpKa7(tester, tagWriter: writer);
+
+      expect(
+        tester.widget<Ka7Shell>(find.byType(Ka7Shell)).tagWriter,
+        same(writer),
+      );
+    });
+
+    testWidgets('a failed download does not read it again', (tester) async {
+      final source = FakeLibrarySource(library: [song('1')]);
+      await pumpKa7(tester, librarySource: source);
+
+      await download(tester, 'Qm7tR2vLx9A');
+      downloader.fail('Qm7tR2vLx9A', FailureReason.network);
+      await tester.pumpAndSettle();
+
+      expect(source.reads, 1);
     });
   });
 
@@ -1911,6 +2150,40 @@ void main() {
 
       expect(find.textContaining('est disponible'), findsNothing);
     });
+
+    testWidgets('a store build never asks GitHub', (tester) async {
+      var asked = 0;
+      await pumpKa7(
+        tester,
+        appVersion: '0.2.0',
+        distribution: Distribution.store,
+        latestRelease: () async {
+          asked++;
+          return next;
+        },
+      );
+
+      expect(asked, 0);
+      expect(find.textContaining('est disponible'), findsNothing);
+      expect(await store.setting('update.checked'), isNull);
+    });
+
+    testWidgets('a store build ignores an update found before', (tester) async {
+      await store.setSetting(
+        'update.checked',
+        DateTime(2026, 10, 30, 9).toUtc().toIso8601String(),
+      );
+      await store.setSetting('update.latest', '0.3.0');
+      await store.setSetting('update.url', next.url);
+      await pumpKa7(
+        tester,
+        appVersion: '0.2.0',
+        distribution: Distribution.store,
+        latestRelease: () async => next,
+      );
+
+      expect(find.textContaining('est disponible'), findsNothing);
+    });
   });
 
   group('end notification', () {
@@ -2523,6 +2796,50 @@ void main() {
       expect(await pickerOpensOn(tester), 'content://tree/primary%3AK7');
     });
 
+    testWidgets('a song heard 30 s counts as a listen in the store', (
+      tester,
+    ) async {
+      await pumpKa7(tester, mediaBackend: () => backend);
+      await tester.tap(_nav('Musique'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tsy Ferana'));
+      await tester.pumpAndSettle();
+
+      backend.lasts(const Duration(minutes: 4));
+      for (var s = 1; s <= 31; s++) {
+        backend.at(Duration(seconds: s));
+      }
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+
+      expect(await store.mostPlayed(), [const PlayCount('aB3dE5fG7hI', 1)]);
+    });
+
+    testWidgets('a library song plays from its own address', (tester) async {
+      final handed = <PlayerController>[];
+      await pumpKa7(
+        tester,
+        mediaBackend: () => backend,
+        // Ka7's downloads only: a library address is not one of them.
+        locateFile: (path, format) async => null,
+        onPlayer: (player, _) => handed.add(player),
+      );
+      await handed.single.playAll([
+        Track.ofLibrary(
+          LibraryTrack(
+            id: '42',
+            title: 'Ravorona',
+            format: 'mp3',
+            location: 'content://media/external/audio/media/42',
+            added: DateTime.utc(2026, 12, 3),
+          ),
+        ),
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(backend.opened, ['content://media/external/audio/media/42']);
+    });
+
     testWidgets('hands the player to the system once (Android notification)', (
       tester,
     ) async {
@@ -2598,6 +2915,95 @@ void main() {
       expect(handed, isEmpty);
     });
 
+    testWidgets("Musique shows the device's music (KA-23)", (tester) async {
+      await pumpKa7(
+        tester,
+        mediaBackend: () => backend,
+        librarySource: FakeLibrarySource(
+          library: [
+            LibraryTrack(
+              id: '42',
+              title: 'Iarivo',
+              artist: 'Dama',
+              format: 'flac',
+              location: 'content://media/42',
+              added: DateTime(2026, 12, 1),
+            ),
+          ],
+        ),
+      );
+      await tester.tap(_nav('Musique'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Iarivo'));
+      await tester.pumpAndSettle();
+
+      expect(backend.opened, ['content://media/42']);
+    });
+
+    testWidgets(
+      '« Modifier les infos » writes with the app\'s writer (KA-30)',
+      (tester) async {
+        final writer = FakeTagWriter();
+        await pumpKa7(
+          tester,
+          mediaBackend: () => backend,
+          tagWriter: writer,
+          librarySource: FakeLibrarySource(
+            library: [
+              LibraryTrack(
+                id: '42',
+                title: 'Iarivo',
+                artist: 'Dama',
+                format: 'flac',
+                location: 'content://media/42',
+                added: DateTime(2026, 12, 1),
+              ),
+            ],
+          ),
+        );
+        await tester.tap(_nav('Musique'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Actions').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Modifier les infos'));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Titre'),
+          'Iarivo (live)',
+        );
+        await tester.tap(find.text('Enregistrer'));
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pumpAndSettle();
+
+        expect(writer.writes.single.$2.title, 'Iarivo (live)');
+        expect(find.text('Iarivo (live)'), findsOneWidget);
+      },
+    );
+
+    testWidgets('desktop Settings: the music folders read (KA-24)', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await pumpKa7(tester, mediaBackend: () => backend);
+
+      await tester.tap(_nav('Réglages'));
+      await tester.pumpAndSettle();
+
+      // The Musique card, near the top (Dossiers is built further down).
+      expect(find.text('/home/me/Musique'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SettingsScreen),
+          matching: find.text('Ajouter un dossier'),
+        ),
+        findsOneWidget,
+      );
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('no player, no Musique section', (tester) async {
       await pumpKa7(tester);
 
@@ -2651,3 +3057,17 @@ Finder _nav(String label) => find.descendant(
   of: find.byWidgetPredicate((w) => w is NavigationRail || w is NavigationBar),
   matching: find.text(label),
 );
+
+/// Songs of the device that come when [read] completes.
+class _LateSource implements LibrarySource {
+  final read = Completer<List<LibraryTrack>>();
+
+  @override
+  Future<LibraryAccess> access() async => LibraryAccess.granted;
+
+  @override
+  Future<LibraryAccess> requestAccess() async => LibraryAccess.granted;
+
+  @override
+  Future<List<LibraryTrack>> tracks() => read.future;
+}

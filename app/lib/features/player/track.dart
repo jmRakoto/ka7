@@ -10,6 +10,7 @@ final class Track {
     this.path,
     this.video = false,
     this.format,
+    this.libraryId,
   });
 
   /// A downloaded file from the history.
@@ -37,6 +38,16 @@ final class Track {
     video: file.isVideo,
   );
 
+  /// A song of the music library (Music tab).
+  factory Track.ofLibrary(LibraryTrack track) => Track(
+    title: track.title,
+    videoId: track.id,
+    path: track.location,
+    format: MediaFormat.values.asNameMap()[track.format],
+    video: track.format == 'mp4',
+    libraryId: track.id,
+  );
+
   /// Read online, from its YouTube stream.
   factory Track.online(ProbeItem item, {bool video = false}) =>
       Track(title: item.title, videoId: item.videoId, video: video);
@@ -48,6 +59,13 @@ final class Track {
   final String? path;
   final MediaFormat? format;
   final bool video;
+
+  /// `LibraryTrack.id` of a library song; null otherwise.
+  final String? libraryId;
+
+  /// The key its listens are counted under: the library id, else the
+  /// YouTube id, or the path of a folder's file.
+  String get statsId => libraryId ?? videoId;
 
   bool get isOnline => path == null;
 

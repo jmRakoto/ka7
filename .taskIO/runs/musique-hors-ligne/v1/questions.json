@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.1",
+  "questions": [
+    {
+      "id": "methodology",
+      "question": "Comment développer ?",
+      "why": "Adapte les « Étapes » de chaque ticket. Le projet suit déjà le TDD (CLAUDE.md, skill tdd).",
+      "choices": [
+        { "id": "tdd", "label": "TDD", "pros": ["Règle du projet, tests déjà organisés ainsi", "Régressions évitées sur le store et le lecteur"], "cons": ["Plus lent au démarrage"] },
+        { "id": "bdd", "label": "BDD", "pros": ["Scénarios lisibles"], "cons": ["Outillage Gherkin absent du projet"] },
+        { "id": "spec-driven", "label": "Spec driven", "pros": ["Contrats clairs entre Dev A et Dev B"], "cons": ["Spec à maintenir"] },
+        { "id": "tests-after", "label": "Tests après le code", "pros": ["Rapide"], "cons": ["Contraire aux règles du projet"] },
+        { "id": "prototype-first", "label": "Prototype d'abord", "pros": ["Validation rapide"], "cons": ["Code jetable"] }
+      ]
+    },
+    {
+      "id": "dev-marking",
+      "question": "Comment repérer les tickets de Dev A et de Dev B sur Fluent Tickets ?",
+      "why": "Change le titre ou l'assignation de chaque ticket.",
+      "choices": [
+        { "id": "title-prefix", "label": "Préfixe dans le titre ([A1], [B4]…)", "pros": ["Visible partout, ordre clair"], "cons": ["Titres un peu plus longs"] },
+        { "id": "none", "label": "Rien, je répartis moi-même", "pros": ["Titres courts"], "cons": ["Les deux sessions peuvent prendre le même ticket"] }
+      ]
+    },
+    {
+      "id": "early-store-release",
+      "question": "Publier la version boutique (option KA7_DISTRIBUTION + APK boutique) tout de suite en 0.5.3 pour APKPure, sans attendre la 1.0 ?",
+      "why": "Ajoute ou non une sortie intermédiaire dans le ticket de l'APK boutique.",
+      "choices": [
+        { "id": "yes", "label": "Oui, 0.5.3 dès que A2 et A3 sont faits", "pros": ["APKPure reçoit un APK sans mise à jour GitHub tout de suite"], "cons": ["Une release de plus à faire"] },
+        { "id": "no", "label": "Non, tout sort en 1.0", "pros": ["Une seule release"], "cons": ["APKPure garde l'APK actuel jusque-là"] }
+      ]
+    }
+  ]
+}

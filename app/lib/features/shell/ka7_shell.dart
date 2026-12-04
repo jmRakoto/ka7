@@ -56,14 +56,22 @@ class Ka7Shell extends StatefulWidget {
     this.mediaBackend,
     this.pickMediaFolder,
     this.listMediaFolder,
+    this.artwork,
+    this.tagWriter,
+    this.pickImage,
     this.onPlayer,
     this.appVersion,
+    this.library,
     this.latestRelease,
     this.openUrl,
   });
 
   /// This build's version; null where unknown.
   final String? appVersion;
+
+  /// The music library (Music tab); read again after each download that
+  /// succeeds, so the new file shows. Null without a source.
+  final LibraryRepository? library;
 
   /// The latest published Ka7; null to never ask.
   final Future<AppRelease?> Function()? latestRelease;
@@ -106,6 +114,13 @@ class Ka7Shell extends StatefulWidget {
   /// The playable files of a folder list.
   final Future<List<MediaFile>> Function(String folder)? listMediaFolder;
 
+  /// A cover of the device's music, by path or address; null: none shown.
+  /// « Modifier les infos » (see [Ka7App.tagWriter], [Ka7App.pickImage]).
+  final TagWriter? tagWriter;
+  final Future<String?> Function()? pickImage;
+
+  final ImageProvider Function(String artwork)? artwork;
+
   /// Android: picks where files are filed in the end.
   final Future<Destination?> Function()? pickDestination;
 
@@ -143,7 +158,15 @@ class Ka7Shell extends StatefulWidget {
 }
 
 class _Ka7ShellState extends State<Ka7Shell> {
-  var _section = _Section.add;
+  var _shownSection = _Section.add;
+  _Section get _section => _shownSection;
+  set _section(_Section section) {
+    _shownSection = section;
+    _musicShown.value = section == _Section.music;
+  }
+
+  /// Whether Musique is on screen: its first opening asks for the music.
+  final _musicShown = ValueNotifier(false);
   final _addNavigator = GlobalKey<NavigatorState>();
   final _settingsNavigator = GlobalKey<NavigatorState>();
   final _playerNavigator = GlobalKey<NavigatorState>();
@@ -163,8 +186,13 @@ class _Ka7ShellState extends State<Ka7Shell> {
     final backend? => PlayerController(
       backend: backend(),
       streamUrl: _streams?.streamUrl,
+      // Listens for the automatic lists (past 30 s or half the song).
+      stats: widget.store,
+      now: widget.now,
       locate: (track) async {
         final path = track.path!;
+        // A library song: its address is where it is now.
+        if (track.libraryId != null) return path;
         // A folder's own file (FLAC…): there, as read when its list opened.
         final format = track.format;
         if (format == null) return path;
@@ -240,7 +268,25 @@ class _Ka7ShellState extends State<Ka7Shell> {
       });
       return;
     }
-    if (_player == null || !await _hasMusic()) return;
+    if (_player == null) return;
+    if (await _hasMusic()) return _showMusic();
+    // The songs of the device come a little later: the index, then the
+    // source read again.
+    final library = widget.library;
+    if (library == null) return;
+    if (library.tracks?.isNotEmpty ?? false) return _showMusic();
+    _musicFound = library.changes
+        .where((tracks) => tracks.isNotEmpty)
+        .take(1)
+        .listen((_) => _showMusic());
+    // Not once the user may be busy elsewhere.
+    _musicWait = Timer(const Duration(seconds: 5), () => _musicFound?.cancel());
+  }
+
+  StreamSubscription<List<LibraryTrack>>? _musicFound;
+  Timer? _musicWait;
+
+  void _showMusic() {
     if (!mounted || _chosen || _section != _Section.add) return;
     setState(() => _section = _Section.music);
   }
@@ -297,6 +343,9 @@ class _Ka7ShellState extends State<Ka7Shell> {
     for (final subscription in _subscriptions) {
       subscription.cancel();
     }
+    _musicWait?.cancel();
+    _musicShown.dispose();
+    _musicFound?.cancel();
     widget.background?.release();
     if (_player case final player?) {
       player.dispose();
@@ -382,6 +431,7 @@ class _Ka7ShellState extends State<Ka7Shell> {
         }
         if (event is JobStarted || event is JobProgressed) return;
         await widget.store.record(event, format, widget.now());
+        if (event is JobSucceeded) unawaited(widget.library?.refresh());
         if (_pendingIds[event.download] case final id?) {
           await widget.store.dropPending(id);
         }
@@ -765,6 +815,13 @@ class _Ka7ShellState extends State<Ka7Shell> {
                     null => null,
                   },
                   listFolder: widget.listMediaFolder,
+                  library: widget.library,
+                  artwork: widget.artwork,
+                  stats: widget.store,
+                  now: widget.now,
+                  tagWriter: widget.tagWriter,
+                  pickImage: widget.pickImage,
+                  shown: _musicShown,
                 ),
               ),
             ),
@@ -845,6 +902,13 @@ class _Ka7ShellState extends State<Ka7Shell> {
                   appVersion: widget.appVersion,
                   pickDestination: widget.pickDestination,
                   defaultDestination: widget.shownFolder,
+                  library: widget.library?.source,
+                  // Desktop reads folders; a phone, its media library.
+                  scanFolders: _desktop.contains(Theme.of(context).platform),
+                  onAccessGranted: () {
+                    unawaited(widget.library?.refresh());
+                    _historyChanges.value++;
+                  },
                 ),
               ),
             ),
@@ -1026,6 +1090,12 @@ class _SectionFadeState extends State<_SectionFade>
     ),
   );
 }
+
+const _desktop = {
+  TargetPlatform.linux,
+  TargetPlatform.macOS,
+  TargetPlatform.windows,
+};
 
 /// When the followed playlists and channels were last read (UTC).
 const _newsCheckedKey = 'news.checked';

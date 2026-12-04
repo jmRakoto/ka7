@@ -1,17 +1,19 @@
-# Gate of every pull request: tool/check.sh (format, analysis, all tests)
-# on Linux, with the same Flutter as the packages.
+# Gate of every pull request: tool/check.sh (format, analysis, all tests),
+# the same as on the developer's machine.
 name: Check
 
 on:
   pull_request:
-    branches: [develop, main]
   push:
-    branches: [develop]
+    branches: [main, develop, 'epic/**']
   workflow_dispatch:
 
 concurrency:
   group: check-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   check:
@@ -20,13 +22,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Same Flutter as the packages (.fvmrc, windows.yml).
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: 3.44.4
           cache: true
 
-      # tool/check.sh calls Flutter through fvm, as on the dev machines.
+      # tool/check.sh calls `fvm flutter …` / `fvm dart …`: no fvm here.
       - name: fvm shim
         run: |
           mkdir -p "$RUNNER_TEMP/bin"
@@ -34,8 +37,6 @@ jobs:
           chmod +x "$RUNNER_TEMP/bin/fvm"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
-      - name: Dependencies
-        run: flutter pub get
+      - run: flutter pub get
 
-      - name: tool/check.sh
-        run: tool/check.sh
+      - run: tool/check.sh

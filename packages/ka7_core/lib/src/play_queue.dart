@@ -109,6 +109,14 @@ final class PlayQueue<T> {
     _index ??= 0;
   }
 
+  /// Each item [test] picks becomes [by] of it, where it is (a track whose
+  /// tags were just rewritten); the order and the current one stay.
+  void replace(bool Function(T item) test, T Function(T item) by) {
+    for (final slot in _order) {
+      if (test(slot.item)) slot.item = by(slot.item);
+    }
+  }
+
   void removeAt(int index) {
     final slot = _order.removeAt(index);
     _unshuffled?.remove(slot);
@@ -123,5 +131,7 @@ final class PlayQueue<T> {
 
 final class _Slot<T> {
   _Slot(this.item);
-  final T item;
+
+  /// Shared by both orders: a change shows in each.
+  T item;
 }

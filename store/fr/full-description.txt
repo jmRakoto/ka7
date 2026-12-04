@@ -1,0 +1,23 @@
+Ka7 est un lecteur de musique hors ligne, simple et sans publicité.
+
+TOUTE TA MUSIQUE
+Ka7 retrouve la musique de ton téléphone et la range pour toi : par titres, par artistes et par albums. Une recherche trouve un titre, un artiste ou un album en quelques lettres. « Tout lire » et « Lecture aléatoire » sont partout.
+
+UN VRAI LECTEUR
+Lecture en arrière-plan et écran éteint, commandes dans la notification et sur l'écran verrouillé, boutons du casque, file de lecture, répétition et lecture aléatoire. Un appel met la musique en pause, puis elle reprend.
+
+DES LISTES QUI SE REMPLISSENT SEULES
+« Les plus écoutés », « Ajoutés récemment » et « Écoutés récemment » se mettent à jour à chaque écoute. Crée aussi tes propres listes, ou fais d'un dossier une liste.
+
+MODIFIER LES INFOS
+Corrige le titre, l'artiste, l'album, le numéro de piste et l'année d'un titre, change ou retire sa pochette. Ka7 vérifie le fichier après l'écriture : en cas de souci, ton fichier reste tel qu'il était.
+
+AJOUTER DE LA MUSIQUE
+Colle un ou plusieurs liens, ou partage-les vers Ka7 depuis une autre app : un aperçu montre les titres, tu choisis le format (MP3, M4A ou MP4) et la qualité, et Ka7 range les fichiers dans ton dossier de musique. La file montre l'avancée de chaque titre ; l'Historique garde ce que tu as ajouté.
+
+RESPECTUEUX
+Pas de compte, pas de publicité, pas de suivi. Tout reste sur ton appareil.
+
+Télécharge seulement des contenus que tu as le droit de copier.
+
+Captures d'écran : musique de Kevin MacLeod (incompetech.com), sous licence Creative Commons Attribution 4.0, et enregistrements de Musopen (domaine public).

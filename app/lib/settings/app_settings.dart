@@ -21,6 +21,7 @@ class AppSettings extends ChangeNotifier {
     this._layout,
     this._destinations,
     this._quality,
+    this._musicFolders,
   );
 
   /// Reads the saved choices; [defaultFolders] fill what was never chosen.
@@ -60,6 +61,10 @@ class AppSettings extends ChangeNotifier {
           VideoQuality.values.asNameMap()[await store.setting(_videoKey)] ??
           Quality.standard.video,
     ),
+    switch (await store.setting(_musicFoldersKey)) {
+      final saved? when saved.isNotEmpty => saved.split('\n'),
+      _ => null,
+    },
   );
 
   final Ka7Store _store;
@@ -73,6 +78,36 @@ class AppSettings extends ChangeNotifier {
   FolderLayout _layout;
   final Map<MediaFormat, Destination> _destinations;
   Quality _quality;
+  List<String>? _musicFolders;
+
+  /// Desktop: the folders read for the Musique tab. By default the music
+  /// folder Ka7 files into — the user's whole music folder, not only its
+  /// `Ka7` subfolder.
+  List<String> get musicFolders =>
+      _musicFolders ?? [musicRootOf(_defaultFolders[MediaFormat.mp3]!)];
+
+  /// Once each.
+  Future<void> addMusicFolder(String folder) async {
+    final folders = musicFolders;
+    if (folders.contains(folder)) return;
+    await _setMusicFolders([...folders, folder]);
+  }
+
+  /// The last one stays: there is always a folder to read.
+  Future<void> removeMusicFolder(String folder) async {
+    final folders = musicFolders;
+    if (folders.length < 2) return;
+    await _setMusicFolders([
+      for (final f in folders)
+        if (f != folder) f,
+    ]);
+  }
+
+  Future<void> _setMusicFolders(List<String> folders) async {
+    _musicFolders = folders;
+    notifyListeners();
+    await _store.setSetting(_musicFoldersKey, folders.join('\n'));
+  }
 
   /// Picked at first in the preview.
   Quality get quality => _quality;
@@ -209,6 +244,16 @@ const _onboardedKey = 'onboarding.done';
 const _layoutKey = 'folders.layout';
 const _audioKey = 'quality.audio';
 const _videoKey = 'quality.video';
+const _musicFoldersKey = 'music.folders';
+
+/// The music folder holding Ka7's own (`~/Musique/Ka7` → `~/Musique`).
+String musicRootOf(String folder) {
+  final parts = folder.split(RegExp(r'[/\\]'));
+  if (parts.length > 1 && parts.last == 'Ka7') {
+    return folder.substring(0, folder.length - 'Ka7'.length - 1);
+  }
+  return folder;
+}
 
 /// Choices offered in Settings.
 const concurrencyChoices = [1, 2, 3, 4];

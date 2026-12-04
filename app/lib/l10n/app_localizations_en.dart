@@ -100,6 +100,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get probeUnknown => 'Couldn\'t read this link';
 
   @override
+  String get probeEngineOutdated =>
+      'The engine needs an update: check your connection, then try again';
+
+  @override
   String get downloadButton => 'Download';
 
   @override
@@ -1027,11 +1031,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playlistsEmpty =>
-      'No playlists yet. Make one, then add tracks to it from the Library.';
+      'No playlists yet. Make one, then add tracks to it from Tracks, ⋮ menu.';
 
   @override
   String get playlistEmpty =>
-      'Empty playlist: add tracks with the “Add tracks” button, or from the Library, ⋮ menu “Add to a playlist…”.';
+      'Empty playlist: add tracks with the “Add tracks” button, or from Tracks, ⋮ menu “Add to a playlist…”.';
 
   @override
   String addedToPlaylist(String name) {
@@ -1124,4 +1128,183 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyTitle => 'History';
+
+  @override
+  String get musicArtists => 'Artists';
+
+  @override
+  String get musicAlbums => 'Albums';
+
+  @override
+  String get unknownArtist => 'Unknown artist';
+
+  @override
+  String get albumNoName => 'Untitled album';
+
+  @override
+  String get musicTracks => 'Tracks';
+
+  @override
+  String musicArtistsCount(int count) {
+    return 'Artists · $count';
+  }
+
+  @override
+  String musicAlbumsCount(int count) {
+    return 'Albums · $count';
+  }
+
+  @override
+  String artistCounts(int albums, int tracks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      albums,
+      locale: localeName,
+      other: '$albums albums',
+      one: '1 album',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      tracks,
+      locale: localeName,
+      other: '$tracks tracks',
+      one: '1 track',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get musicAccess => 'Music access';
+
+  @override
+  String get musicAccessDenied => 'Access denied';
+
+  @override
+  String get musicAccessGranted => 'Access allowed';
+
+  @override
+  String get musicAccessHelp =>
+      'Without access, Music only shows the tracks downloaded with Ka7.';
+
+  @override
+  String get allowButton => 'Allow';
+
+  @override
+  String get removeMusicFolder => 'Remove this folder';
+
+  @override
+  String get noMusicAccessTitle => 'Ka7 cannot see your music';
+
+  @override
+  String get noMusicAccessBody =>
+      'Allow access to find all the music of this device here. Meanwhile, here are the tracks downloaded with Ka7.';
+
+  @override
+  String get allowMusicAccess => 'Allow access';
+
+  @override
+  String get musicNoneFound =>
+      'No music found on this device. Download tracks from Add: they will land here.';
+
+  @override
+  String get autoMostPlayed => 'Most played';
+
+  @override
+  String get autoRecentlyAdded => 'Recently added';
+
+  @override
+  String get autoRecentlyPlayed => 'Recently played';
+
+  @override
+  String get autoMostPlayedEmpty =>
+      'Listen to some music: the tracks you play most will land here.';
+
+  @override
+  String get autoRecentlyAddedEmpty => 'No track added in the last 30 days.';
+
+  @override
+  String get autoRecentlyPlayedEmpty =>
+      'Listen to some music: the tracks you played last will land here.';
+
+  @override
+  String playCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listens',
+      one: '$count listen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editTags => 'Edit info';
+
+  @override
+  String get openAlbum => 'Go to album';
+
+  @override
+  String get openArtist => 'Go to artist';
+
+  @override
+  String get changeCover => 'Change cover';
+
+  @override
+  String get removeCover => 'Remove cover';
+
+  @override
+  String get tagTitle => 'Title';
+
+  @override
+  String get tagArtist => 'Artist';
+
+  @override
+  String get tagAlbum => 'Album';
+
+  @override
+  String get tagTrackNumber => 'Track no.';
+
+  @override
+  String get tagYear => 'Year';
+
+  @override
+  String get tagsFile => 'File';
+
+  @override
+  String get tagsFormat => 'Format';
+
+  @override
+  String get tagsSaving => 'Saving…';
+
+  @override
+  String get tagsTitleEmpty => 'The title cannot be empty.';
+
+  @override
+  String get tagsNotANumber => 'A number, without letters.';
+
+  @override
+  String get tagsAndroidNote =>
+      'Android will ask you to let Ka7 change this file if it comes from another app.';
+
+  @override
+  String get tagsFormatUnsupported =>
+      'Ka7 cannot edit the info of this file format.';
+
+  @override
+  String get tagsFileMissing => 'The file is no longer there.';
+
+  @override
+  String get tagsPermissionDenied =>
+      'Access denied: Android did not let Ka7 change this file.';
+
+  @override
+  String get tagsVerifyFailed => 'The writing could not be checked.';
+
+  @override
+  String get tagsToolMissing =>
+      'Ka7 is not ready to change files yet. Restart Ka7, then try again.';
+
+  @override
+  String get tagsUnknown => 'The info could not be saved.';
+
+  @override
+  String get tagsFileKept => 'The file was not changed.';
 }
