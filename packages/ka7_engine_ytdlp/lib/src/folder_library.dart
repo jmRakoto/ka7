@@ -148,6 +148,8 @@ LibraryTrack trackOf(
     duration: probed?.duration,
     format: dot > 0 ? name.substring(dot + 1).toLowerCase() : '',
     location: file.path,
+    // The picture inside the file: read out of it when shown.
+    artwork: (probed?.covers ?? 0) > 0 ? file.path : null,
     added: file.modified,
     fromKa7: fromKa7,
   );

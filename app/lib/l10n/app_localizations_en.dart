@@ -1102,7 +1102,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerSearch => 'Search a track';
 
   @override
+  String filterAudio(int count) {
+    return 'Audio · $count';
+  }
+
+  @override
+  String filterVideo(int count) {
+    return 'Video · $count';
+  }
+
+  @override
   String get playerNoMatch => 'No track matches.';
+
+  @override
+  String get reorderListsHint =>
+      'Press and hold a list, then drag it to change the order.';
+
+  @override
+  String get reorderTracksHint =>
+      'Press and hold a track, then drag it to change the order.';
+
+  @override
+  String get musicSearchArtists => 'Search an artist';
+
+  @override
+  String get musicSearchAlbums => 'Search an album or artist';
+
+  @override
+  String get musicNoArtistMatch => 'No artist matches.';
+
+  @override
+  String get musicNoAlbumMatch => 'No album matches.';
 
   @override
   String get addFolder => 'Add a folder';

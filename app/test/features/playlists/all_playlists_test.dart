@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ka7/features/player/player_controller.dart';
@@ -95,6 +96,37 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Tout lire'));
     await tester.pumpAndSettle();
     expect(names(), ['b1', 'a1', 'a2', 'c1']);
+  });
+
+  testWidgets('a long press on a list\'s name moves it too, no handle', (
+    tester,
+  ) async {
+    await pumpLists(tester);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('playB')),
+    );
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+    await gesture.moveBy(const Offset(0, -200));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(
+      [for (final p in await store.playlists()) p.name],
+      ['playB', 'playA', 'playC'],
+    );
+  });
+
+  testWidgets('says the lists can be moved', (tester) async {
+    await pumpLists(tester);
+
+    expect(
+      find.text(
+        'Maintiens une liste puis fais-la glisser pour changer l\'ordre.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('« Lecture aléatoire » mixes every list', (tester) async {

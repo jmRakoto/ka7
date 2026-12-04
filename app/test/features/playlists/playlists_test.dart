@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ka7/features/player/player_controller.dart';
@@ -327,6 +328,34 @@ void main() {
       await tester.pumpAndSettle();
 
       expect((await store.playlistTracks(id)).first, isNot(_a));
+    });
+
+    testWidgets('moves a track by a long press on its title', (tester) async {
+      final id = await party();
+      await openParty(tester);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text(_a.title)),
+      );
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+      await gesture.moveBy(const Offset(0, 200));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect((await store.playlistTracks(id)).first, isNot(_a));
+    });
+
+    testWidgets('says the tracks can be moved', (tester) async {
+      await party();
+      await openParty(tester);
+
+      expect(
+        find.text(
+          'Maintiens un titre puis fais-le glisser pour changer l\'ordre.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('renames it', (tester) async {

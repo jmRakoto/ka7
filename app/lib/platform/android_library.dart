@@ -31,6 +31,19 @@ class AndroidLibrarySource implements LibrarySource {
       return const []; // Android 7 to 9 without access: nothing readable.
     }
   }
+
+  /// The cover at [address] (a track's `artwork`), as image bytes; null
+  /// when the album has none.
+  Future<Uint8List?> artwork(String address) async {
+    try {
+      return await _channel.invokeMethod<Uint8List>('artwork', {
+        'address': address,
+        'size': 512,
+      });
+    } on PlatformException {
+      return null;
+    }
+  }
 }
 
 LibraryAccess _access(String? answer) =>

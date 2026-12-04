@@ -4,6 +4,7 @@ import 'package:ka7_store/ka7_store.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/reorder_hint.dart';
 import '../player/player_controller.dart';
 import '../player/track.dart';
 import 'add_to_playlist.dart';
@@ -197,25 +198,34 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                           padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
                           header: Padding(
                             padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-                            child: Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                FilledButton.icon(
-                                  onPressed: _play,
-                                  icon: const Icon(Icons.play_arrow),
-                                  label: Text(l10n.playAll),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    FilledButton.icon(
+                                      onPressed: _play,
+                                      icon: const Icon(Icons.play_arrow),
+                                      label: Text(l10n.playAll),
+                                    ),
+                                    OutlinedButton.icon(
+                                      onPressed: () => _play(shuffle: true),
+                                      icon: const Icon(Icons.shuffle),
+                                      label: Text(l10n.shuffleAll),
+                                    ),
+                                    FilledButton.tonalIcon(
+                                      onPressed: _addTracks,
+                                      icon: const Icon(Icons.playlist_add),
+                                      label: Text(l10n.addTracks),
+                                    ),
+                                  ],
                                 ),
-                                OutlinedButton.icon(
-                                  onPressed: () => _play(shuffle: true),
-                                  icon: const Icon(Icons.shuffle),
-                                  label: Text(l10n.shuffleAll),
-                                ),
-                                FilledButton.tonalIcon(
-                                  onPressed: _addTracks,
-                                  icon: const Icon(Icons.playlist_add),
-                                  label: Text(l10n.addTracks),
-                                ),
+                                if (tracks.length > 1) ...[
+                                  const SizedBox(height: 12),
+                                  ReorderHint(l10n.reorderTracksHint),
+                                ],
                               ],
                             ),
                           ),
@@ -231,35 +241,39 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                             final missing = widget.player.missing.contains(
                               track.path,
                             );
-                            return ListTile(
+                            // A long press anywhere on it moves it too.
+                            return ReorderableDelayedDragStartListener(
                               key: ValueKey(('track', i, track.path)),
-                              leading: ReorderableDragStartListener(
-                                index: i,
-                                child: const Icon(Icons.drag_handle),
-                              ),
-                              title: Text(
-                                track.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(
-                                missing
-                                    ? l10n.playerMissingBadge
-                                    : track.format.name.toUpperCase(),
-                                style: missing
-                                    ? TextStyle(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.error,
-                                      )
-                                    : null,
-                              ),
-                              onTap: () => _play(start: i),
-                              trailing: IconButton(
-                                tooltip: l10n.removeFromPlaylist,
-                                onPressed: () =>
-                                    _save([...tracks]..removeAt(i)),
-                                icon: const Icon(Icons.close),
+                              index: i,
+                              child: ListTile(
+                                leading: ReorderableDragStartListener(
+                                  index: i,
+                                  child: const Icon(Icons.drag_handle),
+                                ),
+                                title: Text(
+                                  track.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                subtitle: Text(
+                                  missing
+                                      ? l10n.playerMissingBadge
+                                      : track.format.name.toUpperCase(),
+                                  style: missing
+                                      ? TextStyle(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.error,
+                                        )
+                                      : null,
+                                ),
+                                onTap: () => _play(start: i),
+                                trailing: IconButton(
+                                  tooltip: l10n.removeFromPlaylist,
+                                  onPressed: () =>
+                                      _save([...tracks]..removeAt(i)),
+                                  icon: const Icon(Icons.close),
+                                ),
                               ),
                             );
                           },

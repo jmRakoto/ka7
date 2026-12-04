@@ -2,6 +2,7 @@
 library;
 
 export 'src/daily_update.dart';
+export 'src/embedded_cover.dart';
 export 'src/engine_binaries.dart';
 export 'src/ffmpeg_tag_writer.dart';
 export 'src/folder_library.dart';

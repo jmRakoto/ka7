@@ -35,6 +35,7 @@ import 'platform/android_folders.dart';
 import 'platform/android_library.dart';
 import 'platform/android_tags.dart';
 import 'platform/user_folders.dart';
+import 'widgets/loaded_image.dart';
 import 'settings/app_settings.dart';
 
 /// This build's version, given by the packaging scripts
@@ -128,10 +129,19 @@ Future<Ka7App> _desktop(Ka7Store store, Directory support) async {
     (b) => b.updateYtDlp(),
     manages: (ytDlp) => ytDlp.startsWith(binaries.folder),
   );
+  // Covers inside the music files, read out by the ffmpeg found (once found,
+  // not looked for again at each cover).
+  String? ffmpeg;
+  final covers = EmbeddedCovers(
+    ffmpeg: () async => ffmpeg ??= (await binaries.check()).ffmpeg,
+    run: (executable, arguments) =>
+        Process.run(executable, arguments, stdoutEncoding: null),
+  );
   return Ka7App(
     thumbnail: _thumbnail,
     mediaBackend: _player ? MediaKitBackend.new : null,
     picture: NetworkImage.new,
+    artwork: (file) => LoadedImage(file, covers.of),
     engineSetup: daily,
     // « Modifier les infos »: with the ffmpeg found when saving.
     tagWriter: EngineTagWriter(binaries, run: Process.run),
@@ -217,6 +227,7 @@ Future<Ka7App> _mobile(Ka7Store store) async {
     );
     final notifier = AndroidRunNotifier();
     final mediaStore = AndroidMediaStore();
+    final library = AndroidLibrarySource();
     String folderOf(MediaFormat format) =>
         folders[format == MediaFormat.mp4 ? format : MediaFormat.mp3]!;
     final daily = _daily(
@@ -283,7 +294,9 @@ Future<Ka7App> _mobile(Ka7Store store) async {
       ),
       pickDestination: pickAndroidFolder,
       // Every song of the phone (Music tab), from MediaStore.
-      librarySource: AndroidLibrarySource(),
+      librarySource: library,
+      // Album covers, read by Android.
+      artwork: (address) => LoadedImage(address, library.artwork),
       // « Modifier les infos »: any song, with the user's OK for others'.
       tagWriter: AndroidTagWriter(
         run: Process.run,

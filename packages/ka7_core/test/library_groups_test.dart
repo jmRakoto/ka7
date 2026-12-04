@@ -257,4 +257,60 @@ void main() {
       ]);
     });
   });
+
+  group('searchArtists', () {
+    final artists = artistsOf([
+      _track('Tsy Ferana', artist: 'Erick Manana'),
+      _track('Hira', artist: 'Mahaleo'),
+      _track('Raha', artist: 'Mahaleo feat. Dama'),
+      _track('Lalana'),
+    ]);
+
+    test('every word in the name, without case or accents', () {
+      expect(
+        [for (final a in searchArtists(artists, 'MANANA erick')) a.name],
+        ['Erick Manana'],
+      );
+      expect(
+        [for (final a in searchArtists(artists, 'mahaléo')) a.name],
+        ['Mahaleo'],
+      );
+      expect(searchArtists(artists, 'hira'), isEmpty);
+    });
+
+    test('an empty search keeps all, the unknown artist last', () {
+      expect(
+        [for (final a in searchArtists(artists, ' ')) a.name],
+        ['Erick Manana', 'Mahaleo', null],
+      );
+    });
+  });
+
+  group('searchAlbums', () {
+    final albums = albumsOf([
+      _track('Tsy Ferana', artist: 'Erick Manana', album: 'Sélection'),
+      _track('Hira', artist: 'Mahaleo', album: 'Zanaka'),
+      _track('Lalana', artist: 'Dama'),
+    ]);
+
+    test('every word, in the album\'s name or its artist', () {
+      expect(
+        [for (final a in searchAlbums(albums, 'selection')) a.title],
+        ['Sélection'],
+      );
+      expect(
+        [for (final a in searchAlbums(albums, 'mahaleo')) a.title],
+        ['Zanaka'],
+      );
+      expect(
+        [for (final a in searchAlbums(albums, 'zanaka mahaleo')) a.title],
+        ['Zanaka'],
+      );
+      expect(searchAlbums(albums, 'hira'), isEmpty);
+    });
+
+    test('an empty search keeps all, in their order', () {
+      expect(searchAlbums(albums, ''), albums);
+    });
+  });
 }

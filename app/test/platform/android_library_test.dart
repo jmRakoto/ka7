@@ -136,4 +136,35 @@ void main() {
       expect(await source.tracks(), isEmpty);
     });
   });
+
+  group('artwork', () {
+    test('asks for the cover of an album, at 512 px', () async {
+      answers['artwork'] = () => Uint8List.fromList([0xff, 0xd8, 1]);
+
+      final bytes = await source.artwork(
+        'content://media/external/audio/albumart/7',
+      );
+
+      expect(bytes, [0xff, 0xd8, 1]);
+      expect(calls.single.method, 'artwork');
+      expect(calls.single.arguments, {
+        'address': 'content://media/external/audio/albumart/7',
+        'size': 512,
+      });
+    });
+
+    test('no cover: null', () async {
+      answers['artwork'] = () => null;
+      expect(await source.artwork('content://x/albumart/9'), isNull);
+    });
+
+    test('a failure: null', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            _channel,
+            (call) async => throw PlatformException(code: 'boom'),
+          );
+      expect(await source.artwork('content://x/albumart/9'), isNull);
+    });
+  });
 }

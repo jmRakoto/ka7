@@ -587,7 +587,29 @@
   },
   "playerEmpty": "Rien à écouter pour l'instant : les titres téléchargés arrivent ici, prêts à lire sans réseau.",
   "playerSearch": "Chercher un titre",
+  "filterAudio": "Audio · {count}",
+  "@filterAudio": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterVideo": "Vidéo · {count}",
+  "@filterVideo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "playerNoMatch": "Aucun titre ne correspond.",
+  "reorderListsHint": "Maintiens une liste puis fais-la glisser pour changer l'ordre.",
+  "reorderTracksHint": "Maintiens un titre puis fais-le glisser pour changer l'ordre.",
+  "musicSearchArtists": "Chercher un artiste",
+  "musicSearchAlbums": "Chercher un album ou un artiste",
+  "musicNoArtistMatch": "Aucun artiste ne correspond.",
+  "musicNoAlbumMatch": "Aucun album ne correspond.",
   "addFolder": "Ajouter un dossier",
   "folderEmpty": "Aucun fichier à lire dans ce dossier : vide, déplacé, ou plus accessible.",
   "playerNotificationChannel": "Lecture",

@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/ka7_logo.dart';
 import '../../widgets/ka7_page.dart';
+import '../../widgets/reorder_hint.dart';
 import '../../widgets/video_thumbnail.dart';
 import '../music/album_cover.dart';
 import '../music/album_screen.dart';
@@ -87,33 +88,74 @@ class PlayerHubScreen extends StatefulWidget {
 /// The four views of the Musique tab.
 enum MusicView { titles, artists, albums, lists }
 
+/// What Titres shows: everything, music only, or videos only.
+enum _Kind { all, audio, video }
+
 class _PlayerHubScreenState extends State<PlayerHubScreen>
     with WidgetsBindingObserver {
   /// The device's music: whether Ka7 may read it; null without a library.
   LibraryAccess? _access;
 
   var _view = MusicView.titles;
+  var _kind = _Kind.all;
 
   /// How many songs each automatic list holds now; empty without stats.
   var _autoCounts = <AutoList, int>{};
-  var _search = '';
+
+  /// What is searched in each view, kept when switching views.
+  final _searches = {
+    for (final view in MusicView.values) view: TextEditingController(),
+  };
+
+  String _query(MusicView view) => _searches[view]!.text.trim();
+
+  /// The search field of [view].
+  Widget _searchField(MusicView view, String hint) => TextField(
+    key: ValueKey(
+      view == MusicView.titles ? 'player-search' : ('music-search', view),
+    ),
+    controller: _searches[view],
+    decoration: InputDecoration(
+      prefixIcon: const Icon(Icons.search),
+      hintText: hint,
+    ),
+    onChanged: (_) => setState(() {}),
+  );
+
+  /// Says nothing matches the search, under its field.
+  Widget _noMatch(String text) => Padding(
+    key: ValueKey(('no-match', text)),
+    padding: const EdgeInsets.symmetric(vertical: 16),
+    child: Text(text),
+  );
   late Future<(List<Song>, List<UserPlaylist>)> _loaded = _load();
 
   /// Each new read of the device's music shows at once.
   StreamSubscription<List<LibraryTrack>>? _read;
 
-  /// The device's music by title; without it (none here, or access
+  /// The device's music by title, with the videos downloaded with Ka7
+  /// (the music library holds none); without it (none here, or access
   /// refused), the files downloaded with Ka7.
   Future<(List<Song>, List<UserPlaylist>)> _load() async {
     final library = widget.library;
     final access = await library?.source.access();
     _access = access;
-    final songs = library != null && access != LibraryAccess.denied
-        ? [
-            for (final track in tracksSorted(library.tracks ?? const []))
-              Song.ofLibrary(track),
-          ]
-        : await _downloaded();
+    final List<Song> songs;
+    if (library != null && access != LibraryAccess.denied) {
+      final tracks = library.tracks ?? const <LibraryTrack>[];
+      final there = {for (final track in tracks) track.location};
+      final videos = [
+        for (final song in await _downloaded())
+          if (song.track.video && !there.contains(song.info.location)) song,
+      ];
+      final songOf = {
+        for (final track in tracks) track: Song.ofLibrary(track),
+        for (final video in videos) video.info: video,
+      };
+      songs = songsOf(tracksSorted(songOf.keys), songOf);
+    } else {
+      songs = await _downloaded();
+    }
     if (widget.stats case final stats?) {
       _autoCounts = {
         for (final list in AutoList.values)
@@ -158,6 +200,10 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
       ),
     );
     if (written == null) return;
+    // Its cover may have changed: read again, not the one kept.
+    for (final cover in {song.info.artwork, written.artwork}.nonNulls) {
+      await widget.artwork?.call(cover).evict();
+    }
     widget.player.updateTrack(Track.ofLibrary(written));
     await widget.library?.put(written);
   }
@@ -213,6 +259,9 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
     widget.shown?.removeListener(_firstShown);
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_read?.cancel());
+    for (final search in _searches.values) {
+      search.dispose();
+    }
     super.dispose();
   }
 
@@ -351,14 +400,30 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
         final (files, playlists) =
             snapshot.data ?? (const <Song>[], const <UserPlaylist>[]);
         final infos = [for (final song in files) song.info];
+        // Albums and artists are music: a downloaded video is in neither.
+        final music = [
+          for (final song in files)
+            if (song.history == null || !song.track.video) song.info,
+        ];
         final songOf = {for (final song in files) song.info: song};
-        final found = searchTracks(infos, _search).toSet();
+        final found = searchTracks(infos, _query(MusicView.titles)).toSet();
+        final videos = files.where((song) => song.track.video).length;
+        // No videos: nothing to choose, everything shown.
+        final kind = videos == 0 ? _Kind.all : _kind;
         final shown = [
           for (final song in files)
-            if (found.contains(song.info)) song,
+            if (found.contains(song.info) &&
+                switch (kind) {
+                  _Kind.all => true,
+                  _Kind.audio => !song.track.video,
+                  _Kind.video => song.track.video,
+                })
+              song,
         ];
-        final artists = artistsOf(infos);
-        final albums = albumsOf(infos);
+        final artists = artistsOf(music);
+        final albums = albumsOf(music);
+        final foundArtists = searchArtists(artists, _query(MusicView.artists));
+        final foundAlbums = searchAlbums(albums, _query(MusicView.albums));
         final phone = MediaQuery.sizeOf(context).width < compactWidth;
         // The device's music read, and none there.
         final empty = _access == null || _access == LibraryAccess.denied
@@ -392,23 +457,31 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
               else if (_view == MusicView.artists)
                 if (artists.isEmpty)
                   EmptyState(empty)
-                else
-                  for (final artist in artists)
+                else ...[
+                  _searchField(MusicView.artists, l10n.musicSearchArtists),
+                  const SizedBox(height: 12),
+                  if (foundArtists.isEmpty) _noMatch(l10n.musicNoArtistMatch),
+                  for (final artist in foundArtists)
                     _ArtistTile(
                       key: ValueKey(('artist', artist.name)),
                       artist: artist,
                       onOpen: () => _openArtist(artist, songOf),
-                    )
+                    ),
+                ]
               else if (_view == MusicView.albums)
                 if (albums.isEmpty)
                   EmptyState(empty)
-                else
+                else ...[
+                  _searchField(MusicView.albums, l10n.musicSearchAlbums),
+                  const SizedBox(height: 12),
+                  if (foundAlbums.isEmpty) _noMatch(l10n.musicNoAlbumMatch),
                   ...albumRows(
-                    albums,
+                    foundAlbums,
                     columns: phone ? 2 : 4,
                     artwork: widget.artwork,
                     onOpen: (album) => _openAlbum(album, songOf),
-                  )
+                  ),
+                ]
               else if (_view == MusicView.lists) ...[
                 if (widget.stats != null) ...[
                   for (final list in AutoList.values)
@@ -464,6 +537,7 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
                     ],
                   ),
                   const SizedBox(height: 12),
+                  if (playlists.length > 1) ReorderHint(l10n.reorderListsHint),
                   // Few lists: built at once, the page scrolls them.
                   ReorderableListView(
                     shrinkWrap: true,
@@ -472,33 +546,37 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
                     onReorderItem: (from, to) =>
                         _orderLists(playlists, from, to),
                     children: [
+                      // A long press anywhere on a list moves it too.
                       for (final (i, playlist) in playlists.indexed)
-                        Card(
+                        ReorderableDelayedDragStartListener(
                           key: ValueKey(('playlist', playlist.id)),
-                          margin: const EdgeInsets.only(bottom: 8),
-                          child: ListTile(
-                            leading: ReorderableDragStartListener(
-                              index: i,
-                              child: const Icon(Icons.drag_handle),
+                          index: i,
+                          child: Card(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            child: ListTile(
+                              leading: ReorderableDragStartListener(
+                                index: i,
+                                child: const Icon(Icons.drag_handle),
+                              ),
+                              title: Row(
+                                children: [
+                                  Icon(
+                                    playlist.isFolder
+                                        ? Icons.folder_outlined
+                                        : Icons.queue_music,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(child: Text(playlist.name)),
+                                ],
+                              ),
+                              subtitle: Text(
+                                playlist.folderLabel ??
+                                    l10n.trackCount(playlist.trackCount),
+                              ),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => _open(playlist),
                             ),
-                            title: Row(
-                              children: [
-                                Icon(
-                                  playlist.isFolder
-                                      ? Icons.folder_outlined
-                                      : Icons.queue_music,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(child: Text(playlist.name)),
-                              ],
-                            ),
-                            subtitle: Text(
-                              playlist.folderLabel ??
-                                  l10n.trackCount(playlist.trackCount),
-                            ),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () => _open(playlist),
                           ),
                         ),
                     ],
@@ -507,14 +585,17 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
               ] else if (files.isEmpty)
                 EmptyState(empty)
               else ...[
-                TextField(
-                  key: const ValueKey('player-search'),
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search),
-                    hintText: l10n.playerSearch,
+                _searchField(MusicView.titles, l10n.playerSearch),
+                if (videos > 0) ...[
+                  const SizedBox(height: 12),
+                  _KindPicker(
+                    key: const ValueKey('music-kind'),
+                    kind: kind,
+                    all: files.length,
+                    videos: videos,
+                    onChanged: (kind) => setState(() => _kind = kind),
                   ),
-                  onChanged: (text) => setState(() => _search = text.trim()),
-                ),
+                ],
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -535,11 +616,7 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
-                if (shown.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Text(l10n.playerNoMatch),
-                  ),
+                if (shown.isEmpty) _noMatch(l10n.playerNoMatch),
                 for (final (i, song) in shown.indexed)
                   SongTile(
                     key: ValueKey(('song', song.info.id, song.info.format)),
@@ -655,6 +732,48 @@ class _ViewPicker extends StatelessWidget {
     return phone
         ? picker
         : Align(alignment: Alignment.centerLeft, child: picker);
+  }
+}
+
+/// Tout · Audio · Vidéo, each with its count, above the titles.
+class _KindPicker extends StatelessWidget {
+  const _KindPicker({
+    super.key,
+    required this.kind,
+    required this.all,
+    required this.videos,
+    required this.onChanged,
+  });
+
+  final _Kind kind;
+  final int all;
+  final int videos;
+  final ValueChanged<_Kind> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final (value, label) in [
+            (_Kind.all, l10n.filterAll(all)),
+            (_Kind.audio, l10n.filterAudio(all - videos)),
+            (_Kind.video, l10n.filterVideo(videos)),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(label),
+                selected: kind == value,
+                showCheckmark: false,
+                onSelected: (_) => onChanged(value),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

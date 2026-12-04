@@ -378,7 +378,29 @@
   "playerLists": "Playlists · {count}",
   "playerEmpty": "Nothing to play yet: downloaded tracks land here, ready to play offline.",
   "playerSearch": "Search a track",
+  "filterAudio": "Audio · {count}",
+  "@filterAudio": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterVideo": "Video · {count}",
+  "@filterVideo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "playerNoMatch": "No track matches.",
+  "reorderListsHint": "Press and hold a list, then drag it to change the order.",
+  "reorderTracksHint": "Press and hold a track, then drag it to change the order.",
+  "musicSearchArtists": "Search an artist",
+  "musicSearchAlbums": "Search an album or artist",
+  "musicNoArtistMatch": "No artist matches.",
+  "musicNoAlbumMatch": "No album matches.",
   "addFolder": "Add a folder",
   "folderEmpty": "No file to play in this folder: empty, moved, or no longer reachable.",
   "playerNotificationChannel": "Playback",

@@ -19,12 +19,17 @@ import java.util.concurrent.Executors
 /**
  * The phone's music for app/lib/platform/android_library.dart:
  * `access` and `request` ("granted" / "denied"), `tracks` (one map per
- * MediaStore song, read off the main thread). Without the permission
+ * MediaStore song, read off the main thread), `artwork` (an album's
+ * cover as bytes, null without one). Without the permission
  * Android 10+ still lists Ka7's own files.
  */
 class LibraryChannel(private val activity: Activity, messenger: BinaryMessenger) {
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor()
+
+    /** Covers on their own threads: a long read of the music never waits for them. */
+    private val covers = Executors.newFixedThreadPool(2)
+
     private var waiting: MethodChannel.Result? = null
 
     private val permission =
@@ -47,9 +52,46 @@ class LibraryChannel(private val activity: Activity, messenger: BinaryMessenger)
                         main.post { result.error("denied", error.message, null) }
                     }
                 }
+                "artwork" -> {
+                    val address = call.argument<String>("address")
+                    val size = call.argument<Int>("size") ?: 512
+                    if (address == null) return@setMethodCallHandler result.success(null)
+                    covers.execute {
+                        val bytes = artwork(Uri.parse(address), size)
+                        main.post { result.success(bytes) }
+                    }
+                }
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /**
+     * An album's cover as JPEG or PNG bytes, from its `albumart` address;
+     * null when it has none. Android 10+: the album's thumbnail (the
+     * `albumart` table is no longer filled there); before, the address read.
+     */
+    private fun artwork(address: Uri, size: Int): ByteArray? = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val album = ContentUris.withAppendedId(
+                MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI,
+                ContentUris.parseId(address),
+            )
+            val bitmap = activity.contentResolver.loadThumbnail(
+                album,
+                android.util.Size(size, size),
+                null,
+            )
+            java.io.ByteArrayOutputStream().use { out ->
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, out)
+                bitmap.recycle()
+                out.toByteArray()
+            }
+        } else {
+            activity.contentResolver.openInputStream(address)?.use { it.readBytes() }
+        }
+    } catch (error: Exception) {
+        null // No cover, gone, or not ours to read: the neutral tile.
     }
 
     private fun granted() =

@@ -1856,11 +1856,59 @@ abstract class AppLocalizations {
   /// **'Chercher un titre'**
   String get playerSearch;
 
+  /// No description provided for @filterAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio · {count}'**
+  String filterAudio(int count);
+
+  /// No description provided for @filterVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo · {count}'**
+  String filterVideo(int count);
+
   /// No description provided for @playerNoMatch.
   ///
   /// In fr, this message translates to:
   /// **'Aucun titre ne correspond.'**
   String get playerNoMatch;
+
+  /// No description provided for @reorderListsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintiens une liste puis fais-la glisser pour changer l\'ordre.'**
+  String get reorderListsHint;
+
+  /// No description provided for @reorderTracksHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintiens un titre puis fais-le glisser pour changer l\'ordre.'**
+  String get reorderTracksHint;
+
+  /// No description provided for @musicSearchArtists.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher un artiste'**
+  String get musicSearchArtists;
+
+  /// No description provided for @musicSearchAlbums.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher un album ou un artiste'**
+  String get musicSearchAlbums;
+
+  /// No description provided for @musicNoArtistMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun artiste ne correspond.'**
+  String get musicNoArtistMatch;
+
+  /// No description provided for @musicNoAlbumMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun album ne correspond.'**
+  String get musicNoAlbumMatch;
 
   /// No description provided for @addFolder.
   ///

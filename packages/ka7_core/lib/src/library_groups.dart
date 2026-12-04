@@ -139,6 +139,21 @@ List<LibraryTrack> searchTracks(Iterable<LibraryTrack> tracks, String query) =>
           track,
     ];
 
+/// The artists holding every word of [query] in their name, in their
+/// order; all of them for an empty query.
+List<ArtistGroup> searchArtists(Iterable<ArtistGroup> artists, String query) =>
+    [
+      for (final artist in artists)
+        if (holdsWords(artist.name ?? '', query)) artist,
+    ];
+
+/// The albums holding every word of [query] in their name or their
+/// artist's, in their order; all of them for an empty query.
+List<AlbumGroup> searchAlbums(Iterable<AlbumGroup> albums, String query) => [
+  for (final album in albums)
+    if (holdsWords('${album.title ?? ''} ${album.artist ?? ''}', query)) album,
+];
+
 List<LibraryTrack> _byNumber(List<LibraryTrack> tracks) =>
     [...tracks]..sort((a, b) {
       final x = a.trackNumber, y = b.trackNumber;

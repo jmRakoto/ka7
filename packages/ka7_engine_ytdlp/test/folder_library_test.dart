@@ -99,6 +99,27 @@ void main() {
     expect(song.fromKa7, isFalse);
   });
 
+  test('a cover in the file: the file itself for artwork', () async {
+    folders['/home/me/Musique'] = [
+      (path: '/home/me/Musique/covered.mp3', modified: _monday),
+      (path: '/home/me/Musique/Mahaleo/song.mp3', modified: _monday),
+    ];
+    answers['/home/me/Musique/covered.mp3'] = ProcessResult(
+      5,
+      0,
+      _fixture('covered_mp3'),
+      '',
+    );
+
+    final tracks = await source().tracks();
+
+    expect(
+      byPath(tracks, '/home/me/Musique/covered.mp3').artwork,
+      '/home/me/Musique/covered.mp3',
+    );
+    expect(byPath(tracks, '/home/me/Musique/Mahaleo/song.mp3').artwork, isNull);
+  });
+
   test('FLAC tags in capitals', () async {
     final song = byPath(
       await source().tracks(),
