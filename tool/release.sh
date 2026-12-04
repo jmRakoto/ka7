@@ -139,7 +139,7 @@ trap 'rm -f "$notes"' EXIT
 
 ## Installer
 
-### Android (7 ou plus récent)
+### Android (7.1 ou plus récent)
 
 1. Sur le téléphone, télécharge **\`Ka7-$version-arm64-v8a.apk\`** ($(size_of "${files[0]}")) ci-dessous (bon choix pour presque tous les téléphones depuis 2017).
 2. Ouvre le fichier. Android demande d'autoriser l'installation depuis cette source (Chrome, Fichiers…) : accepte.
