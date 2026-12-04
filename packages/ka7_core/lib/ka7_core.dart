@@ -18,6 +18,7 @@ export 'src/library.dart';
 export 'src/library_repository.dart';
 export 'src/library_groups.dart';
 export 'src/link_entry.dart';
+export 'src/m3u.dart';
 export 'src/media_files.dart';
 export 'src/news.dart';
 export 'src/play_stats.dart';

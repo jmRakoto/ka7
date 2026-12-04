@@ -1868,6 +1868,72 @@ abstract class AppLocalizations {
   /// **'Vidéo · {count}'**
   String filterVideo(int count);
 
+  /// No description provided for @exportPlaylist.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter (.m3u8)'**
+  String get exportPlaylist;
+
+  /// No description provided for @importPlaylist.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer une liste'**
+  String get importPlaylist;
+
+  /// No description provided for @exportAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout exporter'**
+  String get exportAll;
+
+  /// No description provided for @playlistSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste enregistrée : {where}'**
+  String playlistSaved(String where);
+
+  /// No description provided for @playlistsSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} liste enregistrée} other{{count} listes enregistrées}} dans {where}'**
+  String playlistsSaved(int count, String where);
+
+  /// No description provided for @exportAbsolute.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} titre garde son chemin complet (carte SD ou hors de Musique) : il ne suivra pas une copie.} other{{count} titres gardent leur chemin complet (carte SD ou hors de Musique) : ils ne suivront pas une copie.}}'**
+  String exportAbsolute(int count);
+
+  /// No description provided for @tracksNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} titre introuvable, laissé de côté.} other{{count} titres introuvables, laissés de côté.}}'**
+  String tracksNotFound(int count);
+
+  /// No description provided for @playlistImported.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {name} » importée : {count, plural, one{{count} titre} other{{count} titres}}.'**
+  String playlistImported(String name, int count);
+
+  /// No description provided for @importNothingFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun titre de cette liste n\'est sur cet appareil.'**
+  String get importNothingFound;
+
+  /// No description provided for @playlistSaveFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'enregistrer la liste.'**
+  String get playlistSaveFailed;
+
+  /// No description provided for @playlistReadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de lire ce fichier.'**
+  String get playlistReadFailed;
+
   /// No description provided for @playerNoMatch.
   ///
   /// In fr, this message translates to:

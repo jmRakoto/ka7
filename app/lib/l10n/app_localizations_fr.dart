@@ -1133,6 +1133,76 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get exportPlaylist => 'Exporter (.m3u8)';
+
+  @override
+  String get importPlaylist => 'Importer une liste';
+
+  @override
+  String get exportAll => 'Tout exporter';
+
+  @override
+  String playlistSaved(String where) {
+    return 'Liste enregistrée : $where';
+  }
+
+  @override
+  String playlistsSaved(int count, String where) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listes enregistrées',
+      one: '$count liste enregistrée',
+    );
+    return '$_temp0 dans $where';
+  }
+
+  @override
+  String exportAbsolute(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count titres gardent leur chemin complet (carte SD ou hors de Musique) : ils ne suivront pas une copie.',
+      one:
+          '$count titre garde son chemin complet (carte SD ou hors de Musique) : il ne suivra pas une copie.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tracksNotFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres introuvables, laissés de côté.',
+      one: '$count titre introuvable, laissé de côté.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String playlistImported(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres',
+      one: '$count titre',
+    );
+    return '« $name » importée : $_temp0.';
+  }
+
+  @override
+  String get importNothingFound =>
+      'Aucun titre de cette liste n\'est sur cet appareil.';
+
+  @override
+  String get playlistSaveFailed => 'Impossible d\'enregistrer la liste.';
+
+  @override
+  String get playlistReadFailed => 'Impossible de lire ce fichier.';
+
+  @override
   String get playerNoMatch => 'Aucun titre ne correspond.';
 
   @override

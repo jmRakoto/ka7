@@ -22,6 +22,7 @@ import '../player/track.dart';
 import '../preview/preview_screen.dart';
 import '../queue/queue_screen.dart';
 import '../settings/settings_screen.dart';
+import '../playlists/playlist_m3u.dart';
 
 /// Below this width, the sections move from the sidebar to a bottom bar.
 const _sidebarWidth = 720.0;
@@ -56,6 +57,7 @@ class Ka7Shell extends StatefulWidget {
     this.mediaBackend,
     this.pickMediaFolder,
     this.listMediaFolder,
+    this.playlistFiles,
     this.artwork,
     this.tagWriter,
     this.pickImage,
@@ -113,6 +115,9 @@ class Ka7Shell extends StatefulWidget {
 
   /// The playable files of a folder list.
   final Future<List<MediaFile>> Function(String folder)? listMediaFolder;
+
+  /// Writes and reads M3U8 playlists (Musique › Listes).
+  final PlaylistFiles? playlistFiles;
 
   /// A cover of the device's music, by path or address; null: none shown.
   /// « Modifier les infos » (see [Ka7App.tagWriter], [Ka7App.pickImage]).
@@ -815,6 +820,7 @@ class _Ka7ShellState extends State<Ka7Shell> {
                     null => null,
                   },
                   listFolder: widget.listMediaFolder,
+                  playlistFiles: widget.playlistFiles,
                   library: widget.library,
                   artwork: widget.artwork,
                   stats: widget.store,

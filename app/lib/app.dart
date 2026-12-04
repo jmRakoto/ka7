@@ -16,6 +16,7 @@ import 'platform/run_notifier.dart';
 import 'settings/app_settings.dart';
 import 'theme/ka7_theme.dart';
 import 'widgets/ka7_splash.dart';
+import 'features/playlists/playlist_m3u.dart';
 
 /// The engines built once yt-dlp and ffmpeg are found.
 typedef Engines = ({Extractor extractor, Downloader downloader});
@@ -52,6 +53,7 @@ class Ka7App extends StatefulWidget {
     this.mediaBackend,
     this.pickMediaFolder,
     this.listMediaFolder,
+    this.playlistFiles,
     this.artwork,
     this.tagWriter,
     this.pickImage,
@@ -72,6 +74,9 @@ class Ka7App extends StatefulWidget {
 
   /// The playable files of a folder, read each time its list opens.
   final Future<List<MediaFile>> Function(String folder)? listMediaFolder;
+
+  /// Writes and reads M3U8 playlists; null: no export nor import.
+  final PlaylistFiles? playlistFiles;
 
   /// A cover of the device's music, by path or address; null: none shown.
   final ImageProvider Function(String artwork)? artwork;
@@ -267,6 +272,7 @@ class _Ka7AppState extends State<Ka7App> {
       mediaBackend: widget.mediaBackend,
       pickMediaFolder: widget.pickMediaFolder,
       listMediaFolder: widget.listMediaFolder,
+      playlistFiles: widget.playlistFiles,
       artwork: widget.artwork,
       tagWriter: widget.tagWriter,
       pickImage: widget.pickImage,

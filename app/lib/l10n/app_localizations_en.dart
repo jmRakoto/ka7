@@ -1112,6 +1112,76 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get exportPlaylist => 'Export (.m3u8)';
+
+  @override
+  String get importPlaylist => 'Import a playlist';
+
+  @override
+  String get exportAll => 'Export all';
+
+  @override
+  String playlistSaved(String where) {
+    return 'Playlist saved: $where';
+  }
+
+  @override
+  String playlistsSaved(int count, String where) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlists saved',
+      one: '$count playlist saved',
+    );
+    return '$_temp0 in $where';
+  }
+
+  @override
+  String exportAbsolute(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count tracks keep their full path (SD card or outside Music): they won\'t follow a copy.',
+      one:
+          '$count track keeps its full path (SD card or outside Music): it won\'t follow a copy.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tracksNotFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks not found, left out.',
+      one: '$count track not found, left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String playlistImported(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '$count track',
+    );
+    return '“$name” imported: $_temp0.';
+  }
+
+  @override
+  String get importNothingFound =>
+      'None of this playlist\'s tracks are on this device.';
+
+  @override
+  String get playlistSaveFailed => 'Couldn\'t save the playlist.';
+
+  @override
+  String get playlistReadFailed => 'Couldn\'t read this file.';
+
+  @override
   String get playerNoMatch => 'No track matches.';
 
   @override

@@ -394,6 +394,58 @@
       }
     }
   },
+  "exportPlaylist": "Export (.m3u8)",
+  "importPlaylist": "Import a playlist",
+  "exportAll": "Export all",
+  "playlistSaved": "Playlist saved: {where}",
+  "@playlistSaved": {
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistsSaved": "{count, plural, one{{count} playlist saved} other{{count} playlists saved}} in {where}",
+  "@playlistsSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "exportAbsolute": "{count, plural, one{{count} track keeps its full path (SD card or outside Music): it won't follow a copy.} other{{count} tracks keep their full path (SD card or outside Music): they won't follow a copy.}}",
+  "@exportAbsolute": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tracksNotFound": "{count, plural, one{{count} track not found, left out.} other{{count} tracks not found, left out.}}",
+  "@tracksNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistImported": "“{name}” imported: {count, plural, one{{count} track} other{{count} tracks}}.",
+  "@playlistImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNothingFound": "None of this playlist's tracks are on this device.",
+  "playlistSaveFailed": "Couldn't save the playlist.",
+  "playlistReadFailed": "Couldn't read this file.",
   "playerNoMatch": "No track matches.",
   "reorderListsHint": "Press and hold a list, then drag it to change the order.",
   "reorderTracksHint": "Press and hold a track, then drag it to change the order.",

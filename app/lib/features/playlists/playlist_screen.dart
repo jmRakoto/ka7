@@ -8,6 +8,8 @@ import '../../widgets/reorder_hint.dart';
 import '../player/player_controller.dart';
 import '../player/track.dart';
 import 'add_to_playlist.dart';
+import 'm3u_actions.dart';
+import 'playlist_m3u.dart';
 
 /// One playlist: play it, reorder, remove, rename, delete.
 class PlaylistScreen extends StatefulWidget {
@@ -19,7 +21,11 @@ class PlaylistScreen extends StatefulWidget {
     this.listFolder,
     this.pickFolder,
     this.music,
+    this.files,
   });
+
+  /// Writes M3U8 playlists (« Exporter »); null: not offered.
+  final PlaylistFiles? files;
 
   /// What « Ajouter des titres » offers: the Musique tab's songs; null:
   /// the files downloaded with Ka7.
@@ -39,7 +45,7 @@ class PlaylistScreen extends StatefulWidget {
   State<PlaylistScreen> createState() => _PlaylistScreenState();
 }
 
-enum _Action { rename, delete }
+enum _Action { export, rename, delete }
 
 class _PlaylistScreenState extends State<PlaylistScreen> {
   late var _name = widget.playlist.name;
@@ -103,6 +109,30 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     });
   }
 
+  /// As a `<name>.m3u8` file: where each song is, no song copied.
+  Future<void> _export() async {
+    final playlist = widget.playlist;
+    final music = await widget.music?.call() ?? const <PickableTrack>[];
+    if (!mounted) return;
+    await exportPlaylists(
+      context,
+      playlists: [
+        UserPlaylist(
+          id: playlist.id,
+          name: _name,
+          trackCount: playlist.trackCount,
+          folder: playlist.folder,
+          folderLabel: playlist.folderLabel,
+        ),
+      ],
+      store: widget.store,
+      files: widget.files!,
+      listFolder: widget.listFolder,
+      locate: widget.player.locate,
+      music: music,
+    );
+  }
+
   Future<void> _rename() async {
     final l10n = AppLocalizations.of(context);
     final name = await askPlaylistName(
@@ -152,10 +182,19 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
           PopupMenuButton<_Action>(
             tooltip: l10n.playlistActions,
             onSelected: (action) => switch (action) {
+              _Action.export => _export(),
               _Action.rename => _rename(),
               _Action.delete => _delete(),
             },
             itemBuilder: (context) => [
+              if (widget.files != null)
+                PopupMenuItem(
+                  value: _Action.export,
+                  child: ListTile(
+                    leading: const Icon(Icons.save_alt),
+                    title: Text(l10n.exportPlaylist),
+                  ),
+                ),
               PopupMenuItem(
                 value: _Action.rename,
                 child: ListTile(

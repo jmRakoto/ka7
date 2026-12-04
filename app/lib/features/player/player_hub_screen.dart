@@ -19,6 +19,8 @@ import '../music/edit_tags_screen.dart';
 import '../music/song.dart';
 import '../music/song_tile.dart';
 import '../playlists/add_to_playlist.dart';
+import '../playlists/m3u_actions.dart';
+import '../playlists/playlist_m3u.dart';
 import '../playlists/playlist_screen.dart';
 import '../preview/durations.dart';
 import 'player_controller.dart';
@@ -43,7 +45,11 @@ class PlayerHubScreen extends StatefulWidget {
     this.tagWriter,
     this.pickImage,
     this.shown,
+    this.playlistFiles,
   });
+
+  /// Writes and reads M3U8 playlists; null: no export nor import.
+  final PlaylistFiles? playlistFiles;
 
   /// Writes the tags of a song (« Modifier les infos »); null: not offered.
   /// Whether Musique is on screen. The first time it is, with no access
@@ -383,13 +389,44 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
           listFolder: widget.listFolder,
           pickFolder: widget.pickFolder,
           // Everything in Musique, as Titres shows it.
-          music: () async => [
-            for (final song in (await _loaded).$1) song.pickable,
-          ],
+          music: _music,
+          files: widget.playlistFiles,
         ),
       ),
     );
     if (mounted) _reload();
+  }
+
+  /// Everything in Musique, as Titres shows it.
+  Future<List<PickableTrack>> _music() async => [
+    for (final song in (await _loaded).$1) song.pickable,
+  ];
+
+  Future<void> _exportAll(List<UserPlaylist> playlists) async {
+    final music = await _music();
+    if (!mounted) return;
+    await exportPlaylists(
+      context,
+      playlists: playlists,
+      store: widget.store,
+      files: widget.playlistFiles!,
+      listFolder: widget.listFolder,
+      locate: widget.player.locate,
+      music: music,
+    );
+  }
+
+  Future<void> _import() async {
+    final music = await _music();
+    if (!mounted) return;
+    final made = await importM3u(
+      context,
+      store: widget.store,
+      files: widget.playlistFiles!,
+      music: music,
+      locate: widget.player.locate,
+    );
+    if (made && mounted) _reload();
   }
 
   Future<void> _addToPlaylist(List<Song> songs) async {
@@ -521,6 +558,19 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
                         icon: const Icon(Icons.create_new_folder_outlined),
                         label: Text(l10n.addFolder),
                       ),
+                    if (widget.playlistFiles != null) ...[
+                      OutlinedButton.icon(
+                        onPressed: _import,
+                        icon: const Icon(Icons.file_open_outlined),
+                        label: Text(l10n.importPlaylist),
+                      ),
+                      if (playlists.isNotEmpty)
+                        OutlinedButton.icon(
+                          onPressed: () => _exportAll(playlists),
+                          icon: const Icon(Icons.save_alt),
+                          label: Text(l10n.exportAll),
+                        ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 12),

@@ -603,6 +603,58 @@
       }
     }
   },
+  "exportPlaylist": "Exporter (.m3u8)",
+  "importPlaylist": "Importer une liste",
+  "exportAll": "Tout exporter",
+  "playlistSaved": "Liste enregistrée : {where}",
+  "@playlistSaved": {
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistsSaved": "{count, plural, one{{count} liste enregistrée} other{{count} listes enregistrées}} dans {where}",
+  "@playlistsSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "exportAbsolute": "{count, plural, one{{count} titre garde son chemin complet (carte SD ou hors de Musique) : il ne suivra pas une copie.} other{{count} titres gardent leur chemin complet (carte SD ou hors de Musique) : ils ne suivront pas une copie.}}",
+  "@exportAbsolute": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tracksNotFound": "{count, plural, one{{count} titre introuvable, laissé de côté.} other{{count} titres introuvables, laissés de côté.}}",
+  "@tracksNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistImported": "« {name} » importée : {count, plural, one{{count} titre} other{{count} titres}}.",
+  "@playlistImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNothingFound": "Aucun titre de cette liste n'est sur cet appareil.",
+  "playlistSaveFailed": "Impossible d'enregistrer la liste.",
+  "playlistReadFailed": "Impossible de lire ce fichier.",
   "playerNoMatch": "Aucun titre ne correspond.",
   "reorderListsHint": "Maintiens une liste puis fais-la glisser pour changer l'ordre.",
   "reorderTracksHint": "Maintiens un titre puis fais-le glisser pour changer l'ordre.",

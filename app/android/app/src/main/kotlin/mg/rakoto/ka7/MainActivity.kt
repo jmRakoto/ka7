@@ -25,6 +25,7 @@ class MainActivity : AudioServiceActivity() {
         YtDlpChannel(applicationContext, messenger)
         BackgroundChannel(this, messenger)
         MediaStoreChannel(applicationContext, messenger)
+        PlaylistChannel(applicationContext, messenger)
         library = LibraryChannel(this, messenger)
         tags = TagChannel(this, messenger)
         folders = FolderPicker(this, messenger)

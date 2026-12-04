@@ -33,6 +33,8 @@ import 'platform/open_url.dart';
 import 'platform/shared_links.dart';
 import 'platform/android_folders.dart';
 import 'platform/android_library.dart';
+import 'platform/android_playlists.dart';
+import 'platform/desktop_playlists.dart';
 import 'platform/android_tags.dart';
 import 'platform/user_folders.dart';
 import 'widgets/loaded_image.dart';
@@ -188,6 +190,13 @@ Future<Ka7App> _desktop(Ka7Store store, Directory support) async {
           : (folder: path, label: folderLabel(path, home: home));
     },
     listMediaFolder: listFolderMedia,
+    // M3U8 playlists: in a folder picked, the music folder first.
+    playlistFiles: DesktopPlaylistFiles(
+      chooseFolder: () async => FilePicker.getDirectoryPath(
+        initialDirectory: File(await folder(UserFolder.music)).parent.path,
+      ),
+      chooseFile: _pickPlaylistFile,
+    ),
     acceptDrops: true,
     appVersion: _appVersion,
     latestRelease: _latestRelease,
@@ -323,6 +332,8 @@ Future<Ka7App> _mobile(Ka7Store store) async {
         null => null,
       },
       listMediaFolder: listAndroidFolder,
+      // M3U8 playlists, in Music/Playlists.
+      playlistFiles: AndroidPlaylistFiles(chooseFile: _pickPlaylistFile),
       // Downloaded first to the app's own folder, no picker: MediaStore files them.
       defaultFolders: folders,
     );
@@ -391,6 +402,21 @@ Future<String?> _pickLinksFile() async {
   );
   if (files.isEmpty) return null;
   return utf8.decode(await files.first.readAsBytes(), allowMalformed: true);
+}
+
+/// An `.m3u8` or `.m3u` playlist to import: its path, or null. Any file
+/// where the system cannot filter by these extensions.
+Future<String?> _pickPlaylistFile() async {
+  List<PlatformFile> files;
+  try {
+    files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['m3u8', 'm3u'],
+    );
+  } on Object {
+    files = await FilePicker.pickFiles();
+  }
+  return files.isEmpty ? null : files.first.path;
 }
 
 /// A picture for a cover (« Changer la pochette »): its path, or null.
