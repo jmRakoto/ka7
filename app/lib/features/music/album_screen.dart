@@ -17,7 +17,11 @@ class AlbumScreen extends StatelessWidget {
     required this.songs,
     required this.player,
     this.artwork,
+    this.onAddToPlaylist,
   });
+
+  /// Adds songs to a playlist the user picks; null: not offered.
+  final void Function(List<Song> songs)? onAddToPlaylist;
 
   final AlbumGroup album;
 
@@ -67,7 +71,11 @@ class AlbumScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          PlayButtons(player: player, songs: songs),
+          PlayButtons(
+            player: player,
+            songs: songs,
+            onAddToPlaylist: onAddToPlaylist,
+          ),
           const SizedBox(height: 12),
           for (final (i, song) in songs.indexed)
             SongTile(
@@ -79,6 +87,10 @@ class AlbumScreen extends StatelessWidget {
               onPlay: () => playSongs(player, songs, start: i),
               onPlayNext: () => player.playNext(song.track),
               onEnqueue: () => player.enqueue(song.track),
+              onAddToPlaylist: switch (onAddToPlaylist) {
+                final add? => () => add([song]),
+                null => null,
+              },
             ),
         ],
       ),
@@ -86,12 +98,19 @@ class AlbumScreen extends StatelessWidget {
   }
 }
 
-/// « Tout lire » and « Lecture aléatoire » for [songs].
+/// « Tout lire » and « Lecture aléatoire » for [songs]; « Ajouter à une
+/// liste… » for all of them when [onAddToPlaylist] is given.
 class PlayButtons extends StatelessWidget {
-  const PlayButtons({super.key, required this.player, required this.songs});
+  const PlayButtons({
+    super.key,
+    required this.player,
+    required this.songs,
+    this.onAddToPlaylist,
+  });
 
   final PlayerController player;
   final List<Song> songs;
+  final void Function(List<Song> songs)? onAddToPlaylist;
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +131,12 @@ class PlayButtons extends StatelessWidget {
           icon: const Icon(Icons.shuffle),
           label: Text(l10n.shuffleAll),
         ),
+        if (onAddToPlaylist case final add?)
+          OutlinedButton.icon(
+            onPressed: songs.isEmpty ? null : () => add(songs),
+            icon: const Icon(Icons.playlist_add),
+            label: Text(l10n.addToPlaylist),
+          ),
       ],
     );
   }

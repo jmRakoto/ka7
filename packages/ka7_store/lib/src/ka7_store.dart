@@ -102,7 +102,22 @@ final class PlaylistTrack {
     required this.title,
     required this.format,
     required this.path,
-  });
+    this.otherFormat,
+    this.libraryId,
+  }) : assert(format != null || otherFormat != null);
+
+  /// A song of the music library: any format, opened where it is.
+  factory PlaylistTrack.ofLibrary(LibraryTrack track) {
+    final format = MediaFormat.values.asNameMap()[track.format];
+    return PlaylistTrack(
+      videoId: track.id,
+      title: track.title,
+      format: format,
+      otherFormat: format == null ? track.format : null,
+      path: track.location,
+      libraryId: track.id,
+    );
+  }
 
   /// From a successful line of the history.
   factory PlaylistTrack.of(HistoryItem item) => PlaylistTrack(
@@ -114,21 +129,35 @@ final class PlaylistTrack {
 
   final String videoId;
   final String title;
-  final MediaFormat format;
+
+  /// A format Ka7 makes; null for another one ([otherFormat]).
+  final MediaFormat? format;
+
+  /// The file's own format (`flac`, `ogg`…) when Ka7 does not make it.
+  final String? otherFormat;
 
   /// The file to play.
   final String path;
+
+  /// `LibraryTrack.id` of a song of the music library; null otherwise.
+  final String? libraryId;
+
+  /// Its format as written: `mp3`, `flac`…
+  String get formatName => format?.name ?? otherFormat!;
 
   @override
   bool operator ==(Object other) =>
       other is PlaylistTrack &&
       other.videoId == videoId &&
       other.format == format &&
+      other.otherFormat == otherFormat &&
       other.path == path &&
-      other.title == title;
+      other.title == title &&
+      other.libraryId == libraryId;
 
   @override
-  int get hashCode => Object.hash(videoId, format, path, title);
+  int get hashCode =>
+      Object.hash(videoId, format, otherFormat, path, title, libraryId);
 }
 
 /// Ka7's memory between two launches: archive and history, in one SQLite file.
@@ -414,8 +443,12 @@ final class Ka7Store implements Archive, PlayStats, LibraryIndex {
         PlaylistTrack(
           videoId: row.videoId,
           title: row.title,
-          format: MediaFormat.values.byName(row.format),
+          format: MediaFormat.values.asNameMap()[row.format],
+          otherFormat: MediaFormat.values.asNameMap().containsKey(row.format)
+              ? null
+              : row.format,
           path: row.path,
+          libraryId: row.libraryId,
         ),
     ];
   }
@@ -425,6 +458,15 @@ final class Ka7Store implements Archive, PlayStats, LibraryIndex {
       _db.transaction(() async {
         final tracks = await playlistTracks(id);
         await _insertTrack(id, tracks.length, track);
+      });
+
+  /// Appends [tracks] at the end of playlist [id], in their order.
+  Future<void> addAllToPlaylist(int id, List<PlaylistTrack> tracks) =>
+      _db.transaction(() async {
+        final start = (await playlistTracks(id)).length;
+        for (final (i, track) in tracks.indexed) {
+          await _insertTrack(id, start + i, track);
+        }
       });
 
   /// Replaces the tracks of playlist [id]: to remove or reorder.
@@ -447,8 +489,9 @@ final class Ka7Store implements Archive, PlayStats, LibraryIndex {
               position: position,
               videoId: track.videoId,
               title: track.title,
-              format: track.format.name,
+              format: track.formatName,
               path: track.path,
+              libraryId: Value(track.libraryId),
             ),
           );
 

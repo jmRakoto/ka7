@@ -3,13 +3,16 @@ import 'package:ka7_core/ka7_core.dart';
 import 'package:ka7_store/ka7_store.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../music/song.dart';
 
-/// Picks one of the user's playlists, or makes a new one, and adds [track]
-/// at its end.
+export '../music/song.dart' show PickableTrack;
+
+/// Picks one of the user's playlists, or makes a new one, and adds
+/// [tracks] at its end, in their order.
 Future<void> addToPlaylist(
   BuildContext context,
   Ka7Store store,
-  PlaylistTrack track,
+  List<PlaylistTrack> tracks,
 ) async {
   final l10n = AppLocalizations.of(context);
   // A folder list follows its folder: nothing to add by hand.
@@ -50,7 +53,7 @@ Future<void> addToPlaylist(
   };
   if (target == null) return;
   final (id, name) = target;
-  await store.addToPlaylist(id, track);
+  await store.addAllToPlaylist(id, tracks);
   if (!context.mounted) return;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -58,14 +61,14 @@ Future<void> addToPlaylist(
 }
 
 /// Downloaded files, newest first, each title and format once.
-Future<List<PlaylistTrack>> libraryTracks(Ka7Store store) async {
+Future<List<PickableTrack>> libraryTracks(Ka7Store store) async {
   final seen = <(String, MediaFormat)>{};
   return [
     for (final item in await store.history())
       if (item.status == HistoryStatus.succeeded &&
           item.path != null &&
           seen.add((item.videoId, item.format)))
-        PlaylistTrack.of(item),
+        (track: PlaylistTrack.of(item), artist: null, album: item.album),
   ];
 }
 
@@ -85,12 +88,12 @@ PlaylistTrack trackOfFile(MediaFile file) {
   );
 }
 
-/// Lets the user tick tracks to add, from the downloaded [library] or from
-/// a folder they pick; null when cancelled. Tracks whose path is in
+/// Lets the user tick tracks to add, from the Musique tab's [library] or
+/// from a folder they pick; null when cancelled. Tracks whose path is in
 /// [present] are left out.
 Future<List<PlaylistTrack>?> pickTracks(
   BuildContext context, {
-  required List<PlaylistTrack> library,
+  required List<PickableTrack> library,
   Set<String> present = const {},
   Future<({String folder, String label})?> Function()? pickFolder,
   Future<List<MediaFile>> Function(String folder)? listFolder,
@@ -98,8 +101,8 @@ Future<List<PlaylistTrack>?> pickTracks(
   context: context,
   builder: (context) => _TrackPicker(
     library: [
-      for (final track in library)
-        if (!present.contains(track.path)) track,
+      for (final pickable in library)
+        if (!present.contains(pickable.track.path)) pickable,
     ],
     present: present,
     pickFolder: listFolder == null ? null : pickFolder,
@@ -109,6 +112,9 @@ Future<List<PlaylistTrack>?> pickTracks(
 
 enum _Source { library, folder }
 
+/// Everything, music only, or videos only.
+enum _Kind { all, audio, video }
+
 class _TrackPicker extends StatefulWidget {
   const _TrackPicker({
     required this.library,
@@ -117,7 +123,7 @@ class _TrackPicker extends StatefulWidget {
     required this.listFolder,
   });
 
-  final List<PlaylistTrack> library;
+  final List<PickableTrack> library;
   final Set<String> present;
   final Future<({String folder, String label})?> Function()? pickFolder;
   final Future<List<MediaFile>> Function(String folder)? listFolder;
@@ -129,12 +135,13 @@ class _TrackPicker extends StatefulWidget {
 class _TrackPickerState extends State<_TrackPicker> {
   var _source = _Source.library;
   var _search = '';
+  var _kind = _Kind.all;
 
   /// In the order they were shown, whatever the source or the search.
   final _ticked = <PlaylistTrack>{};
 
   String? _folderLabel;
-  List<PlaylistTrack> _folderTracks = const [];
+  List<PickableTrack> _folderTracks = const [];
 
   Future<void> _chooseFolder() async {
     final picked = await widget.pickFolder!();
@@ -145,7 +152,8 @@ class _TrackPickerState extends State<_TrackPicker> {
       _folderLabel = picked.label;
       _folderTracks = [
         for (final file in files)
-          if (!widget.present.contains(file.path)) trackOfFile(file),
+          if (!widget.present.contains(file.path))
+            (track: trackOfFile(file), artist: null, album: null),
       ];
     });
   }
@@ -153,14 +161,36 @@ class _TrackPickerState extends State<_TrackPicker> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final all = [...widget.library, ..._folderTracks];
-    final shown = [
-      for (final track in switch (_source) {
-        _Source.library => widget.library,
-        _Source.folder => _folderTracks,
-      })
-        if (holdsWords(track.title, _search)) track,
+    final all = [
+      for (final pickable in [...widget.library, ..._folderTracks])
+        pickable.track,
     ];
+    final from = switch (_source) {
+      _Source.library => widget.library,
+      _Source.folder => _folderTracks,
+    };
+    bool isVideo(PickableTrack pickable) =>
+        pickable.track.format == MediaFormat.mp4;
+    final videos = from.where(isVideo).length;
+    // No videos: nothing to choose, everything shown.
+    final kind = videos == 0 ? _Kind.all : _kind;
+    final shown = [
+      for (final pickable in from)
+        if (holdsWords(
+              '${pickable.track.title} ${pickable.artist ?? ''} '
+              '${pickable.album ?? ''}',
+              _search,
+            ) &&
+            switch (kind) {
+              _Kind.all => true,
+              _Kind.audio => !isVideo(pickable),
+              _Kind.video => isVideo(pickable),
+            })
+          pickable.track,
+    ];
+    final artistOf = {
+      for (final pickable in from) pickable.track: pickable.artist,
+    };
     return AlertDialog(
       title: Text(l10n.addTracksTitle),
       content: SizedBox(
@@ -196,6 +226,30 @@ class _TrackPickerState extends State<_TrackPicker> {
                 hintText: l10n.playerSearch,
               ),
             ),
+            if (videos > 0) ...[
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final (value, label) in [
+                      (_Kind.all, l10n.filterAll(from.length)),
+                      (_Kind.audio, l10n.filterAudio(from.length - videos)),
+                      (_Kind.video, l10n.filterVideo(videos)),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(label),
+                          selected: kind == value,
+                          showCheckmark: false,
+                          onSelected: (_) => setState(() => _kind = value),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
             if (_source == _Source.folder) ...[
               const SizedBox(height: 8),
               Align(
@@ -217,25 +271,31 @@ class _TrackPickerState extends State<_TrackPicker> {
                         _ => l10n.addTracksNone,
                       }, textAlign: TextAlign.center),
                     )
-                  : ListView(
-                      children: [
-                        for (final track in shown)
-                          CheckboxListTile(
-                            key: ValueKey(('pick', track.path)),
-                            value: _ticked.contains(track),
-                            onChanged: (on) => setState(
-                              () => on == true
-                                  ? _ticked.add(track)
-                                  : _ticked.remove(track),
-                            ),
-                            title: Text(
-                              track.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: Text(track.format.name.toUpperCase()),
+                  // Thousands of songs: only those on screen are built.
+                  : ListView.builder(
+                      itemCount: shown.length,
+                      itemBuilder: (context, i) {
+                        final track = shown[i];
+                        final format = track.formatName.toUpperCase();
+                        return CheckboxListTile(
+                          key: ValueKey(('pick', track.path)),
+                          value: _ticked.contains(track),
+                          onChanged: (on) => setState(
+                            () => on == true
+                                ? _ticked.add(track)
+                                : _ticked.remove(track),
                           ),
-                      ],
+                          title: Text(
+                            track.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(switch (artistOf[track]) {
+                            final artist? => '$artist · $format',
+                            null => format,
+                          }),
+                        );
+                      },
                     ),
             ),
           ],

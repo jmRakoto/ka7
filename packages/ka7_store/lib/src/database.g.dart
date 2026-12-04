@@ -2547,6 +2547,17 @@ class $PlaylistTracksTable extends PlaylistTracks
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _libraryIdMeta = const VerificationMeta(
+    'libraryId',
+  );
+  @override
+  late final GeneratedColumn<String> libraryId = GeneratedColumn<String>(
+    'library_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2556,6 +2567,7 @@ class $PlaylistTracksTable extends PlaylistTracks
     title,
     format,
     path,
+    libraryId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2620,6 +2632,12 @@ class $PlaylistTracksTable extends PlaylistTracks
     } else if (isInserting) {
       context.missing(_pathMeta);
     }
+    if (data.containsKey('library_id')) {
+      context.handle(
+        _libraryIdMeta,
+        libraryId.isAcceptableOrUnknown(data['library_id']!, _libraryIdMeta),
+      );
+    }
     return context;
   }
 
@@ -2657,6 +2675,10 @@ class $PlaylistTracksTable extends PlaylistTracks
         DriftSqlType.string,
         data['${effectivePrefix}path'],
       )!,
+      libraryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}library_id'],
+      ),
     );
   }
 
@@ -2676,9 +2698,13 @@ class PlaylistTrackRow extends DataClass
   final String videoId;
   final String title;
 
-  /// [MediaFormat.name].
+  /// [MediaFormat.name], or the file's own format (`flac`…) for a song of
+  /// the music library.
   final String format;
   final String path;
+
+  /// `LibraryTrack.id` of a song of the music library; null otherwise (v11).
+  final String? libraryId;
   const PlaylistTrackRow({
     required this.id,
     required this.playlist,
@@ -2687,6 +2713,7 @@ class PlaylistTrackRow extends DataClass
     required this.title,
     required this.format,
     required this.path,
+    this.libraryId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2698,6 +2725,9 @@ class PlaylistTrackRow extends DataClass
     map['title'] = Variable<String>(title);
     map['format'] = Variable<String>(format);
     map['path'] = Variable<String>(path);
+    if (!nullToAbsent || libraryId != null) {
+      map['library_id'] = Variable<String>(libraryId);
+    }
     return map;
   }
 
@@ -2710,6 +2740,9 @@ class PlaylistTrackRow extends DataClass
       title: Value(title),
       format: Value(format),
       path: Value(path),
+      libraryId: libraryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(libraryId),
     );
   }
 
@@ -2726,6 +2759,7 @@ class PlaylistTrackRow extends DataClass
       title: serializer.fromJson<String>(json['title']),
       format: serializer.fromJson<String>(json['format']),
       path: serializer.fromJson<String>(json['path']),
+      libraryId: serializer.fromJson<String?>(json['libraryId']),
     );
   }
   @override
@@ -2739,6 +2773,7 @@ class PlaylistTrackRow extends DataClass
       'title': serializer.toJson<String>(title),
       'format': serializer.toJson<String>(format),
       'path': serializer.toJson<String>(path),
+      'libraryId': serializer.toJson<String?>(libraryId),
     };
   }
 
@@ -2750,6 +2785,7 @@ class PlaylistTrackRow extends DataClass
     String? title,
     String? format,
     String? path,
+    Value<String?> libraryId = const Value.absent(),
   }) => PlaylistTrackRow(
     id: id ?? this.id,
     playlist: playlist ?? this.playlist,
@@ -2758,6 +2794,7 @@ class PlaylistTrackRow extends DataClass
     title: title ?? this.title,
     format: format ?? this.format,
     path: path ?? this.path,
+    libraryId: libraryId.present ? libraryId.value : this.libraryId,
   );
   PlaylistTrackRow copyWithCompanion(PlaylistTracksCompanion data) {
     return PlaylistTrackRow(
@@ -2768,6 +2805,7 @@ class PlaylistTrackRow extends DataClass
       title: data.title.present ? data.title.value : this.title,
       format: data.format.present ? data.format.value : this.format,
       path: data.path.present ? data.path.value : this.path,
+      libraryId: data.libraryId.present ? data.libraryId.value : this.libraryId,
     );
   }
 
@@ -2780,14 +2818,23 @@ class PlaylistTrackRow extends DataClass
           ..write('videoId: $videoId, ')
           ..write('title: $title, ')
           ..write('format: $format, ')
-          ..write('path: $path')
+          ..write('path: $path, ')
+          ..write('libraryId: $libraryId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, playlist, position, videoId, title, format, path);
+  int get hashCode => Object.hash(
+    id,
+    playlist,
+    position,
+    videoId,
+    title,
+    format,
+    path,
+    libraryId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2798,7 +2845,8 @@ class PlaylistTrackRow extends DataClass
           other.videoId == this.videoId &&
           other.title == this.title &&
           other.format == this.format &&
-          other.path == this.path);
+          other.path == this.path &&
+          other.libraryId == this.libraryId);
 }
 
 class PlaylistTracksCompanion extends UpdateCompanion<PlaylistTrackRow> {
@@ -2809,6 +2857,7 @@ class PlaylistTracksCompanion extends UpdateCompanion<PlaylistTrackRow> {
   final Value<String> title;
   final Value<String> format;
   final Value<String> path;
+  final Value<String?> libraryId;
   const PlaylistTracksCompanion({
     this.id = const Value.absent(),
     this.playlist = const Value.absent(),
@@ -2817,6 +2866,7 @@ class PlaylistTracksCompanion extends UpdateCompanion<PlaylistTrackRow> {
     this.title = const Value.absent(),
     this.format = const Value.absent(),
     this.path = const Value.absent(),
+    this.libraryId = const Value.absent(),
   });
   PlaylistTracksCompanion.insert({
     this.id = const Value.absent(),
@@ -2826,6 +2876,7 @@ class PlaylistTracksCompanion extends UpdateCompanion<PlaylistTrackRow> {
     required String title,
     required String format,
     required String path,
+    this.libraryId = const Value.absent(),
   }) : playlist = Value(playlist),
        position = Value(position),
        videoId = Value(videoId),
@@ -2840,6 +2891,7 @@ class PlaylistTracksCompanion extends UpdateCompanion<PlaylistTrackRow> {
     Expression<String>? title,
     Expression<String>? format,
     Expression<String>? path,
+    Expression<String>? libraryId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2849,6 +2901,7 @@ class PlaylistTracksCompanion extends UpdateCompanion<PlaylistTrackRow> {
       if (title != null) 'title': title,
       if (format != null) 'format': format,
       if (path != null) 'path': path,
+      if (libraryId != null) 'library_id': libraryId,
     });
   }
 
@@ -2860,6 +2913,7 @@ class PlaylistTracksCompanion extends UpdateCompanion<PlaylistTrackRow> {
     Value<String>? title,
     Value<String>? format,
     Value<String>? path,
+    Value<String?>? libraryId,
   }) {
     return PlaylistTracksCompanion(
       id: id ?? this.id,
@@ -2869,6 +2923,7 @@ class PlaylistTracksCompanion extends UpdateCompanion<PlaylistTrackRow> {
       title: title ?? this.title,
       format: format ?? this.format,
       path: path ?? this.path,
+      libraryId: libraryId ?? this.libraryId,
     );
   }
 
@@ -2896,6 +2951,9 @@ class PlaylistTracksCompanion extends UpdateCompanion<PlaylistTrackRow> {
     if (path.present) {
       map['path'] = Variable<String>(path.value);
     }
+    if (libraryId.present) {
+      map['library_id'] = Variable<String>(libraryId.value);
+    }
     return map;
   }
 
@@ -2908,7 +2966,8 @@ class PlaylistTracksCompanion extends UpdateCompanion<PlaylistTrackRow> {
           ..write('videoId: $videoId, ')
           ..write('title: $title, ')
           ..write('format: $format, ')
-          ..write('path: $path')
+          ..write('path: $path, ')
+          ..write('libraryId: $libraryId')
           ..write(')'))
         .toString();
   }
@@ -5322,6 +5381,7 @@ typedef $$PlaylistTracksTableCreateCompanionBuilder =
       required String title,
       required String format,
       required String path,
+      Value<String?> libraryId,
     });
 typedef $$PlaylistTracksTableUpdateCompanionBuilder =
     PlaylistTracksCompanion Function({
@@ -5332,6 +5392,7 @@ typedef $$PlaylistTracksTableUpdateCompanionBuilder =
       Value<String> title,
       Value<String> format,
       Value<String> path,
+      Value<String?> libraryId,
     });
 
 final class $$PlaylistTracksTableReferences
@@ -5401,6 +5462,11 @@ class $$PlaylistTracksTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get libraryId => $composableBuilder(
+    column: $table.libraryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$UserPlaylistsTableFilterComposer get playlist {
     final $$UserPlaylistsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -5464,6 +5530,11 @@ class $$PlaylistTracksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get libraryId => $composableBuilder(
+    column: $table.libraryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$UserPlaylistsTableOrderingComposer get playlist {
     final $$UserPlaylistsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5514,6 +5585,9 @@ class $$PlaylistTracksTableAnnotationComposer
 
   GeneratedColumn<String> get path =>
       $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get libraryId =>
+      $composableBuilder(column: $table.libraryId, builder: (column) => column);
 
   $$UserPlaylistsTableAnnotationComposer get playlist {
     final $$UserPlaylistsTableAnnotationComposer composer = $composerBuilder(
@@ -5576,6 +5650,7 @@ class $$PlaylistTracksTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<String> format = const Value.absent(),
                 Value<String> path = const Value.absent(),
+                Value<String?> libraryId = const Value.absent(),
               }) => PlaylistTracksCompanion(
                 id: id,
                 playlist: playlist,
@@ -5584,6 +5659,7 @@ class $$PlaylistTracksTableTableManager
                 title: title,
                 format: format,
                 path: path,
+                libraryId: libraryId,
               ),
           createCompanionCallback:
               ({
@@ -5594,6 +5670,7 @@ class $$PlaylistTracksTableTableManager
                 required String title,
                 required String format,
                 required String path,
+                Value<String?> libraryId = const Value.absent(),
               }) => PlaylistTracksCompanion.insert(
                 id: id,
                 playlist: playlist,
@@ -5602,6 +5679,7 @@ class $$PlaylistTracksTableTableManager
                 title: title,
                 format: format,
                 path: path,
+                libraryId: libraryId,
               ),
           withReferenceMapper: (p0) => p0
               .map(

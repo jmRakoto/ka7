@@ -1049,7 +1049,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTracksTitle => 'Add to the playlist';
 
   @override
-  String get addTracksLibrary => 'Library';
+  String get addTracksLibrary => 'Music';
 
   @override
   String get addTracksFolder => 'Folder';
@@ -1058,7 +1058,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTracksChooseFolder => 'Choose a folder…';
 
   @override
-  String get addTracksNone => 'No other downloaded track to add.';
+  String get addTracksNone => 'No other track to add.';
 
   @override
   String addTracksButton(int count) {

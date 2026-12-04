@@ -1781,7 +1781,7 @@ abstract class AppLocalizations {
   /// No description provided for @addTracksLibrary.
   ///
   /// In fr, this message translates to:
-  /// **'Bibliothèque'**
+  /// **'Musique'**
   String get addTracksLibrary;
 
   /// No description provided for @addTracksFolder.
@@ -1799,7 +1799,7 @@ abstract class AppLocalizations {
   /// No description provided for @addTracksNone.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun autre titre téléchargé à ajouter.'**
+  /// **'Aucun autre titre à ajouter.'**
   String get addTracksNone;
 
   /// No description provided for @addTracksButton.

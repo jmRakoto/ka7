@@ -18,7 +18,12 @@ class PlaylistScreen extends StatefulWidget {
     required this.playlist,
     this.listFolder,
     this.pickFolder,
+    this.music,
   });
+
+  /// What « Ajouter des titres » offers: the Musique tab's songs; null:
+  /// the files downloaded with Ka7.
+  final Future<List<PickableTrack>> Function()? music;
 
   /// Picks a folder to add files from; null where none can be picked.
   final Future<({String folder, String label})?> Function()? pickFolder;
@@ -78,7 +83,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     final present = <String>{
       for (final track in _tracks ?? const []) track.path,
     };
-    final library = await libraryTracks(widget.store);
+    final library = await (widget.music?.call() ?? libraryTracks(widget.store));
     if (!mounted) return;
     final picked = await pickTracks(
       context,
@@ -258,7 +263,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                                 subtitle: Text(
                                   missing
                                       ? l10n.playerMissingBadge
-                                      : track.format.name.toUpperCase(),
+                                      : track.formatName.toUpperCase(),
                                   style: missing
                                       ? TextStyle(
                                           color: Theme.of(

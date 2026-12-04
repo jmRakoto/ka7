@@ -18,7 +18,11 @@ class ArtistScreen extends StatelessWidget {
     required this.player,
     required this.songOf,
     this.artwork,
+    this.onAddToPlaylist,
   });
+
+  /// Adds songs to a playlist the user picks; null: not offered.
+  final void Function(List<Song> songs)? onAddToPlaylist;
 
   final ArtistGroup artist;
 
@@ -48,7 +52,11 @@ class ArtistScreen extends StatelessWidget {
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),
-          PlayButtons(player: player, songs: songs),
+          PlayButtons(
+            player: player,
+            songs: songs,
+            onAddToPlaylist: onAddToPlaylist,
+          ),
           if (albums.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text(l10n.musicAlbums, style: theme.textTheme.titleMedium),
@@ -79,6 +87,7 @@ class ArtistScreen extends StatelessWidget {
                       songs: songsOf(album.tracks, songOf),
                       player: player,
                       artwork: artwork,
+                      onAddToPlaylist: onAddToPlaylist,
                     ),
                   ),
                 ),
@@ -95,6 +104,10 @@ class ArtistScreen extends StatelessWidget {
               onPlay: () => playSongs(player, songs, start: i),
               onPlayNext: () => player.playNext(song.track),
               onEnqueue: () => player.enqueue(song.track),
+              onAddToPlaylist: switch (onAddToPlaylist) {
+                final add? => () => add([song]),
+                null => null,
+              },
             ),
         ],
       ),

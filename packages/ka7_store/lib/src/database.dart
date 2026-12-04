@@ -97,7 +97,8 @@ class UserPlaylists extends Table {
   IntColumn get position => integer().nullable()();
 }
 
-/// The files of each user playlist; a snapshot of the history line.
+/// The files of each user playlist: a snapshot of a history line, or of a
+/// song of the music library (v11).
 @DataClassName('PlaylistTrackRow')
 class PlaylistTracks extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -109,9 +110,13 @@ class PlaylistTracks extends Table {
   TextColumn get videoId => text()();
   TextColumn get title => text()();
 
-  /// [MediaFormat.name].
+  /// [MediaFormat.name], or the file's own format (`flac`…) for a song of
+  /// the music library.
   TextColumn get format => text()();
   TextColumn get path => text()();
+
+  /// `LibraryTrack.id` of a song of the music library; null otherwise (v11).
+  TextColumn get libraryId => text().nullable()();
 }
 
 /// The music library as last read from the device (v10): the Music tab
@@ -163,7 +168,7 @@ class Ka7Database extends _$Ka7Database {
   Ka7Database(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -202,6 +207,10 @@ class Ka7Database extends _$Ka7Database {
         await migrator.createTable(libraryTracks);
         await migrator.createTable(plays);
         await migrator.createIndex(playsTrack);
+      }
+      // Made with this column when created above (before v7).
+      if (from >= 7 && from < 11) {
+        await migrator.addColumn(playlistTracks, playlistTracks.libraryId);
       }
     },
   );

@@ -1070,7 +1070,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addTracksTitle => 'Ajouter à la liste';
 
   @override
-  String get addTracksLibrary => 'Bibliothèque';
+  String get addTracksLibrary => 'Musique';
 
   @override
   String get addTracksFolder => 'Dossier';
@@ -1079,7 +1079,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addTracksChooseFolder => 'Choisir un dossier…';
 
   @override
-  String get addTracksNone => 'Aucun autre titre téléchargé à ajouter.';
+  String get addTracksNone => 'Aucun autre titre à ajouter.';
 
   @override
   String addTracksButton(int count) {

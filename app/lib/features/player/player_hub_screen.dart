@@ -299,6 +299,7 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
       songOf: songOf,
       player: widget.player,
       artwork: widget.artwork,
+      onAddToPlaylist: _addToPlaylist,
     ),
   );
 
@@ -308,6 +309,7 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
       songs: songsOf(album.tracks, songOf),
       player: widget.player,
       artwork: widget.artwork,
+      onAddToPlaylist: _addToPlaylist,
     ),
   );
 
@@ -380,14 +382,20 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
           playlist: playlist,
           listFolder: widget.listFolder,
           pickFolder: widget.pickFolder,
+          // Everything in Musique, as Titres shows it.
+          music: () async => [
+            for (final song in (await _loaded).$1) song.pickable,
+          ],
         ),
       ),
     );
     if (mounted) _reload();
   }
 
-  Future<void> _addToPlaylist(HistoryItem item) async {
-    await addToPlaylist(context, widget.store, PlaylistTrack.of(item));
+  Future<void> _addToPlaylist(List<Song> songs) async {
+    await addToPlaylist(context, widget.store, [
+      for (final song in songs) song.playlistTrack,
+    ]);
     if (mounted) _reload();
   }
 
@@ -626,10 +634,7 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
                     onPlay: () => _play(shown, start: i),
                     onPlayNext: () => widget.player.playNext(song.track),
                     onEnqueue: () => widget.player.enqueue(song.track),
-                    onAddToPlaylist: switch (song.history) {
-                      final item? => () => _addToPlaylist(item),
-                      null => null,
-                    },
+                    onAddToPlaylist: () => _addToPlaylist([song]),
                     // Songs of the device's music, in a format Ka7 writes.
                     onEdit:
                         widget.tagWriter != null &&

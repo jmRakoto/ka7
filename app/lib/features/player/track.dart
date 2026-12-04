@@ -22,12 +22,15 @@ final class Track {
     video: item.format == MediaFormat.mp4,
   );
 
+  /// A song of the music library keeps its library id: opened where it
+  /// is, its listens counted as the library's.
   factory Track.ofPlaylist(PlaylistTrack track) => Track(
     title: track.title,
     videoId: track.videoId,
     path: track.path,
     format: track.format,
     video: track.format == MediaFormat.mp4,
+    libraryId: track.libraryId,
   );
 
   /// A file from a folder the user picked, Ka7's or not.

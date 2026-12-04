@@ -34,7 +34,21 @@ final class Song {
 
   /// Where it came from when downloaded with Ka7 (thumbnail, playlists).
   final HistoryItem? history;
+
+  /// As a playlist keeps it.
+  PlaylistTrack get playlistTrack => switch (history) {
+    final item? => PlaylistTrack.of(item),
+    null => PlaylistTrack.ofLibrary(info),
+  };
+
+  /// What the track picker of a playlist shows and searches.
+  PickableTrack get pickable =>
+      (track: playlistTrack, artist: info.artist, album: info.album);
 }
+
+/// A track offered by « Ajouter des titres »: what is kept, and what helps
+/// find it.
+typedef PickableTrack = ({PlaylistTrack track, String? artist, String? album});
 
 /// The songs whose info is in [infos], in that order.
 List<Song> songsOf(Iterable<LibraryTrack> infos, Map<LibraryTrack, Song> by) =>

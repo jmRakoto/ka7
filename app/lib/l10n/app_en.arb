@@ -360,10 +360,10 @@
   "addedToPlaylist": "Added to “{name}”",
   "addTracks": "Add tracks",
   "addTracksTitle": "Add to the playlist",
-  "addTracksLibrary": "Library",
+  "addTracksLibrary": "Music",
   "addTracksFolder": "Folder",
   "addTracksChooseFolder": "Choose a folder…",
-  "addTracksNone": "No other downloaded track to add.",
+  "addTracksNone": "No other track to add.",
   "addTracksButton": "{count, plural, =0{Add} =1{Add 1 track} other{Add {count} tracks}}",
   "@addTracksButton": {
     "placeholders": {
