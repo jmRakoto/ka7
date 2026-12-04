@@ -1182,6 +1182,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playlistReadFailed => 'Couldn\'t read this file.';
 
   @override
+  String addTracksTo(String name) {
+    return 'Add to “$name”';
+  }
+
+  @override
+  String get searchMusic => 'Search a track, artist or album';
+
+  @override
   String get playerNoMatch => 'No track matches.';
 
   @override

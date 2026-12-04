@@ -446,6 +446,15 @@
   "importNothingFound": "None of this playlist's tracks are on this device.",
   "playlistSaveFailed": "Couldn't save the playlist.",
   "playlistReadFailed": "Couldn't read this file.",
+  "addTracksTo": "Add to “{name}”",
+  "@addTracksTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMusic": "Search a track, artist or album",
   "playerNoMatch": "No track matches.",
   "reorderListsHint": "Press and hold a list, then drag it to change the order.",
   "reorderTracksHint": "Press and hold a track, then drag it to change the order.",

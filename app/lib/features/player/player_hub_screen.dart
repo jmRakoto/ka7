@@ -391,6 +391,7 @@ class _PlayerHubScreenState extends State<PlayerHubScreen>
           // Everything in Musique, as Titres shows it.
           music: _music,
           files: widget.playlistFiles,
+          artwork: widget.artwork,
         ),
       ),
     );

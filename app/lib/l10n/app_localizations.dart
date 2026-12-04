@@ -1934,6 +1934,18 @@ abstract class AppLocalizations {
   /// **'Impossible de lire ce fichier.'**
   String get playlistReadFailed;
 
+  /// No description provided for @addTracksTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à « {name} »'**
+  String addTracksTo(String name);
+
+  /// No description provided for @searchMusic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher un titre, un artiste, un album'**
+  String get searchMusic;
+
   /// No description provided for @playerNoMatch.
   ///
   /// In fr, this message translates to:

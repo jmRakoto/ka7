@@ -655,6 +655,15 @@
   "importNothingFound": "Aucun titre de cette liste n'est sur cet appareil.",
   "playlistSaveFailed": "Impossible d'enregistrer la liste.",
   "playlistReadFailed": "Impossible de lire ce fichier.",
+  "addTracksTo": "Ajouter à « {name} »",
+  "@addTracksTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMusic": "Chercher un titre, un artiste, un album",
   "playerNoMatch": "Aucun titre ne correspond.",
   "reorderListsHint": "Maintiens une liste puis fais-la glisser pour changer l'ordre.",
   "reorderTracksHint": "Maintiens un titre puis fais-le glisser pour changer l'ordre.",

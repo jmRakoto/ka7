@@ -666,6 +666,23 @@ void main() {
         await shot('9j-music-song-menu');
         await tester.tap(find.text('Modifier les infos'));
         await shot('9k-edit-tags');
+        // « Ajouter des titres » to a new list.
+        await tester.tap(find.text('Annuler'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('Listes ·'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Nouvelle liste'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).last, 'Soirée');
+        await tester.tap(find.text('Créer'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Soirée'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ajouter des titres'));
+        await shot('9l-track-picker');
+        await tester.tap(find.text('Bory'));
+        await tester.tap(find.text('Iarivo'));
+        await shot('9m-track-picker-ticked');
       });
     }
   }

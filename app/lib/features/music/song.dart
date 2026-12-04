@@ -42,13 +42,24 @@ final class Song {
   };
 
   /// What the track picker of a playlist shows and searches.
-  PickableTrack get pickable =>
-      (track: playlistTrack, artist: info.artist, album: info.album);
+  PickableTrack get pickable => (
+    track: playlistTrack,
+    artist: info.artist,
+    album: info.album,
+    cover: info.artwork,
+  );
 }
 
 /// A track offered by « Ajouter des titres »: what is kept, and what helps
 /// find it.
-typedef PickableTrack = ({PlaylistTrack track, String? artist, String? album});
+typedef PickableTrack = ({
+  PlaylistTrack track,
+  String? artist,
+  String? album,
+
+  /// Its cover (`LibraryTrack.artwork`), if any.
+  String? cover,
+});
 
 /// The songs whose info is in [infos], in that order.
 List<Song> songsOf(Iterable<LibraryTrack> infos, Map<LibraryTrack, Song> by) =>

@@ -48,14 +48,17 @@ void main() {
   });
   tearDown(() => store.close());
 
-  Future<void> pumpHub(WidgetTester tester) async {
+  Future<void> pumpHub(
+    WidgetTester tester, {
+    Size size = const Size(1100, 1400),
+  }) async {
     final repository = LibraryRepository(
       source: source,
       index: FakeLibraryIndex(),
     );
     addTearDown(repository.dispose);
     await tester.runAsync(repository.open);
-    tester.view.physicalSize = const Size(1100, 1400);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await pumpApp(
@@ -92,8 +95,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder inDialog(Finder finder) =>
-      find.descendant(of: find.byType(AlertDialog), matching: finder);
+  Finder inDialog(Finder finder) => find.descendant(
+    of: find.byKey(const ValueKey('track-picker')),
+    matching: finder,
+  );
 
   group('« Ajouter des titres »', () {
     testWidgets('offers all the music and the downloaded videos', (
@@ -149,6 +154,83 @@ void main() {
 
       expect(find.byType(CheckboxListTile), findsOneWidget);
       expect(inDialog(find.text('Clip Mahaleo')), findsOneWidget);
+    });
+  });
+
+  group('the picker', () {
+    Future<void> openPicker(WidgetTester tester, {Size? size}) async {
+      await store.createPlaylist('Soirée');
+      await pumpHub(tester, size: size ?? const Size(1100, 1400));
+      await openList(tester, 'Soirée');
+      await tester.tap(find.text('Ajouter des titres'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('names the list it adds to', (tester) async {
+      await openPicker(tester);
+
+      expect(inDialog(find.text('Ajouter à « Soirée »')), findsOneWidget);
+      expect(
+        inDialog(find.text('Chercher un titre, un artiste, un album')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a cover or an icon beside each song', (tester) async {
+      await openPicker(tester);
+
+      expect(
+        inDialog(find.byIcon(Icons.music_note_outlined)),
+        findsNWidgets(3),
+      );
+    });
+
+    testWidgets('selects everything shown, then nothing', (tester) async {
+      await openPicker(tester);
+      await tester.enterText(inDialog(find.byType(TextField)), 'mahaleo');
+      await tester.pumpAndSettle();
+
+      await tester.tap(inDialog(find.text('Tout sélectionner')));
+      await tester.pumpAndSettle();
+      expect(inDialog(find.text('2 sélectionnés')), findsOneWidget);
+      expect(find.text('Ajouter 2 titres'), findsOneWidget);
+
+      await tester.tap(inDialog(find.text('Tout sélectionner')));
+      await tester.pumpAndSettle();
+      expect(inDialog(find.text('2 sélectionnés')), findsNothing);
+    });
+
+    testWidgets('on a phone: the whole screen, « Ajouter » at the top', (
+      tester,
+    ) async {
+      await openPicker(tester, size: const Size(400, 860));
+
+      final picker = tester.getRect(find.byKey(const ValueKey('track-picker')));
+      expect(picker.width, 400);
+      await tester.tap(find.text('Iarivo'));
+      await tester.pumpAndSettle();
+      final add = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Ajouter 1 titre'),
+      );
+      expect(add, findsOneWidget);
+
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      final id = (await store.playlists()).single.id;
+      expect(await store.playlistTracks(id), [
+        PlaylistTrack.ofLibrary(_library[2]),
+      ]);
+    });
+
+    testWidgets('on a phone, ✕ closes it without adding', (tester) async {
+      await openPicker(tester, size: const Size(400, 860));
+      await tester.tap(find.text('Iarivo'));
+      await tester.tap(find.byTooltip('Fermer'));
+      await tester.pumpAndSettle();
+
+      final id = (await store.playlists()).single.id;
+      expect(await store.playlistTracks(id), isEmpty);
     });
   });
 

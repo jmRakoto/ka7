@@ -22,7 +22,11 @@ class PlaylistScreen extends StatefulWidget {
     this.pickFolder,
     this.music,
     this.files,
+    this.artwork,
   });
+
+  /// A song's cover, in « Ajouter des titres »; none when null.
+  final ImageProvider Function(String artwork)? artwork;
 
   /// Writes M3U8 playlists (« Exporter »); null: not offered.
   final PlaylistFiles? files;
@@ -93,6 +97,8 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     if (!mounted) return;
     final picked = await pickTracks(
       context,
+      name: _name,
+      artwork: widget.artwork,
       library: library,
       present: present,
       pickFolder: widget.pickFolder,

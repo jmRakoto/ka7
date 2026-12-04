@@ -244,7 +244,7 @@ void main() {
       expect(find.byType(CheckboxListTile), findsNWidgets(2));
       await tester.enterText(
         find.descendant(
-          of: find.byType(AlertDialog),
+          of: find.byKey(const ValueKey('track-picker')),
           matching: find.byType(TextField),
         ),
         'hafatra',
