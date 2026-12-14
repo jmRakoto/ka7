@@ -1,0 +1,167 @@
+# macOS build of Ka7: Flutter only builds macOS apps on a Mac.
+# Runs here, on the public repository (free Actions minutes), on the code of
+# the private jmRakoto/ka7-src, fetched at build time and never published.
+#
+# - tool/release.sh (private repository), after publishing release v<x.y.z>
+#   and pushing its tag: ref=v<x.y.z>, upload → adds the zip and the ffmpeg
+#   sources to that release, and the macOS part of its notes.
+# - By hand (Actions → macOS → Run workflow): any branch or tag of ka7-src;
+#   without upload, the files go to the draft release "macos-test" (visible
+#   only to the repository owner). Test on a Mac: download ka7-macos.zip and
+#   .sha256 into a folder, then KA7_DOWNLOAD=file://<folder> sh install.sh
+name: macOS
+
+on:
+  # Only by the owner (write access): by hand, or tool/release.sh of the
+  # private repository after it pushes the tag. No pull request trigger: the
+  # source token must never be reachable from a fork.
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or tag of jmRakoto/ka7-src to build
+        type: string
+        default: develop
+      upload:
+        description: Add the files to the release of that tag (ref must be a tag v*)
+        type: boolean
+        default: false
+
+concurrency:
+  group: macos-${{ inputs.ref }}
+  cancel-in-progress: false
+
+permissions:
+  # Releases of this repository.
+  contents: write
+
+jobs:
+  build:
+    # Intel: the Apple Silicon runners were often unavailable ("not acquired
+    # by Runner", 2026-12-09). The app and ffmpeg are still universal; the
+    # checks run the x86_64 part.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASES_REPO: ${{ github.repository }}
+      # What is built: scripts read it from here, never as an expression.
+      SOURCE_REF: ${{ inputs.ref }}
+      # The tag being built, empty for a branch.
+      TAG: ${{ startsWith(inputs.ref, 'v') && inputs.ref || '' }}
+      # Whether the files go to the release of that tag.
+      PUBLISH: ${{ inputs.upload && startsWith(inputs.ref, 'v') }}
+    steps:
+      # The code, from the private repository. Secret RELEASES_TOKEN:
+      # fine-grained token, Contents read on jmRakoto/ka7-src (and write on
+      # jmRakoto/ka7, though releases use this repository's own token).
+      # Not kept in the checkout's git config.
+      - uses: actions/checkout@v4
+        with:
+          repository: jmRakoto/ka7-src
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.RELEASES_TOKEN }}
+          persist-credentials: false
+
+      - name: Version
+        id: version
+        run: |
+          version=$(sed -n 's/^version: \([0-9.]*\)+[0-9]*$/\1/p' app/pubspec.yaml)
+          [[ -n $version ]] || { echo "no version in app/pubspec.yaml"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Ka7 $version from $SOURCE_REF"
+
+      # ffmpeg, LAME and their source archives, rebuilt only when the script
+      # (its versions) changes.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            app/macos/ffmpeg
+            ~/.cache/ka7-tools/sources
+          key: macos-ffmpeg-${{ hashFiles('tool/macos/build_ffmpeg.sh') }}
+
+      # Same Flutter as the other packages.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.4
+          cache: true
+
+      - name: Build
+        run: tool/package_macos.sh
+
+      - name: Check
+        run: tool/macos/check_app.sh dist/Ka7.app
+
+      # ka7-macos.zip: fixed name for the install script's
+      # releases/latest/download/ka7-macos.zip link (and KA7_DOWNLOAD tests).
+      - name: Checksums
+        run: |
+          cd dist
+          cp "Ka7-${{ steps.version.outputs.version }}-macos.zip" ka7-macos.zip
+          shasum -a 256 ka7-macos.zip > ka7-macos.zip.sha256
+          shasum -a 256 -- Ka7-*.zip Ka7-*.tar.xz | tee SHA256SUMS.txt
+
+      - name: Test draft
+        if: env.PUBLISH != 'true'
+        run: |
+          draft=macos-test
+          if ! gh release list -R "$RELEASES_REPO" --json tagName,isDraft \
+              -q '.[] | select(.isDraft) | .tagName' | grep -qx "$draft"; then
+            gh release create "$draft" -R "$RELEASES_REPO" --draft \
+              --title "macOS test build (draft, not public)" \
+              --notes "Test builds of the macOS app. Draft: visible only to the repository owner."
+          fi
+          gh release upload "$draft" -R "$RELEASES_REPO" --clobber \
+            dist/ka7-macos.zip dist/ka7-macos.zip.sha256 \
+            dist/Ka7-*-macos.zip dist/Ka7-*-macos-ffmpeg-sources.tar.xz
+
+      - uses: actions/upload-artifact@v4
+        if: env.PUBLISH != 'true'
+        continue-on-error: true
+        with:
+          name: Ka7-${{ steps.version.outputs.version }}-macos
+          retention-days: 7
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+            dist/*.tar.xz
+
+      - name: Add to the release
+        if: env.PUBLISH == 'true'
+        run: |
+          v=${{ steps.version.outputs.version }}
+          tag=$TAG
+          gh release upload "$tag" -R "$RELEASES_REPO" --clobber \
+            "dist/Ka7-$v-macos.zip" "dist/Ka7-$v-macos-ffmpeg-sources.tar.xz" \
+            dist/ka7-macos.zip dist/ka7-macos.zip.sha256
+          notes=$(gh release view "$tag" -R "$RELEASES_REPO" --json body -q .body)
+          if [[ $notes != *"### macOS"* ]]; then
+            sums=$(cd dist && shasum -a 256 "Ka7-$v-macos.zip")
+            macos=$(cat <<EOF
+
+          ### macOS (10.15 ou plus récent, Apple Silicon et Intel)
+
+          Dans le Terminal :
+          \`\`\`
+          curl -fsSL https://ka7.rakoto.site/dl/macos | sh
+          \`\`\`
+          Ka7 s'installe dans ton dossier Applications. Relancer la même commande le met à jour.
+
+          Au premier lancement, Ka7 télécharge quelques compléments (une seule fois).
+
+          SHA-256 :
+          \`\`\`
+          $sums
+          \`\`\`
+          EOF
+            )
+            body=$(printf '%s\n' "$notes" | python3 -c "
+          import sys
+          notes = sys.stdin.read()
+          extra = sys.argv[1]
+          mark = '## Empreintes SHA-256'
+          print(notes.replace(mark, extra.strip('\n') + '\n\n' + mark, 1)
+                if mark in notes else notes + '\n' + extra)
+          " "$(printf '%s\n' "$macos" | sed 's/^          //')")
+            gh release edit "$tag" -R "$RELEASES_REPO" --notes "$body"
+          fi

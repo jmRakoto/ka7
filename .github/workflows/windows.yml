@@ -1,0 +1,163 @@
+# Windows build of Ka7: Flutter only builds Windows apps on Windows.
+# Runs here, on the public repository (free Actions minutes), on the code of
+# the private jmRakoto/ka7-src, fetched at build time and never published.
+#
+# - tool/release.sh (private repository), after publishing release v<x.y.z>
+#   and pushing its tag: ref=v<x.y.z>, upload → adds the installer and the
+#   zip to that release, and the Windows part of its notes.
+# - By hand (Actions → Windows → Run workflow): any branch or tag of
+#   ka7-src; without upload, the files go to a workflow artifact (7 days).
+name: Windows
+
+on:
+  # Only by the owner (write access): by hand, or tool/release.sh of the
+  # private repository after it pushes the tag. No pull request trigger: the
+  # source token must never be reachable from a fork.
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or tag of jmRakoto/ka7-src to build
+        type: string
+        default: develop
+      upload:
+        description: Add the files to the release of that tag (ref must be a tag v*)
+        type: boolean
+        default: false
+
+concurrency:
+  group: windows-${{ inputs.ref }}
+  cancel-in-progress: false
+
+permissions:
+  # Releases of this repository.
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASES_REPO: ${{ github.repository }}
+      # Accents in the release notes, read and written by Python.
+      PYTHONUTF8: 1
+      # What is built: scripts read it from here, never as an expression.
+      SOURCE_REF: ${{ inputs.ref }}
+      # The tag being built, empty for a branch.
+      TAG: ${{ startsWith(inputs.ref, 'v') && inputs.ref || '' }}
+      # Whether the files go to the release of that tag.
+      PUBLISH: ${{ inputs.upload && startsWith(inputs.ref, 'v') }}
+    steps:
+      # The code, from the private repository. Secret RELEASES_TOKEN:
+      # fine-grained token, Contents read on jmRakoto/ka7-src (and write on
+      # jmRakoto/ka7, though releases use this repository's own token).
+      # Not kept in the checkout's git config.
+      - uses: actions/checkout@v4
+        with:
+          repository: jmRakoto/ka7-src
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.RELEASES_TOKEN }}
+          persist-credentials: false
+
+      - name: Version
+        id: version
+        run: |
+          version=$(sed -n 's/^version: \([0-9.]*\)+[0-9]*$/\1/p' app/pubspec.yaml)
+          [[ -n $version ]] || { echo "no version in app/pubspec.yaml"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Ka7 $version from $SOURCE_REF"
+
+      # Same Flutter as the Linux and Android packages.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.4
+          cache: true
+
+      - name: Build
+        run: |
+          flutter pub get
+          cd app
+          flutter build windows --release \
+            --dart-define=KA7_VERSION=${{ steps.version.outputs.version }}
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          $v = '${{ steps.version.outputs.version }}'
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item -Recurse app/build/windows/x64/runner/Release dist/Ka7
+          Compress-Archive -Path dist/Ka7 -DestinationPath "dist/Ka7-$v-windows-x64.zip"
+          Remove-Item -Recurse dist/Ka7
+
+      - name: Installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc /Qp "/DVersion=${{ steps.version.outputs.version }}" `
+            "/DSource=$PWD\app\build\windows\x64\runner\Release" `
+            "/DOutput=$PWD\dist" packaging\windows\ka7.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Checksums
+        run: cd dist && sha256sum -- * | tee SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        if: env.PUBLISH != 'true'
+        continue-on-error: true
+        with:
+          name: Ka7-${{ steps.version.outputs.version }}-windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+          retention-days: 7
+
+      - name: Add to the release
+        if: env.PUBLISH == 'true'
+        run: |
+          v=${{ steps.version.outputs.version }}
+          tag=$TAG
+          # ka7-setup.exe: fixed name for the website's
+          # releases/latest/download/ka7-setup.exe link.
+          cp "dist/Ka7-$v-windows-setup.exe" dist/ka7-setup.exe
+          gh release upload "$tag" -R "$RELEASES_REPO" --clobber \
+            "dist/Ka7-$v-windows-setup.exe" "dist/Ka7-$v-windows-x64.zip" \
+            dist/ka7-setup.exe
+          notes=$(gh release view "$tag" -R "$RELEASES_REPO" --json body -q .body)
+          if [[ $notes != *"### Windows"* ]]; then
+            sums=$(cd dist && sha256sum "Ka7-$v-windows-setup.exe" "Ka7-$v-windows-x64.zip")
+            windows=$(cat <<EOF
+
+          ### Windows (10 ou plus récent, 64 bits)
+
+          1. Télécharge **\`Ka7-$v-windows-setup.exe\`** ci-dessous et ouvre-le.
+          2. Windows peut afficher « Windows a protégé votre ordinateur » : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+          3. L'installation ne demande pas de droits administrateur. Ka7 apparaît dans le menu Démarrer.
+
+          Sans installation : \`Ka7-$v-windows-x64.zip\`, à décompresser, puis lance \`ka7.exe\`.
+
+          Au premier lancement, Ka7 télécharge quelques compléments (une seule fois).
+
+          SHA-256 :
+          \`\`\`
+          $sums
+          \`\`\`
+          EOF
+            )
+            # Before the checksums of the other files when the notes have them.
+            body=$(printf '%s\n' "$notes" | python -c "
+          import sys
+          notes = sys.stdin.read()
+          extra = sys.argv[1]
+          mark = '## Empreintes SHA-256'
+          print(notes.replace(mark, extra.strip('\n') + '\n\n' + mark, 1)
+                if mark in notes else notes + '\n' + extra)
+          " "$(printf '%s\n' "$windows" | sed 's/^          //')")
+            gh release edit "$tag" -R "$RELEASES_REPO" --notes "$body"
+          fi
