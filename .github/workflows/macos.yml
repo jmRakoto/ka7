@@ -137,7 +137,9 @@ jobs:
           notes=$(gh release view "$tag" -R "$RELEASES_REPO" --json body -q .body)
           if [[ $notes != *"### macOS"* ]]; then
             sums=$(cd dist && shasum -a 256 "Ka7-$v-macos.zip")
-            macos=$(cat <<EOF
+            # To a file, not inside $( ): macOS's bash 3.2 misreads the
+            # apostrophes of a here-document within a command substitution.
+            cat >"$RUNNER_TEMP/macos.md" <<EOF
 
           ### macOS (10.15 ou plus récent, Apple Silicon et Intel)
 
@@ -154,7 +156,7 @@ jobs:
           $sums
           \`\`\`
           EOF
-            )
+            macos=$(cat "$RUNNER_TEMP/macos.md")
             body=$(printf '%s\n' "$notes" | python3 -c "
           import sys
           notes = sys.stdin.read()
